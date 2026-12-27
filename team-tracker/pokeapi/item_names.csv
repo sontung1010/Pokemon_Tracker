@@ -1,0 +1,2222 @@
+item_id,local_language_id,name
+1,9,Master Ball
+2,9,Ultra Ball
+3,9,Great Ball
+4,9,Poké Ball
+5,9,Safari Ball
+6,9,Net Ball
+7,9,Dive Ball
+8,9,Nest Ball
+9,9,Repeat Ball
+10,9,Timer Ball
+11,9,Luxury Ball
+12,9,Premier Ball
+13,9,Dusk Ball
+14,9,Heal Ball
+15,9,Quick Ball
+16,9,Cherish Ball
+17,9,Potion
+18,9,Antidote
+19,9,Burn Heal
+20,9,Ice Heal
+21,9,Awakening
+22,9,Paralyze Heal
+23,9,Full Restore
+24,9,Max Potion
+25,9,Hyper Potion
+26,9,Super Potion
+27,9,Full Heal
+28,9,Revive
+29,9,Max Revive
+30,9,Fresh Water
+31,9,Soda Pop
+32,9,Lemonade
+33,9,Moomoo Milk
+34,9,Energy Powder
+35,9,Energy Root
+36,9,Heal Powder
+37,9,Revival Herb
+38,9,Ether
+39,9,Max Ether
+40,9,Elixir
+41,9,Max Elixir
+42,9,Lava Cookie
+43,9,Berry Juice
+44,9,Sacred Ash
+45,9,HP Up
+46,9,Protein
+47,9,Iron
+48,9,Carbos
+49,9,Calcium
+50,9,Rare Candy
+51,9,PP Up
+52,9,Zinc
+53,9,PP Max
+54,9,Old Gateau
+55,9,Guard Spec.
+56,9,Dire Hit
+57,9,X Attack
+58,9,X Defense
+59,9,X Speed
+60,9,X Accuracy
+61,9,X Sp. Atk
+62,9,X Sp. Def
+63,9,Poké Doll
+64,9,Fluffy Tail
+65,9,Blue Flute
+66,9,Yellow Flute
+67,9,Red Flute
+68,9,Black Flute
+69,9,White Flute
+70,9,Shoal Salt
+71,9,Shoal Shell
+72,9,Red Shard
+73,9,Blue Shard
+74,9,Yellow Shard
+75,9,Green Shard
+76,9,Super Repel
+77,9,Max Repel
+78,9,Escape Rope
+79,9,Repel
+80,9,Sun Stone
+81,9,Moon Stone
+82,9,Fire Stone
+83,9,Thunder Stone
+84,9,Water Stone
+85,9,Leaf Stone
+86,9,Tiny Mushroom
+87,9,Big Mushroom
+88,9,Pearl
+89,9,Big Pearl
+90,9,Stardust
+91,9,Star Piece
+92,9,Nugget
+93,9,Heart Scale
+94,9,Honey
+95,9,Growth Mulch
+96,9,Damp Mulch
+97,9,Stable Mulch
+98,9,Gooey Mulch
+99,9,Root Fossil
+100,9,Claw Fossil
+101,9,Helix Fossil
+102,9,Dome Fossil
+103,9,Old Amber
+104,9,Armor Fossil
+105,9,Skull Fossil
+106,9,Rare Bone
+107,9,Shiny Stone
+108,9,Dusk Stone
+109,9,Dawn Stone
+110,9,Oval Stone
+111,9,Odd Keystone
+112,9,Adamant Orb
+113,9,Lustrous Orb
+114,9,Grass Mail
+115,9,Flame Mail
+116,9,Bubble Mail
+117,9,Bloom Mail
+118,9,Tunnel Mail
+119,9,Steel Mail
+120,9,Heart Mail
+121,9,Snow Mail
+122,9,Space Mail
+123,9,Air Mail
+124,9,Mosaic Mail
+125,9,Brick Mail
+126,9,Cheri Berry
+127,9,Chesto Berry
+128,9,Pecha Berry
+129,9,Rawst Berry
+130,9,Aspear Berry
+131,9,Leppa Berry
+132,9,Oran Berry
+133,9,Persim Berry
+134,9,Lum Berry
+135,9,Sitrus Berry
+136,9,Figy Berry
+137,9,Wiki Berry
+138,9,Mago Berry
+139,9,Aguav Berry
+140,9,Iapapa Berry
+141,9,Razz Berry
+142,9,Bluk Berry
+143,9,Nanab Berry
+144,9,Wepear Berry
+145,9,Pinap Berry
+146,9,Pomeg Berry
+147,9,Kelpsy Berry
+148,9,Qualot Berry
+149,9,Hondew Berry
+150,9,Grepa Berry
+151,9,Tamato Berry
+152,9,Cornn Berry
+153,9,Magost Berry
+154,9,Rabuta Berry
+155,9,Nomel Berry
+156,9,Spelon Berry
+157,9,Pamtre Berry
+158,9,Watmel Berry
+159,9,Durin Berry
+160,9,Belue Berry
+161,9,Occa Berry
+162,9,Passho Berry
+163,9,Wacan Berry
+164,9,Rindo Berry
+165,9,Yache Berry
+166,9,Chople Berry
+167,9,Kebia Berry
+168,9,Shuca Berry
+169,9,Coba Berry
+170,9,Payapa Berry
+171,9,Tanga Berry
+172,9,Charti Berry
+173,9,Kasib Berry
+174,9,Haban Berry
+175,9,Colbur Berry
+176,9,Babiri Berry
+177,9,Chilan Berry
+178,9,Liechi Berry
+179,9,Ganlon Berry
+180,9,Salac Berry
+181,9,Petaya Berry
+182,9,Apicot Berry
+183,9,Lansat Berry
+184,9,Starf Berry
+185,9,Enigma Berry
+186,9,Micle Berry
+187,9,Custap Berry
+188,9,Jaboca Berry
+189,9,Rowap Berry
+190,9,Bright Powder
+191,9,White Herb
+192,9,Macho Brace
+193,9,Exp. Share
+194,9,Quick Claw
+195,9,Soothe Bell
+196,9,Mental Herb
+197,9,Choice Band
+198,9,King’s Rock
+199,9,Silver Powder
+200,9,Amulet Coin
+201,9,Cleanse Tag
+202,9,Soul Dew
+203,9,Deep Sea Tooth
+204,9,Deep Sea Scale
+205,9,Smoke Ball
+206,9,Everstone
+207,9,Focus Band
+208,9,Lucky Egg
+209,9,Scope Lens
+210,9,Metal Coat
+211,9,Leftovers
+212,9,Dragon Scale
+213,9,Light Ball
+214,9,Soft Sand
+215,9,Hard Stone
+216,9,Miracle Seed
+217,9,Black Glasses
+218,9,Black Belt
+219,9,Magnet
+220,9,Mystic Water
+221,9,Sharp Beak
+222,9,Poison Barb
+223,9,Never-Melt Ice
+224,9,Spell Tag
+225,9,Twisted Spoon
+226,9,Charcoal
+227,9,Dragon Fang
+228,9,Silk Scarf
+229,9,Upgrade
+230,9,Shell Bell
+231,9,Sea Incense
+232,9,Lax Incense
+233,9,Lucky Punch
+234,9,Metal Powder
+235,9,Thick Club
+236,9,Leek
+237,9,Red Scarf
+238,9,Blue Scarf
+239,9,Pink Scarf
+240,9,Green Scarf
+241,9,Yellow Scarf
+242,9,Wide Lens
+243,9,Muscle Band
+244,9,Wise Glasses
+245,9,Expert Belt
+246,9,Light Clay
+247,9,Life Orb
+248,9,Power Herb
+249,9,Toxic Orb
+250,9,Flame Orb
+251,9,Quick Powder
+252,9,Focus Sash
+253,9,Zoom Lens
+254,9,Metronome
+255,9,Iron Ball
+256,9,Lagging Tail
+257,9,Destiny Knot
+258,9,Black Sludge
+259,9,Icy Rock
+260,9,Smooth Rock
+261,9,Heat Rock
+262,9,Damp Rock
+263,9,Grip Claw
+264,9,Choice Scarf
+265,9,Sticky Barb
+266,9,Power Bracer
+267,9,Power Belt
+268,9,Power Lens
+269,9,Power Band
+270,9,Power Anklet
+271,9,Power Weight
+272,9,Shed Shell
+273,9,Big Root
+274,9,Choice Specs
+275,9,Flame Plate
+276,9,Splash Plate
+277,9,Zap Plate
+278,9,Meadow Plate
+279,9,Icicle Plate
+280,9,Fist Plate
+281,9,Toxic Plate
+282,9,Earth Plate
+283,9,Sky Plate
+284,9,Mind Plate
+285,9,Insect Plate
+286,9,Stone Plate
+287,9,Spooky Plate
+288,9,Draco Plate
+289,9,Dread Plate
+290,9,Iron Plate
+291,9,Odd Incense
+292,9,Rock Incense
+293,9,Full Incense
+294,9,Wave Incense
+295,9,Rose Incense
+296,9,Luck Incense
+297,9,Pure Incense
+298,9,Protector
+299,9,Electirizer
+300,9,Magmarizer
+301,9,Dubious Disc
+302,9,Reaper Cloth
+303,9,Razor Claw
+304,9,Razor Fang
+305,9,TM01
+306,9,TM02
+307,9,TM03
+308,9,TM04
+309,9,TM05
+310,9,TM06
+311,9,TM07
+312,9,TM08
+313,9,TM09
+314,9,TM10
+315,9,TM11
+316,9,TM12
+317,9,TM13
+318,9,TM14
+319,9,TM15
+320,9,TM16
+321,9,TM17
+322,9,TM18
+323,9,TM19
+324,9,TM20
+325,9,TM21
+326,9,TM22
+327,9,TM23
+328,9,TM24
+329,9,TM25
+330,9,TM26
+331,9,TM27
+332,9,TM28
+333,9,TM29
+334,9,TM30
+335,9,TM31
+336,9,TM32
+337,9,TM33
+338,9,TM34
+339,9,TM35
+340,9,TM36
+341,9,TM37
+342,9,TM38
+343,9,TM39
+344,9,TM40
+345,9,TM41
+346,9,TM42
+347,9,TM43
+348,9,TM44
+349,9,TM45
+350,9,TM46
+351,9,TM47
+352,9,TM48
+353,9,TM49
+354,9,TM50
+355,9,TM51
+356,9,TM52
+357,9,TM53
+358,9,TM54
+359,9,TM55
+360,9,TM56
+361,9,TM57
+362,9,TM58
+363,9,TM59
+364,9,TM60
+365,9,TM61
+366,9,TM62
+367,9,TM63
+368,9,TM64
+369,9,TM65
+370,9,TM66
+371,9,TM67
+372,9,TM68
+373,9,TM69
+374,9,TM70
+375,9,TM71
+376,9,TM72
+377,9,TM73
+378,9,TM74
+379,9,TM75
+380,9,TM76
+381,9,TM77
+382,9,TM78
+383,9,TM79
+384,9,TM80
+385,9,TM81
+386,9,TM82
+387,9,TM83
+388,9,TM84
+389,9,TM85
+390,9,TM86
+391,9,TM87
+392,9,TM88
+393,9,TM89
+394,9,TM90
+395,9,TM91
+396,9,TM92
+397,9,HM01
+398,9,HM02
+399,9,HM03
+400,9,HM04
+401,9,HM05
+402,9,HM06
+403,9,HM07
+404,9,HM08
+405,9,Explorer Kit
+406,9,Loot Sack
+407,9,Rule Book
+408,9,Poké Radar
+409,9,Point Card
+410,9,Journal
+411,9,Seal Case
+412,9,Fashion Case
+413,9,Seal Bag
+414,9,Pal Pad
+415,9,Works Key
+416,9,Old Charm
+417,9,Galactic Key
+418,9,Red Chain
+419,9,Town Map
+420,9,Vs. Seeker
+421,9,Coin Case
+422,9,Old Rod
+423,9,Good Rod
+424,9,Super Rod
+425,9,Sprayduck
+426,9,Poffin Case
+427,9,Bicycle
+428,9,Suite Key
+429,9,Oak’s Letter
+430,9,Lunar Wing
+431,9,Member Card
+432,9,Azure Flute
+433,9,S.S. Ticket
+434,9,Contest Pass
+435,9,Magma Stone
+436,9,Parcel
+437,9,Coupon 1
+438,9,Coupon 2
+439,9,Coupon 3
+440,9,Storage Key
+441,9,Secret Potion
+442,9,Griseous Orb
+443,9,Vs. Recorder
+444,9,Gracidea
+445,9,Secret Key
+446,9,Apricorn Box
+447,9,Berry Pots
+448,9,Squirt Bottle
+449,9,Lure Ball
+450,9,Level Ball
+451,9,Moon Ball
+452,9,Heavy Ball
+453,9,Fast Ball
+454,9,Friend Ball
+455,9,Love Ball
+456,9,Park Ball
+457,9,Sport Ball
+458,9,Red Apricorn
+459,9,Blue Apricorn
+460,9,Yellow Apricorn
+461,9,Green Apricorn
+462,9,Pink Apricorn
+463,9,White Apricorn
+464,9,Black Apricorn
+465,9,Dowsing Machine
+466,9,Rage Candy Bar
+467,9,Red Orb
+468,9,Blue Orb
+469,9,Jade Orb
+470,9,Enigma Stone
+471,9,Unown Report
+472,9,Blue Card
+473,9,Slowpoke Tail
+474,9,Clear Bell
+475,9,Card Key
+476,9,Basement Key
+477,9,Red Scale
+478,9,Lost Item
+479,9,Pass
+480,9,Machine Part
+481,9,Silver Wing
+482,9,Rainbow Wing
+483,9,Mystery Egg
+484,9,GB Sounds
+485,9,Tidal Bell
+486,9,Data Card 01
+487,9,Data Card 02
+488,9,Data Card 03
+489,9,Data Card 04
+490,9,Data Card 05
+491,9,Data Card 06
+492,9,Data Card 07
+493,9,Data Card 08
+494,9,Data Card 09
+495,9,Data Card 10
+496,9,Data Card 11
+497,9,Data Card 12
+498,9,Data Card 13
+499,9,Data Card 14
+500,9,Data Card 15
+501,9,Data Card 16
+502,9,Data Card 17
+503,9,Data Card 18
+504,9,Data Card 19
+505,9,Data Card 20
+506,9,Data Card 21
+507,9,Data Card 22
+508,9,Data Card 23
+509,9,Data Card 24
+510,9,Data Card 25
+511,9,Data Card 26
+512,9,Data Card 27
+513,9,Lock Capsule
+514,9,Photo Album
+515,9,Orange Mail
+516,9,Harbor Mail
+517,9,Glitter Mail
+518,9,Mech Mail
+519,9,Wood Mail
+520,9,Wave Mail
+521,9,Bead Mail
+522,9,Shadow Mail
+523,9,Tropic Mail
+524,9,Dream Mail
+525,9,Fab Mail
+526,9,Retro Mail
+527,9,Mach Bike
+528,9,Acro Bike
+529,9,Wailmer Pail
+530,9,Devon Goods
+531,9,Soot Sack
+532,9,Pokéblock Case
+533,9,Letter
+534,9,Eon Ticket
+535,9,Scanner
+536,9,Go-Goggles
+537,9,Meteorite
+538,9,Rm. 1 Key
+539,9,Rm. 2 Key
+540,9,Rm. 4 Key
+541,9,Rm. 6 Key
+542,9,Devon Scope
+543,9,Oak’s Parcel
+544,9,Poké Flute
+545,9,Bike Voucher
+546,9,Gold Teeth
+547,9,Lift Key
+548,9,Silph Scope
+549,9,Fame Checker
+550,9,TM Case
+551,9,Berry Pouch
+552,9,Teachy TV
+553,9,Tri-Pass
+554,9,Rainbow Pass
+555,9,Tea
+556,9,MysticTicket
+557,9,AuroraTicket
+558,9,Powder Jar
+559,9,Ruby
+560,9,Sapphire
+561,9,Magma Emblem
+562,9,Old Sea Map
+563,9,Douse Drive
+564,9,Shock Drive
+565,9,Burn Drive
+566,9,Chill Drive
+567,9,Sweet Heart
+568,9,Greet Mail
+569,9,Favored Mail
+570,9,RSVP Mail
+571,9,Thanks Mail
+572,9,Inquiry Mail
+573,9,Like Mail
+574,9,Reply Mail
+575,9,Bridge Mail S
+576,9,Bridge Mail D
+577,9,Bridge Mail T
+578,9,Bridge Mail V
+579,9,Bridge Mail M
+580,9,Prism Scale
+581,9,Eviolite
+582,9,Float Stone
+583,9,Rocky Helmet
+584,9,Air Balloon
+585,9,Red Card
+586,9,Ring Target
+587,9,Binding Band
+588,9,Absorb Bulb
+589,9,Cell Battery
+590,9,Eject Button
+591,9,Fire Gem
+592,9,Water Gem
+593,9,Electric Gem
+594,9,Grass Gem
+595,9,Ice Gem
+596,9,Fighting Gem
+597,9,Poison Gem
+598,9,Ground Gem
+599,9,Flying Gem
+600,9,Psychic Gem
+601,9,Bug Gem
+602,9,Rock Gem
+603,9,Ghost Gem
+604,9,Dark Gem
+605,9,Steel Gem
+606,9,Health Feather
+607,9,Muscle Feather
+608,9,Resist Feather
+609,9,Genius Feather
+610,9,Clever Feather
+611,9,Swift Feather
+612,9,Pretty Feather
+613,9,Cover Fossil
+614,9,Plume Fossil
+615,9,Liberty Pass
+616,9,Pass Orb
+617,9,Dream Ball
+618,9,Poké Toy
+619,9,Prop Case
+620,9,Dragon Skull
+621,9,Balm Mushroom
+622,9,Big Nugget
+623,9,Pearl String
+624,9,Comet Shard
+625,9,Relic Copper
+626,9,Relic Silver
+627,9,Relic Gold
+628,9,Relic Vase
+629,9,Relic Band
+630,9,Relic Statue
+631,9,Relic Crown
+632,9,Casteliacone
+633,9,Dire Hit 2
+634,9,X Speed 2
+635,9,X Sp. Atk 2
+636,9,X Sp. Def 2
+637,9,X Defense 2
+638,9,X Attack 2
+639,9,X Accuracy 2
+640,9,X Speed 3
+641,9,X Sp. Atk 3
+642,9,X Sp. Def 3
+643,9,X Defense 3
+644,9,X Attack 3
+645,9,X Accuracy 3
+646,9,X Speed 6
+647,9,X Sp. Atk 6
+648,9,X Sp. Def 6
+649,9,X Defense 6
+650,9,X Attack 6
+651,9,X Accuracy 6
+652,9,Ability Urge
+653,9,Item Drop
+654,9,Item Urge
+655,9,Reset Urge
+656,9,Dire Hit 3
+657,9,Light Stone
+658,9,Dark Stone
+659,9,TM93
+660,9,TM94
+661,9,TM95
+662,9,Xtransceiver
+663,9,god stone
+664,9,Gram 1
+665,9,Gram 2
+666,9,Gram 3
+668,9,Dragon Gem
+669,9,Normal Gem
+670,9,Medal Box
+671,9,DNA Splicers
+673,9,Permit
+674,9,Oval Charm
+675,9,Shiny Charm
+676,9,Plasma Card
+677,9,Grubby Hanky
+678,9,Colress Machine
+679,9,Dropped Item
+681,9,Reveal Glass
+682,9,Weakness Policy
+683,9,Assault Vest
+684,9,Pixie Plate
+685,9,Ability Capsule
+686,9,Whipped Dream
+687,9,Sachet
+688,9,Luminous Moss
+689,9,Snowball
+690,9,Safety Goggles
+691,9,Rich Mulch
+692,9,Surprise Mulch
+693,9,Boost Mulch
+694,9,Amaze Mulch
+695,9,Gengarite
+696,9,Gardevoirite
+697,9,Ampharosite
+698,9,Venusaurite
+699,9,Charizardite X
+700,9,Blastoisinite
+701,9,Mewtwonite X
+702,9,Mewtwonite Y
+703,9,Blazikenite
+704,9,Medichamite
+705,9,Houndoominite
+706,9,Aggronite
+707,9,Banettite
+708,9,Tyranitarite
+709,9,Scizorite
+710,9,Pinsirite
+711,9,Aerodactylite
+712,9,Lucarionite
+713,9,Abomasite
+714,9,Kangaskhanite
+715,9,Gyaradosite
+716,9,Absolite
+717,9,Charizardite Y
+718,9,Alakazite
+719,9,Heracronite
+720,9,Mawilite
+721,9,Manectite
+722,9,Garchompite
+723,9,Roseli Berry
+724,9,Kee Berry
+725,9,Maranga Berry
+726,9,Discount Coupon
+727,9,Strange Souvenir
+728,9,Lumiose Galette
+729,9,Jaw Fossil
+730,9,Sail Fossil
+731,9,Fairy Gem
+732,9,Adventure Guide
+733,9,Elevator Key
+734,9,Holo Caster
+735,9,Honor of Kalos
+736,9,Intriguing Stone
+737,9,Lens Case
+738,9,Looker Ticket
+739,9,Mega Ring
+740,9,Power Plant Pass
+741,9,Prof’s Letter
+742,9,Roller Skates
+743,9,Sprinklotad
+744,9,TMV Pass
+745,9,TM96
+746,9,TM97
+747,9,TM98
+748,9,TM99
+749,9,TM100
+760,9,Latiasite
+761,9,Latiosite
+762,9,Common Stone
+763,9,Makeup Bag
+764,9,Travel Trunk
+765,9,Shalour Sable
+768,9,Mega Charm
+769,9,Mega Glove
+770,9,Devon Parts
+772,9,Pokéblock Kit
+773,9,Key to Room 1
+774,9,Key to Room 2
+775,9,Key to Room 4
+776,9,Key to Room 6
+779,9,Devon Scuba Gear
+780,9,Contest Costume
+782,9,Magma Suit
+783,9,Aqua Suit
+784,9,Pair of Tickets
+785,9,Mega Bracelet
+786,9,Mega Pendant
+787,9,Mega Glasses
+788,9,Mega Anchor
+789,9,Mega Stickpin
+790,9,Mega Tiara
+791,9,Mega Anklet
+793,9,Swampertite
+794,9,Sceptilite
+795,9,Sablenite
+796,9,Altarianite
+797,9,Galladite
+798,9,Audinite
+799,9,Metagrossite
+800,9,Sharpedonite
+801,9,Slowbronite
+802,9,Steelixite
+803,9,Pidgeotite
+804,9,Glalitite
+805,9,Diancite
+806,9,Prison Bottle
+807,9,Mega Cuff
+808,9,Cameruptite
+809,9,Lopunnite
+810,9,Salamencite
+811,9,Beedrillite
+814,9,Key Stone
+815,9,Meteorite Shard
+816,9,Eon Flute
+817,9,Normalium Z
+818,9,Firium Z
+819,9,Waterium Z
+820,9,Electrium Z
+821,9,Grassium Z
+822,9,Icium Z
+823,9,Fightinium Z
+824,9,Poisonium Z
+825,9,Groundium Z
+826,9,Flyinium Z
+827,9,Psychium Z
+828,9,Buginium Z
+829,9,Rockium Z
+830,9,Ghostium Z
+831,9,Dragonium Z
+832,9,Darkinium Z
+833,9,Steelium Z
+834,9,Fairium Z
+835,9,Pikanium Z
+836,9,Bottle Cap
+837,9,Gold Bottle Cap
+838,9,Z-Ring
+839,9,Decidium Z
+840,9,Incinium Z
+841,9,Primarium Z
+842,9,Tapunium Z
+843,9,Marshadium Z
+844,9,Aloraichium Z
+845,9,Snorlium Z
+846,9,Eevium Z
+847,9,Mewnium Z
+877,9,Pikashunium Z
+878,9,Forage Bag
+879,9,Fishing Rod
+880,9,Professor’s Mask
+881,9,Festival Ticket
+882,9,Sparkling Stone
+883,9,Adrenaline Orb
+884,9,Zygarde Cube
+885,9,Ice Stone
+886,9,Ride Pager
+887,9,Beast Ball
+888,9,Big Malasada
+889,9,Red Nectar
+890,9,Yellow Nectar
+891,9,Pink Nectar
+892,9,Purple Nectar
+893,9,Sun Flute
+894,9,Moon Flute
+895,9,Enigmatic Card
+896,9,Terrain Extender
+897,9,Protective Pads
+898,9,Electric Seed
+899,9,Psychic Seed
+900,9,Misty Seed
+901,9,Grassy Seed
+902,9,Fighting Memory
+903,9,Flying Memory
+904,9,Poison Memory
+905,9,Ground Memory
+906,9,Rock Memory
+907,9,Bug Memory
+908,9,Ghost Memory
+909,9,Steel Memory
+910,9,Fire Memory
+911,9,Water Memory
+912,9,Grass Memory
+913,9,Electric Memory
+914,9,Psychic Memory
+915,9,Ice Memory
+916,9,Dragon Memory
+917,9,Dark Memory
+918,9,Fairy Memory
+919,9,Bike
+920,9,Storage Key
+921,9,Basement Key
+922,9,Xtransceiver
+923,9,Xtransceiver
+924,9,DNA Splicers
+925,9,DNA Splicers
+926,9,Dropped Item
+927,9,Dropped Item
+928,9,Holo Caster
+929,9,Bike
+930,9,Holo Caster
+931,9,Basement Key
+932,9,Storage Key
+933,9,S.S. Ticket
+934,9,Contest Costume
+935,9,Meteorite
+936,9,Meteorite
+937,9,Meteorite
+938,9,Normalium Z
+939,9,Firium Z
+940,9,Waterium Z
+941,9,Electrium Z
+942,9,Grassium Z
+943,9,Icium Z
+944,9,Fightinium Z
+945,9,Poisonium Z
+946,9,Groundium Z
+947,9,Flyinium Z
+948,9,Psychium Z
+949,9,Buginium Z
+950,9,Rockium Z
+951,9,Ghostium Z
+952,9,Dragonium Z
+953,9,Darkinium Z
+954,9,Steelium Z
+955,9,Fairium Z
+956,9,Pikanium Z
+957,9,Decidium Z
+958,9,Incinium Z
+959,9,Primarium Z
+960,9,Tapunium Z
+961,9,Marshadium Z
+962,9,Aloraichium Z
+963,9,Snorlium Z
+964,9,Eevium Z
+965,9,Mewnium Z
+966,9,Pikashunium Z
+967,9,Solganium Z
+968,9,Lunalium Z
+969,9,Ultranecrozium Z
+970,9,Mimikium Z
+971,9,Lycanium Z
+972,9,Kommonium Z
+973,9,Solganium Z
+974,9,Lunalium Z
+975,9,Ultranecrozium Z
+976,9,Mimikium Z
+977,9,Lycanium Z
+978,9,Kommonium Z
+979,9,Z-Power Ring
+980,9,Pink Petal
+981,9,Orange Petal
+982,9,Blue Petal
+983,9,Red Petal
+984,9,Green Petal
+985,9,Yellow Petal
+986,9,Purple Petal
+987,9,Rainbow Flower
+988,9,Surge Badge
+989,9,N-Solarizer
+990,9,N-Lunarizer
+991,9,N-Solarizer
+992,9,N-Lunarizer
+993,9,Ilima Normalium Z
+994,9,Left Poké Ball
+995,9,Roto Hatch
+996,9,Roto Bargain
+997,9,Roto Prize Money
+998,9,Roto Exp. Points
+999,9,Roto Friendship
+1000,9,Roto Encounter
+1001,9,Roto Stealth
+1002,9,Roto HP Restore
+1003,9,Roto PP Restore
+1004,9,Roto Boost
+1005,9,Roto Catch
+1006,9,Autograph
+1007,9,Pokémon Box Link
+1008,9,Medicine Pocket
+1009,9,Candy Jar
+1010,9,Power-Up Pocket
+1011,9,Clothing Trunk
+1012,9,Catching Pocket
+1013,9,Battle Pocket
+1014,9,Silver Razz Berry
+1015,9,Golden Razz Berry
+1016,9,Silver Nanab Berry
+1017,9,Golden Nanab Berry
+1018,9,Silver Pinap Berry
+1019,9,Golden Pinap Berry
+1020,9,Secret Key
+1021,9,S.S. Ticket
+1022,9,Parcel
+1023,9,Card Key
+1024,9,Stretchy Spring
+1025,9,Chalky Stone
+1026,9,Marble
+1027,9,Lone Earring
+1028,9,Beach Glass
+1029,9,Gold Leaf
+1030,9,Silver Leaf
+1031,9,Polished Mud Ball
+1032,9,Tropical Shell
+1033,9,Leaf Letter
+1034,9,Leaf Letter
+1035,9,Small Bouquet
+1036,9,Lure
+1037,9,Super Lure
+1038,9,Max Lure
+1039,9,Pewter Crunchies
+1040,9,Health Candy
+1041,9,Mighty Candy
+1042,9,Tough Candy
+1043,9,Smart Candy
+1044,9,Courage Candy
+1045,9,Quick Candy
+1046,9,Health Candy L
+1047,9,Mighty Candy L
+1048,9,Tough Candy L
+1049,9,Smart Candy L
+1050,9,Courage Candy L
+1051,9,Quick Candy L
+1052,9,Health Candy XL
+1053,9,Mighty Candy XL
+1054,9,Tough Candy XL
+1055,9,Smart Candy XL
+1056,9,Courage Candy XL
+1057,9,Quick Candy XL
+1058,9,Bulbasaur Candy
+1059,9,Charmander Candy
+1060,9,Squirtle Candy
+1061,9,Caterpie Candy
+1062,9,Weedle Candy
+1063,9,Pidgey Candy
+1064,9,Rattata Candy
+1065,9,Spearow Candy
+1066,9,Ekans Candy
+1067,9,Pikachu Candy
+1068,9,Sandshrew Candy
+1069,9,Nidoran♀ Candy
+1070,9,Nidoran♂ Candy
+1071,9,Clefairy Candy
+1072,9,Vulpix Candy
+1073,9,Jigglypuff Candy
+1074,9,Zubat Candy
+1075,9,Oddish Candy
+1076,9,Paras Candy
+1077,9,Venonat Candy
+1078,9,Diglett Candy
+1079,9,Meowth Candy
+1080,9,Psyduck Candy
+1081,9,Mankey Candy
+1082,9,Growlithe Candy
+1083,9,Poliwag Candy
+1084,9,Abra Candy
+1085,9,Machop Candy
+1086,9,Bellsprout Candy
+1087,9,Tentacool Candy
+1088,9,Geodude Candy
+1089,9,Ponyta Candy
+1090,9,Slowpoke Candy
+1091,9,Magnemite Candy
+1092,9,Farfetch’d Candy
+1093,9,Doduo Candy
+1094,9,Seel Candy
+1095,9,Grimer Candy
+1096,9,Shellder Candy
+1097,9,Gastly Candy
+1098,9,Onix Candy
+1099,9,Drowzee Candy
+1100,9,Krabby Candy
+1101,9,Voltorb Candy
+1102,9,Exeggcute Candy
+1103,9,Cubone Candy
+1104,9,Hitmonlee Candy
+1105,9,Hitmonchan Candy
+1106,9,Lickitung Candy
+1107,9,Koffing Candy
+1108,9,Rhyhorn Candy
+1109,9,Chansey Candy
+1110,9,Tangela Candy
+1111,9,Kangaskhan Candy
+1112,9,Horsea Candy
+1113,9,Goldeen Candy
+1114,9,Staryu Candy
+1115,9,Mr. Mime Candy
+1116,9,Scyther Candy
+1117,9,Jynx Candy
+1118,9,Electabuzz Candy
+1119,9,Pinsir Candy
+1120,9,Tauros Candy
+1121,9,Magikarp Candy
+1122,9,Lapras Candy
+1123,9,Ditto Candy
+1124,9,Eevee Candy
+1125,9,Porygon Candy
+1126,9,Omanyte Candy
+1127,9,Kabuto Candy
+1128,9,Aerodactyl Candy
+1129,9,Snorlax Candy
+1130,9,Articuno Candy
+1131,9,Zapdos Candy
+1132,9,Moltres Candy
+1133,9,Dratini Candy
+1134,9,Mewtwo Candy
+1135,9,Mew Candy
+1136,9,Meltan Candy
+1137,9,Magmar Candy
+1138,9,Endorsement
+1139,9,Pokémon Box Link
+1140,9,Wishing Star
+1141,9,Dynamax Band
+1142,9,Fishing Rod
+1143,9,Rotom Bike
+1144,9,Sausages
+1145,9,Bob’s Food Tin
+1146,9,Bach’s Food Tin
+1147,9,Tin of Beans
+1148,9,Bread
+1149,9,Pasta
+1150,9,Mixed Mushrooms
+1151,9,Smoke-Poke Tail
+1152,9,Large Leek
+1153,9,Fancy Apple
+1154,9,Brittle Bones
+1155,9,Pack of Potatoes
+1156,9,Pungent Root
+1157,9,Salad Mix
+1158,9,Fried Food
+1159,9,Boiled Egg
+1160,9,Camping Gear
+1161,9,Rusted Sword
+1162,9,Rusted Shield
+1163,9,Fossilized Bird
+1164,9,Fossilized Fish
+1165,9,Fossilized Drake
+1166,9,Fossilized Dino
+1167,9,Strawberry Sweet
+1168,9,Love Sweet
+1169,9,Berry Sweet
+1170,9,Clover Sweet
+1171,9,Flower Sweet
+1172,9,Star Sweet
+1173,9,Ribbon Sweet
+1174,9,Sweet Apple
+1175,9,Tart Apple
+1176,9,Throat Spray
+1177,9,Eject Pack
+1178,9,Heavy-Duty Boots
+1179,9,Blunder Policy
+1180,9,Room Service
+1181,9,Utility Umbrella
+1182,9,Exp. Candy XS
+1183,9,Exp. Candy S
+1184,9,Exp. Candy M
+1185,9,Exp. Candy L
+1186,9,Exp. Candy XL
+1187,9,Dynamax Candy
+1188,9,TR00
+1189,9,TR01
+1190,9,TR02
+1191,9,TR03
+1192,9,TR04
+1193,9,TR05
+1194,9,TR06
+1195,9,TR07
+1196,9,TR08
+1197,9,TR09
+1198,9,TR10
+1199,9,TR11
+1200,9,TR12
+1201,9,TR13
+1202,9,TR14
+1203,9,TR15
+1204,9,TR16
+1205,9,TR17
+1206,9,TR18
+1207,9,TR19
+1208,9,TR20
+1209,9,TR21
+1210,9,TR22
+1211,9,TR23
+1212,9,TR24
+1213,9,TR25
+1214,9,TR26
+1215,9,TR27
+1216,9,TR28
+1217,9,TR29
+1218,9,TR30
+1219,9,TR31
+1220,9,TR32
+1221,9,TR33
+1222,9,TR34
+1223,9,TR35
+1224,9,TR36
+1225,9,TR37
+1226,9,TR38
+1227,9,TR39
+1228,9,TR40
+1229,9,TR41
+1230,9,TR42
+1231,9,TR43
+1232,9,TR44
+1233,9,TR45
+1234,9,TR46
+1235,9,TR47
+1236,9,TR48
+1237,9,TR49
+1238,9,TR50
+1239,9,TR51
+1240,9,TR52
+1241,9,TR53
+1242,9,TR54
+1243,9,TR55
+1244,9,TR56
+1245,9,TR57
+1246,9,TR58
+1247,9,TR59
+1248,9,TR60
+1249,9,TR61
+1250,9,TR62
+1251,9,TR63
+1252,9,TR64
+1253,9,TR65
+1254,9,TR66
+1255,9,TR67
+1256,9,TR68
+1257,9,TR69
+1258,9,TR70
+1259,9,TR71
+1260,9,TR72
+1261,9,TR73
+1262,9,TR74
+1263,9,TR75
+1264,9,TR76
+1265,9,TR77
+1266,9,TR78
+1267,9,TR79
+1268,9,TR80
+1269,9,TR81
+1270,9,TR82
+1271,9,TR83
+1272,9,TR84
+1273,9,TR85
+1274,9,TR86
+1275,9,TR87
+1276,9,TR88
+1277,9,TR89
+1278,9,TR90
+1279,9,TR91
+1280,9,TR92
+1281,9,TR93
+1282,9,TR94
+1283,9,TR95
+1284,9,TR96
+1285,9,TR97
+1286,9,TR98
+1287,9,TR99
+1288,9,TM00
+1289,9,Lonely Mint
+1290,9,Adamant Mint
+1291,9,Naughty Mint
+1292,9,Brave Mint
+1293,9,Bold Mint
+1294,9,Impish Mint
+1295,9,Lax Mint
+1296,9,Relaxed Mint
+1297,9,Modest Mint
+1298,9,Mild Mint
+1299,9,Rash Mint
+1300,9,Quiet Mint
+1301,9,Calm Mint
+1302,9,Gentle Mint
+1303,9,Careful Mint
+1304,9,Sassy Mint
+1305,9,Timid Mint
+1306,9,Hasty Mint
+1307,9,Jolly Mint
+1308,9,Naive Mint
+1309,9,Serious Mint
+1310,9,Wishing Piece
+1311,9,Cracked Pot
+1312,9,Chipped Pot
+1313,9,Hi-tech Earbuds
+1314,9,Fruit Bunch
+1315,9,Moomoo Cheese
+1316,9,Spice Mix
+1317,9,Fresh Cream
+1318,9,Packaged Curry
+1319,9,Coconut Milk
+1320,9,Instant Noodles
+1321,9,Precooked Burger
+1322,9,Gigantamix
+1323,9,Wishing Chip
+1324,9,Rotom Bike
+1325,9,Catching Charm
+1326,9,Old Letter
+1327,9,Band Autograph
+1328,9,Sonia’s Book
+1329,9,Rotom Catalog
+1330,9,★And458
+1331,9,★And15
+1332,9,★And337
+1333,9,★And603
+1334,9,★And390
+1335,9,★Sgr6879
+1336,9,★Sgr6859
+1337,9,★Sgr6913
+1338,9,★Sgr7348
+1339,9,★Sgr7121
+1340,9,★Sgr6746
+1341,9,★Sgr7194
+1342,9,★Sgr7337
+1343,9,★Sgr7343
+1344,9,★Sgr6812
+1345,9,★Sgr7116
+1346,9,★Sgr7264
+1347,9,★Sgr7597
+1348,9,★Del7882
+1349,9,★Del7906
+1350,9,★Del7852
+1351,9,★Psc596
+1352,9,★Psc361
+1353,9,★Psc510
+1354,9,★Psc437
+1355,9,★Psc8773
+1356,9,★Lep1865
+1357,9,★Lep1829
+1358,9,★Boo5340
+1359,9,★Boo5506
+1360,9,★Boo5435
+1361,9,★Boo5602
+1362,9,★Boo5733
+1363,9,★Boo5235
+1364,9,★Boo5351
+1365,9,★Hya3748
+1366,9,★Hya3903
+1367,9,★Hya3418
+1368,9,★Hya3482
+1369,9,★Hya3845
+1370,9,★Eri1084
+1371,9,★Eri472
+1372,9,★Eri1666
+1373,9,★Eri897
+1374,9,★Eri1231
+1375,9,★Eri874
+1376,9,★Eri1298
+1377,9,★Eri1325
+1378,9,★Eri984
+1379,9,★Eri1464
+1380,9,★Eri1393
+1381,9,★Eri850
+1382,9,★Tau1409
+1383,9,★Tau1457
+1384,9,★Tau1165
+1385,9,★Tau1791
+1386,9,★Tau1910
+1387,9,★Tau1346
+1388,9,★Tau1373
+1389,9,★Tau1412
+1390,9,★CMa2491
+1391,9,★CMa2693
+1392,9,★CMa2294
+1393,9,★CMa2827
+1394,9,★CMa2282
+1395,9,★CMa2618
+1396,9,★CMa2657
+1397,9,★CMa2646
+1398,9,★UMa4905
+1399,9,★UMa4301
+1400,9,★UMa5191
+1401,9,★UMa5054
+1402,9,★UMa4295
+1403,9,★UMa4660
+1404,9,★UMa4554
+1405,9,★UMa4069
+1406,9,★UMa3569
+1407,9,★UMa3323
+1408,9,★UMa4033
+1409,9,★UMa4377
+1410,9,★UMa4375
+1411,9,★UMa4518
+1412,9,★UMa3594
+1413,9,★Vir5056
+1414,9,★Vir4825
+1415,9,★Vir4932
+1416,9,★Vir4540
+1417,9,★Vir4689
+1418,9,★Vir5338
+1419,9,★Vir4910
+1420,9,★Vir5315
+1421,9,★Vir5359
+1422,9,★Vir5409
+1423,9,★Vir5107
+1424,9,★Ari617
+1425,9,★Ari553
+1426,9,★Ari546
+1427,9,★Ari951
+1428,9,★Ori1713
+1429,9,★Ori2061
+1430,9,★Ori1790
+1431,9,★Ori1903
+1432,9,★Ori1948
+1433,9,★Ori2004
+1434,9,★Ori1852
+1435,9,★Ori1879
+1436,9,★Ori1899
+1437,9,★Ori1543
+1438,9,★Cas21
+1439,9,★Cas168
+1440,9,★Cas403
+1441,9,★Cas153
+1442,9,★Cas542
+1443,9,★Cas219
+1444,9,★Cas265
+1445,9,★Cnc3572
+1446,9,★Cnc3208
+1447,9,★Cnc3461
+1448,9,★Cnc3449
+1449,9,★Cnc3429
+1450,9,★Cnc3627
+1451,9,★Cnc3268
+1452,9,★Cnc3249
+1453,9,★Com4968
+1454,9,★Crv4757
+1455,9,★Crv4623
+1456,9,★Crv4662
+1457,9,★Crv4786
+1458,9,★Aur1708
+1459,9,★Aur2088
+1460,9,★Aur1605
+1461,9,★Aur2095
+1462,9,★Aur1577
+1463,9,★Aur1641
+1464,9,★Aur1612
+1465,9,★Pav7790
+1466,9,★Cet911
+1467,9,★Cet681
+1468,9,★Cet188
+1469,9,★Cet539
+1470,9,★Cet804
+1471,9,★Cep8974
+1472,9,★Cep8162
+1473,9,★Cep8238
+1474,9,★Cep8417
+1475,9,★Cen5267
+1476,9,★Cen5288
+1477,9,★Cen551
+1478,9,★Cen5459
+1479,9,★Cen5460
+1480,9,★CMi2943
+1481,9,★CMi2845
+1482,9,★Equ8131
+1483,9,★Vul7405
+1484,9,★UMi424
+1485,9,★UMi5563
+1486,9,★UMi5735
+1487,9,★UMi6789
+1488,9,★Crt4287
+1489,9,★Lyr7001
+1490,9,★Lyr7178
+1491,9,★Lyr7106
+1492,9,★Lyr7298
+1493,9,★Ara6585
+1494,9,★Sco6134
+1495,9,★Sco6527
+1496,9,★Sco6553
+1497,9,★Sco5953
+1498,9,★Sco5984
+1499,9,★Sco6508
+1500,9,★Sco6084
+1501,9,★Sco5944
+1502,9,★Sco6630
+1503,9,★Sco6027
+1504,9,★Sco6247
+1505,9,★Sco6252
+1506,9,★Sco5928
+1507,9,★Sco6241
+1508,9,★Sco6165
+1509,9,★Tri544
+1510,9,★Leo3982
+1511,9,★Leo4534
+1512,9,★Leo4357
+1513,9,★Leo4057
+1514,9,★Leo4359
+1515,9,★Leo4031
+1516,9,★Leo3852
+1517,9,★Leo3905
+1518,9,★Leo3773
+1519,9,★Gru8425
+1520,9,★Gru8636
+1521,9,★Gru8353
+1522,9,★Lib5685
+1523,9,★Lib5531
+1524,9,★Lib5787
+1525,9,★Lib5603
+1526,9,★Pup3165
+1527,9,★Pup3185
+1528,9,★Pup3045
+1529,9,★Cyg7924
+1530,9,★Cyg7417
+1531,9,★Cyg7796
+1532,9,★Cyg8301
+1533,9,★Cyg7949
+1534,9,★Cyg7528
+1535,9,★Oct7228
+1536,9,★Col1956
+1537,9,★Col2040
+1538,9,★Col2177
+1539,9,★Gem2990
+1540,9,★Gem2891
+1541,9,★Gem2421
+1542,9,★Gem2473
+1543,9,★Gem2216
+1544,9,★Gem2777
+1545,9,★Gem2650
+1546,9,★Gem2286
+1547,9,★Gem2484
+1548,9,★Gem2930
+1549,9,★Peg8775
+1550,9,★Peg8781
+1551,9,★Peg39
+1552,9,★Peg8308
+1553,9,★Peg8650
+1554,9,★Peg8634
+1555,9,★Peg8684
+1556,9,★Peg8450
+1557,9,★Peg8880
+1558,9,★Peg8905
+1559,9,★Oph6556
+1560,9,★Oph6378
+1561,9,★Oph6603
+1562,9,★Oph6149
+1563,9,★Oph6056
+1564,9,★Oph6075
+1565,9,★Ser5854
+1566,9,★Ser7141
+1567,9,★Ser5879
+1568,9,★Her6406
+1569,9,★Her6148
+1570,9,★Her6410
+1571,9,★Her6526
+1572,9,★Her6117
+1573,9,★Her6008
+1574,9,★Per936
+1575,9,★Per1017
+1576,9,★Per1131
+1577,9,★Per1228
+1578,9,★Per834
+1579,9,★Per941
+1580,9,★Phe99
+1581,9,★Phe338
+1582,9,★Vel3634
+1583,9,★Vel3485
+1584,9,★Vel3734
+1585,9,★Aqr8232
+1586,9,★Aqr8414
+1587,9,★Aqr8709
+1588,9,★Aqr8518
+1589,9,★Aqr7950
+1590,9,★Aqr8499
+1591,9,★Aqr8610
+1592,9,★Aqr8264
+1593,9,★Cru4853
+1594,9,★Cru4730
+1595,9,★Cru4763
+1596,9,★Cru4700
+1597,9,★Cru4656
+1598,9,★PsA8728
+1599,9,★TrA6217
+1600,9,★Cap7776
+1601,9,★Cap7754
+1602,9,★Cap8278
+1603,9,★Cap8322
+1604,9,★Cap7773
+1605,9,★Sge7479
+1606,9,★Car2326
+1607,9,★Car3685
+1608,9,★Car3307
+1609,9,★Car3699
+1610,9,★Dra5744
+1611,9,★Dra5291
+1612,9,★Dra6705
+1613,9,★Dra6536
+1614,9,★Dra7310
+1615,9,★Dra6688
+1616,9,★Dra4434
+1617,9,★Dra6370
+1618,9,★Dra7462
+1619,9,★Dra6396
+1620,9,★Dra6132
+1621,9,★Dra6636
+1622,9,★CVn4915
+1623,9,★CVn4785
+1624,9,★CVn4846
+1625,9,★Aql7595
+1626,9,★Aql7557
+1627,9,★Aql7525
+1628,9,★Aql7602
+1629,9,★Aql7235
+1630,9,Max Honey
+1631,9,Max Mushrooms
+1632,9,Galarica Twig
+1633,9,Galarica Cuff
+1634,9,Style Card
+1635,9,Armor Pass
+1636,9,Rotom Bike
+1637,9,Rotom Bike
+1638,9,Exp. Charm
+1639,9,Armorite Ore
+1640,9,Mark Charm
+1641,9,Reins of Unity
+1642,9,Reins of Unity
+1643,9,Galarica Wreath
+1644,9,Legendary Clue 1
+1645,9,Legendary Clue 2
+1646,9,Legendary Clue 3
+1647,9,Legendary Clue?
+1648,9,Crown Pass
+1649,9,Wooden Crown
+1650,9,Radiant Petal
+1651,9,White Mane Hair
+1652,9,Black Mane Hair
+1653,9,Iceroot Carrot
+1654,9,Shaderoot Carrot
+1655,9,Dynite Ore
+1656,9,Carrot Seeds
+1657,9,Ability Patch
+1658,9,Reins of Unity
+1659,9,Adamant Crystal
+1660,9,Lustrous Globe
+1661,9,Griseous Core
+1662,9,Blank Plate
+1663,9,Strange Ball
+1664,9,Legend Plate
+1665,9,Rotom Phone
+1666,9,Sandwich
+1667,9,Koraidon’s Poké Ball
+1668,9,Miraidon’s Poké Ball
+1669,9,Tera Orb
+1670,9,Scarlet Book
+1671,9,Violet Book
+1672,9,Kofu’s Wallet
+1673,9,Tiny Bamboo Shoot
+1674,9,Big Bamboo Shoot
+1675,9,Scroll of Darkness
+1676,9,Scroll of Waters
+1677,9,Malicious Armor
+1678,9,Normal Tera Shard
+1679,9,Fire Tera Shard
+1680,9,Water Tera Shard
+1681,9,Electric Tera Shard
+1682,9,Grass Tera Shard
+1683,9,Ice Tera Shard
+1684,9,Fighting Tera Shard
+1685,9,Poison Tera Shard
+1686,9,Ground Tera Shard
+1687,9,Flying Tera Shard
+1688,9,Psychic Tera Shard
+1689,9,Bug Tera Shard
+1690,9,Rock Tera Shard
+1691,9,Ghost Tera Shard
+1692,9,Dragon Tera Shard
+1693,9,Dark Tera Shard
+1694,9,Steel Tera Shard
+1695,9,Fairy Tera Shard
+1696,9,Booster Energy
+1697,9,Ability Shield
+1698,9,Clear Amulet
+1699,9,Mirror Herb
+1700,9,Punching Glove
+1701,9,Covert Cloak
+1702,9,Loaded Dice
+1703,9,Baguette
+1704,9,Mayonnaise
+1705,9,Ketchup
+1706,9,Mustard
+1707,9,Butter
+1708,9,Peanut Butter
+1709,9,Chili Sauce
+1710,9,Salt
+1711,9,Pepper
+1712,9,Yogurt
+1713,9,Whipped Cream
+1714,9,Cream Cheese
+1715,9,Jam
+1716,9,Marmalade
+1717,9,Olive Oil
+1718,9,Vinegar
+1719,9,Sweet Herba Mystica
+1720,9,Salty Herba Mystica
+1721,9,Sour Herba Mystica
+1722,9,Bitter Herba Mystica
+1723,9,Spicy Herba Mystica
+1724,9,Lettuce
+1725,9,Tomato
+1726,9,Cherry Tomatoes
+1727,9,Cucumber
+1728,9,Pickle
+1729,9,Onion
+1730,9,Red Onion
+1731,9,Green Bell Pepper
+1732,9,Red Bell Pepper
+1733,9,Yellow Bell Pepper
+1734,9,Avocado
+1735,9,Bacon
+1736,9,Ham
+1737,9,Prosciutto
+1738,9,Chorizo
+1739,9,Herbed Sausage
+1740,9,Hamburger
+1741,9,Klawf Stick
+1742,9,Smoked Fillet
+1743,9,Fried Fillet
+1744,9,Egg
+1745,9,Potato Tortilla
+1746,9,Tofu
+1747,9,Rice
+1748,9,Noodles
+1749,9,Potato Salad
+1750,9,Cheese
+1751,9,Banana
+1752,9,Strawberry
+1753,9,Apple
+1754,9,Kiwi
+1755,9,Pineapple
+1756,9,Jalapeño
+1757,9,Horseradish
+1758,9,Curry Powder
+1759,9,Wasabi
+1760,9,Watercress
+1761,9,Basil
+1762,9,Venonat Fang
+1763,9,Diglett Dirt
+1764,9,Meowth Fur
+1765,9,Psyduck Down
+1766,9,Mankey Fur
+1767,9,Growlithe Fur
+1768,9,Slowpoke Claw
+1769,9,Magnemite Screw
+1770,9,Grimer Toxin
+1771,9,Shellder Pearl
+1772,9,Gastly Gas
+1773,9,Drowzee Fur
+1774,9,Voltorb Sparks
+1775,9,Scyther Claw
+1776,9,Tauros Hair
+1777,9,Magikarp Scales
+1778,9,Ditto Goo
+1779,9,Eevee Fur
+1780,9,Dratini Scales
+1781,9,Pichu Fur
+1782,9,Igglybuff Fluff
+1783,9,Mareep Wool
+1784,9,Hoppip Leaf
+1785,9,Sunkern Leaf
+1786,9,Murkrow Bauble
+1787,9,Misdreavus Tears
+1788,9,Girafarig Fur
+1789,9,Pineco Husk
+1790,9,Dunsparce Scales
+1791,9,Qwilfish Spines
+1792,9,Heracross Claw
+1793,9,Sneasel Claw
+1794,9,Teddiursa Claw
+1795,9,Delibird Parcel
+1796,9,Houndour Fang
+1797,9,Phanpy Nail
+1798,9,Stantler Hair
+1799,9,Larvitar Claw
+1800,9,Wingull Feather
+1801,9,Ralts Dust
+1802,9,Surskit Syrup
+1803,9,Shroomish Spores
+1804,9,Slakoth Fur
+1805,9,Makuhita Sweat
+1806,9,Azurill Fur
+1807,9,Sableye Gem
+1808,9,Meditite Sweat
+1809,9,Gulpin Mucus
+1810,9,Numel Lava
+1811,9,Torkoal Coal
+1812,9,Spoink Pearl
+1813,9,Cacnea Needle
+1814,9,Swablu Fluff
+1815,9,Zangoose Claw
+1816,9,Seviper Fang
+1817,9,Barboach Slime
+1818,9,Shuppet Scrap
+1819,9,Tropius Leaf
+1820,9,Snorunt Fur
+1821,9,Luvdisc Scales
+1822,9,Bagon Scales
+1823,9,Starly Feather
+1824,9,Kricketot Shell
+1825,9,Shinx Fang
+1826,9,Combee Honey
+1827,9,Pachirisu Fur
+1828,9,Buizel Fur
+1829,9,Shellos Mucus
+1830,9,Drifloon Gas
+1831,9,Stunky Fur
+1832,9,Bronzor Fragment
+1833,9,Bonsly Tears
+1834,9,Happiny Dust
+1835,9,Spiritomb Fragment
+1836,9,Gible Scales
+1837,9,Riolu Fur
+1838,9,Hippopotas Sand
+1839,9,Croagunk Poison
+1840,9,Finneon Scales
+1841,9,Snover Berries
+1842,9,Rotom Sparks
+1843,9,Petilil Leaf
+1844,9,Basculin Fang
+1845,9,Sandile Claw
+1846,9,Zorua Fur
+1847,9,Gothita Eyelash
+1848,9,Deerling Hair
+1849,9,Foongus Spores
+1850,9,Alomomola Mucus
+1851,9,Tynamo Slime
+1852,9,Axew Scales
+1853,9,Cubchoo Fur
+1854,9,Cryogonal Ice
+1855,9,Pawniard Blade
+1856,9,Rufflet Feather
+1857,9,Deino Scales
+1858,9,Larvesta Fuzz
+1859,9,Fletchling Feather
+1860,9,Scatterbug Powder
+1861,9,Litleo Tuft
+1862,9,Flabébé Pollen
+1863,9,Skiddo Leaf
+1864,9,Skrelp Kelp
+1865,9,Clauncher Claw
+1866,9,Hawlucha Down
+1867,9,Dedenne Fur
+1868,9,Goomy Goo
+1869,9,Klefki Key
+1870,9,Bergmite Ice
+1871,9,Noibat Fur
+1872,9,Yungoos Fur
+1873,9,Crabrawler Shell
+1874,9,Oricorio Feather
+1875,9,Rockruff Rock
+1876,9,Mareanie Spike
+1877,9,Mudbray Mud
+1878,9,Fomantis Leaf
+1879,9,Salandit Gas
+1880,9,Bounsweet Sweat
+1881,9,Oranguru Fur
+1882,9,Passimian Fur
+1883,9,Sandygast Sand
+1884,9,Komala Claw
+1885,9,Mimikyu Scrap
+1886,9,Bruxish Tooth
+1887,9,Chewtle Claw
+1888,9,Skwovet Fur
+1889,9,Arrokuda Scales
+1890,9,Rookidee Feather
+1891,9,Toxel Sparks
+1892,9,Falinks Sweat
+1893,9,Cufant Tarnish
+1894,9,Rolycoly Coal
+1895,9,Silicobra Sand
+1896,9,Indeedee Fur
+1897,9,Pincurchin Spines
+1898,9,Snom Thread
+1899,9,Impidimp Hair
+1900,9,Applin Juice
+1901,9,Sinistea Chip
+1902,9,Hatenna Dust
+1903,9,Stonjourner Stone
+1904,9,Eiscue Down
+1905,9,Dreepy Powder
+1906,9,Lechonk Hair
+1907,9,Tarountula Thread
+1908,9,Nymble Claw
+1909,9,Rellor Mud
+1910,9,Greavard Wax
+1911,9,Flittle Down
+1912,9,Wiglett Sand
+1913,9,Dondozo Whisker
+1914,9,Veluza Fillet
+1915,9,Finizen Mucus
+1916,9,Smoliv Oil
+1917,9,Capsakid Seed
+1918,9,Tadbulb Mucus
+1919,9,Varoom Fume
+1920,9,Orthworm Tarnish
+1921,9,Tandemaus Fur
+1922,9,Cetoddle Grease
+1923,9,Frigibax Scales
+1924,9,Tatsugiri Scales
+1925,9,Cyclizar Scales
+1926,9,Pawmi Fur
+1927,9,Wattrel Feather
+1928,9,Bombirdier Feather
+1929,9,Squawkabilly Feather
+1930,9,Flamigo Down
+1931,9,Klawf Claw
+1932,9,Nacli Salt
+1933,9,Glimmet Crystal
+1934,9,Shroodle Ink
+1935,9,Fidough Fur
+1936,9,Maschiff Fang
+1937,9,Bramblin Twig
+1938,9,Gimmighoul Coin
+1939,9,Tinkatink Hair
+1940,9,Charcadet Soot
+1941,9,Toedscool Flaps
+1942,9,Wooper Slime
+1944,9,TM101
+1945,9,TM102
+1946,9,TM103
+1947,9,TM104
+1948,9,TM105
+1949,9,TM106
+1950,9,TM107
+1951,9,TM108
+1952,9,TM109
+1953,9,TM110
+1954,9,TM111
+1955,9,TM112
+1956,9,TM113
+1957,9,TM114
+1958,9,TM115
+1959,9,TM116
+1960,9,TM117
+1961,9,TM118
+1962,9,TM119
+1963,9,TM120
+1964,9,TM121
+1965,9,TM122
+1966,9,TM123
+1967,9,TM124
+1968,9,TM125
+1969,9,TM126
+1970,9,TM127
+1971,9,TM128
+1972,9,TM129
+1973,9,TM130
+1974,9,TM131
+1975,9,TM132
+1976,9,TM133
+1977,9,TM134
+1978,9,TM135
+1979,9,TM136
+1980,9,TM137
+1981,9,TM138
+1982,9,TM139
+1983,9,TM140
+1984,9,TM141
+1985,9,TM142
+1986,9,TM143
+1987,9,TM144
+1988,9,TM145
+1989,9,TM146
+1990,9,TM147
+1991,9,TM148
+1992,9,TM149
+1993,9,TM150
+1994,9,TM151
+1995,9,TM152
+1996,9,TM153
+1997,9,TM154
+1998,9,TM155
+1999,9,TM156
+2000,9,TM157
+2001,9,TM158
+2002,9,TM159
+2003,9,TM160
+2004,9,TM161
+2005,9,TM162
+2006,9,TM163
+2007,9,TM164
+2008,9,TM165
+2009,9,TM166
+2010,9,TM167
+2011,9,TM168
+2012,9,TM169
+2013,9,TM170
+2014,9,TM171
+2015,9,Picnic Set
+2016,9,Academy Bottle
+2018,9,Polka-Dot Bottle
+2019,9,Striped Bottle
+2020,9,Diamond Bottle
+2021,9,Academy Cup
+2023,9,Striped Cup
+2024,9,Polka-Dot Cup
+2025,9,Flower Pattern Cup
+2026,9,Academy Tablecloth
+2028,9,Whimsical Tablecloth
+2029,9,Leafy Tablecloth
+2030,9,Spooky Tablecloth
+2031,9,Academy Ball
+2033,9,Marill Ball
+2034,9,Yarn Ball
+2035,9,Cyber Ball
+2036,9,Gold Pick
+2037,9,Silver Pick
+2038,9,Red-Flag Pick
+2039,9,Blue-Flag Pick
+2040,9,Pika-Pika Pick
+2041,9,Winking Pika Pick
+2042,9,Vee-Vee Pick
+2043,9,Smiling Vee Pick
+2044,9,Blue Poké Ball Pick
+2045,9,Auspicious Armor
+2046,9,Leader’s Crest
+2047,9,Pink Bottle
+2048,9,Blue Bottle
+2049,9,Yellow Bottle
+2050,9,Steel Bottle (R)
+2051,9,Steel Bottle (Y)
+2052,9,Steel Bottle (B)
+2053,9,Silver Bottle
+2054,9,Barred Cup
+2055,9,Diamond Pattern Cup
+2056,9,Fire Pattern Cup
+2057,9,Pink Cup
+2058,9,Blue Cup
+2059,9,Yellow Cup
+2060,9,Pikachu Cup
+2061,9,Eevee Cup
+2062,9,Slowpoke Cup
+2063,9,Silver Cup
+2064,9,Exercise Ball
+2065,9,Plaid Tablecloth (Y)
+2066,9,Plaid Tablecloth (B)
+2067,9,Plaid Tablecloth (R)
+2068,9,B&W Grass Tablecloth
+2069,9,Battle Tablecloth
+2070,9,Monstrous Tablecloth
+2071,9,Striped Tablecloth
+2072,9,Diamond Tablecloth
+2073,9,Polka-Dot Tablecloth
+2074,9,Lilac Tablecloth
+2075,9,Mint Tablecloth
+2076,9,Peach Tablecloth
+2077,9,Yellow Tablecloth
+2078,9,Blue Tablecloth
+2079,9,Pink Tablecloth
+2080,9,Gold Bottle
+2081,9,Bronze Bottle
+2082,9,Gold Cup
+2083,9,Bronze Cup
+2084,9,Green Poké Ball Pick
+2085,9,Red Poké Ball Pick
+2086,9,Party Sparkler Pick
+2087,9,Heroic Sword Pick
+2088,9,Magical Star Pick
+2089,9,Magical Heart Pick
+2090,9,Parasol Pick
+2091,9,Blue-Sky Flower Pick
+2092,9,Sunset Flower Pick
+2093,9,Sunrise Flower Pick
+2094,9,Blue Dish
+2095,9,Green Dish
+2096,9,Orange Dish
+2097,9,Red Dish
+2098,9,White Dish
+2099,9,Yellow Dish
+2100,9,Roto-Stick
+2101,9,Teal Style Card
+2102,9,Teal Mask
+2103,9,Glimmering Charm
+2104,9,Crystal Cluster
+2105,9,Fairy Feather
+2106,9,Wellspring Mask
+2107,9,Hearthflame Mask
+2108,9,Cornerstone Mask
+2109,9,Syrupy Apple
+2110,9,Unremarkable Teacup
+2111,9,Masterpiece Teacup
+2112,9,Health Mochi
+2113,9,Muscle Mochi
+2114,9,Resist Mochi
+2115,9,Genius Mochi
+2116,9,Clever Mochi
+2117,9,Swift Mochi
+2118,9,Fresh-Start Mochi
+2119,9,Ekans Fang
+2120,9,Sandshrew Claw
+2121,9,Cleffa Fur
+2122,9,Vulpix Fur
+2123,9,Poliwag Slime
+2124,9,Bellsprout Vine
+2125,9,Geodude Fragment
+2126,9,Koffing Gas
+2127,9,Munchlax Fang
+2128,9,Sentret Fur
+2129,9,Hoothoot Feather
+2130,9,Spinarak Thread
+2131,9,Aipom Hair
+2132,9,Yanma Spike
+2133,9,Gligar Fang
+2134,9,Slugma Lava
+2135,9,Swinub Hair
+2136,9,Poochyena Fang
+2137,9,Lotad Leaf
+2138,9,Seedot Stem
+2139,9,Nosepass Fragment
+2140,9,Volbeat Fluid
+2141,9,Illumise Fluid
+2142,9,Corphish Shell
+2143,9,Feebas Scales
+2144,9,Duskull Fragment
+2145,9,Chingling Fragment
+2146,9,Timburr Sweat
+2147,9,Sewaddle Leaf
+2148,9,Ducklett Feather
+2149,9,Litwick Soot
+2150,9,Mienfoo Claw
+2151,9,Vullaby Feather
+2152,9,Carbink Jewel
+2153,9,Phantump Twig
+2154,9,Grubbin Thread
+2155,9,Cutiefly Powder
+2156,9,Jangmo-o Scales
+2157,9,Cramorant Down
+2158,9,Morpeko Snack
+2159,9,Poltchageist Powder
+2160,9,Linking Cord
+2161,9,TM172
+2162,9,TM173
+2163,9,TM174
+2164,9,TM175
+2165,9,TM176
+2166,9,TM177
+2167,9,TM178
+2168,9,TM179
+2169,9,TM180
+2170,9,TM181
+2171,9,TM182
+2172,9,TM183
+2173,9,TM184
+2174,9,TM185
+2175,9,TM186
+2176,9,TM187
+2177,9,TM188
+2178,9,TM189
+2179,9,TM190
+2180,9,TM191
+2181,9,TM192
+2182,9,TM193
+2183,9,TM194
+2184,9,TM195
+2185,9,TM196
+2186,9,TM197
+2187,9,TM198
+2188,9,TM199
+2189,9,TM200
+2190,9,TM201
+2191,9,TM202
+2192,9,TM203
+2193,9,TM204
+2194,9,TM205
+2195,9,TM206
+2196,9,TM207
+2197,9,TM208
+2198,9,TM209
+2199,9,TM210
+2200,9,TM211
+2201,9,TM212
+2202,9,TM213
+2203,9,TM214
+2204,9,TM215
+2205,9,TM216
+2206,9,TM217
+2207,9,TM218
+2208,9,TM219
+2209,9,TM220
+2210,9,TM221
+2211,9,TM222
+2212,9,TM223
+2213,9,TM224
+2214,9,TM225
+2215,9,TM226
+2216,9,TM227
+2217,9,TM228
+2218,9,TM229
+2219,9,Strange Ball
+2220,9,Poké Ball
+2221,9,Great Ball
+2222,9,Ultra Ball
+2223,9,Heavy Ball
+2224,9,Leaden Ball
+2225,9,Gigaton Ball
+2226,9,Feather Ball
+2227,9,Wing Ball
+2228,9,Jet Ball
+2229,9,Origin Ball
+2230,9,Black Augurite
+2231,9,Peat Block
+2232,9,Metal Alloy
+2233,9,Clefablite
+2234,9,Victreebelite
+2235,9,Starminite
+2236,9,Dragoninite
+2237,9,Meganiumite
+2238,9,Feraligite
+2239,9,Skarmorite
+2240,9,Froslassite
+2241,9,Heatranite
+2242,9,Darkranite
+2243,9,Emboarite
+2244,9,Excadrite
+2245,9,Scolipite
+2246,9,Scraftinite
+2247,9,Eelektrossite
+2248,9,Chandelurite
+2249,9,Chesnaughtite
+2250,9,Delphoxite
+2251,9,Greninjite
+2252,9,Pyroarite
+2253,9,Floettite
+2254,9,Malamarite
+2255,9,Barbaracite
+2256,9,Dragalgite
+2257,9,Hawluchanite
+2258,9,Zygardite
+2259,9,Drampanite
+2260,9,Zeraorite
+2261,9,Falinksite
+2262,9,Raichunite X
+2263,9,Raichunite Y
+2264,9,Chimechite
+2265,9,Absolite Z
+2266,9,Staraptite
+2267,9,Garchompite Z
+2268,9,Lucarionite Z
+2269,9,Golurkite
+2270,9,Meowsticite
+2271,9,Crabominite
+2272,9,Golisopite
+2273,9,Magearnite
+2274,9,Scovillainite
+2275,9,Baxcalibrite
+2276,9,Tatsugirinite
+2277,9,Glimmoranite

@@ -51,13 +51,13 @@ day:[
 ['youngster','Arthur of Thursday','It’s Thursday, so I’m on Route 36. The Bug-Catching Contest is on too.'],
 ['lass','Frieda of Friday','It’s Friday, so I’m on Route 32. Union Cave is right there, and the Lapras is in.'],
 ['youngster','Santos of Saturday','…It’s Saturday. I’m in Blackthorn City. The Bug-Catching Contest is on too.']],
-// lines for each scene's home region; Johto uses the weekday siblings above
+// lines for each game, by the group named in `at` below; HeartGold and SoulSilver use the weekday siblings above
 theme:{
 pallet:[['blue-gen1','Blue','Smell ya later!'],['supernerd-gen1','Vermilion City','There’s a truck near the S.S. Anne. No, Mew is not under it. We all checked.'],['fisherman-gen1','Pewter City','Everyone laughs at the 500 Pokédollar Magikarp. Nobody laughs at Gyarados.']],
 forest:[['blue-gen3','Blue','My Pokémon look much stronger than yours! Well, they did in the lab.'],['lass','Viridian Forest','Pikachu is in here somewhere. Five percent of the time, anyway.']],
 tintower:[['oak-gen2','Prof. Oak','Remember: the radio show with DJ Mary is on every day. Tune in for wild Pokémon reports.'],['silver-gen2','???','Go away. I don’t need a random team to beat you.']],
 whirl:[['silver-gen2','???','Why do you keep changing Pokémon? …Tch. Whatever.'],['oak-gen2','Prof. Oak','Four whirlpools guard those islands. You’ll need HM06 and patience.']],
-bell:[],olivine:[],
+siblings:[],
 volcano:[['sailor-gen3','Pacifidlog Town','I can’t see Mirage Island today…'],['hiker-gen3','Lavaridge Town','The LAVA COOKIE is a local specialty. Archie and Maxie never even tried one.'],['wally-gen3','Wally','I got here thanks to my Ralts. It’s my turn to surprise you on Victory Road.']],
 sootopolis:[['fisherman','Route 119','Feebas lives on six tiles of this river. Only six. Good luck.'],['steven','Steven','I have a hobby: collecting rare stones. What do you collect? Finished runs?'],['sailor-gen3','Shoal Cave','The tide comes in, the tide goes out. Set your clock right, or Shoal Salt is all you get.']],
 skypillar:[['steven','Steven','Mach Bike, full speed, don’t stop on the cracked floor. That’s how you climb Sky Pillar.'],['wally-gen3','Wally','My cousin calls it luck. I call it a Gardevoir.']],
@@ -72,6 +72,7 @@ hisui:[['laventon','Prof. Laventon','A splendid survey team! Mind the Alphas. If
 paldea:[['nemona-s','Nemona','A random team? That’s the best idea ever! Battle me! Now!'],['arven-s','Arven','Every team deserves a proper sandwich. Herba Mystica optional.'],['penny','Penny','Statistically, three of your six will be weak to Ground. Just saying.']],
 glitch:[['supernerd-gen1','Cinnabar Island','Talk to the old man in Viridian, Fly here, Surf along the east coast. Then check your sixth item.'],['scientist','Glitch City','ERROR: Bad EGG. Please don’t release it. Just… leave it in the box.']]
 },
+at:{pallet:'red blue yellow firered',forest:'leafgreen letsgopikachu letsgoeevee',tintower:'gold crystal',whirl:'silver',siblings:'heartgold soulsilver',volcano:'ruby omegaruby',sootopolis:'sapphire alphasapphire',skypillar:'emerald',coronet:'diamond pearl brilliantdiamond shiningpearl',distortion:'platinum',castelia:'black white',chasm:'black2 white2',lumiose:'x y legendsza',alola:'sun moon ultrasun ultramoon',galar:'sword shield',hisui:'legendsarceus',paldea:'scarlet violet',glitch:'other'},
 buena:['ariana','Goldenrod Radio Tower','Buena’s Password is on air until midnight. Don’t forget your Blue Card.'],
 alph:[
 ['ESCAPE','ESCAPE. Kabuto’s chamber: use an Escape Rope in front of the wall.'],

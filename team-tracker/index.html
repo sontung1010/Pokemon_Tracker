@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Random team journal</title>
-<meta name="claude:search" content="A journal for replaying Pokémon games with random teams, with a selectable theme for every main series game from Red to Legends: Z-A. Roll 1 to 6 Pokémon from any region, see them beside a trainer at true Pokédex scale, start a run, then log which game was beaten with which team, how fun and how hard it was. Has a run log, a shelf of game cartridges, a trainer card with 16 badges and a Pokédex of used species. Also called a random team generator, playthrough tracker or hall of fame.">
+<meta name="claude:search" content="A Pokémon randomizer and run journal. Roll a random team for any main series game, then log which team beat it, the milestones cleared and the levels at each League win. Tracks a goal of playing every Pokémon at least once in each set of games. Reads save files from Red to Ultra Moon, and shows moves, stats and a comment for each team. Pixel art themed after each game, with trainer cards for runs in progress and a Hall of Fame for beaten ones. Also known as a random team generator, living dex challenge or playthrough log.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Jersey+15&display=swap">
 <style>
@@ -26,7 +26,7 @@ header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-heigh
 nav{display:flex;gap:6px;margin-left:auto}
 nav a{display:flex;align-items:center;gap:4px;min-height:48px;padding:4px 12px 4px 6px;color:inherit;text-decoration:none;font:400 21px/1 "Jersey 15",monospace;border-radius:8px;border:2px solid transparent}
 nav a:hover{border-color:currentColor}nav a[aria-current]{background:var(--trim);color:var(--ton);border-color:var(--hd2)}
-#bTheme{min-height:44px;padding:4px 12px 4px 6px}#thL{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px 8px;align-items:end}#thL button,#thA{all:unset;cursor:pointer;border-radius:var(--r);padding:6px 2px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25}#thL button[aria-pressed=true],#thA[aria-pressed=true]{background:var(--trim);color:var(--ton)}#thL button:focus-visible,#thA:focus-visible{outline:3px solid var(--focus)}#thA{display:flex;gap:10px;padding:10px 14px;border:3px solid var(--frame);font-size:16px;text-align:left}
+#bTheme{min-height:44px;padding:4px 12px 4px 6px}#thL{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px 8px;align-items:start}#thL button,#thA{all:unset;cursor:pointer;border-radius:var(--r);padding:6px 2px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25}#thL button[aria-pressed=true],#thA[aria-pressed=true]{background:var(--trim);color:var(--ton)}#thL button:focus-visible,#thA:focus-visible{outline:3px solid var(--focus)}#thA{display:flex;gap:10px;padding:10px 14px;border:3px solid var(--frame);font-size:16px;text-align:left}
 .win{background:var(--pan);border:3px solid var(--frame);border-radius:var(--r);box-shadow:inset 0 0 0 3px var(--soft);padding:16px 18px}
 button,select,input,textarea{font:inherit;color:inherit;border-radius:8px}
 button{color:var(--ink);min-height:44px;padding:6px 14px;border:2px solid var(--frame);background:linear-gradient(var(--btn) 50%,var(--btn2) 50%);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -44,9 +44,9 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;padding:0;margin-bott
 .seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .seg span{display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px 11px;border:2px solid var(--frame);border-radius:8px;background:linear-gradient(var(--btn) 50%,var(--btn2) 50%)}
 .seg input:checked+span{background:var(--sel);color:var(--son)}.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
-.chk{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}.chk input{width:20px;height:20px;flex:none;accent-color:var(--hd)}
+.chk{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}.chk i{flex:none}.chk input{width:20px;height:20px;flex:none;accent-color:var(--hd)}
 /* sprites */
-.s,.fg,.it,.tr,.bdg,.un{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
+.s,.fg,.it,.tr,.un{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
 .s{width:68px;height:56px;background-image:url(sprites.png);background-position:calc(var(--x)*-68px) calc(var(--y)*-56px)}
 .s.shiny{background-image:url(shiny.png)}.s.off{background-image:url(shadow.png)}
 .sf{display:flex;width:68px;height:56px;align-items:flex-end;justify-content:center;flex:none}.sf.off{filter:brightness(0) opacity(.3)}
@@ -55,9 +55,11 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;padding:0;margin-bott
 /* roll */
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}.top .f{flex:1 1 220px;max-width:330px}
 #scene{position:relative;height:390px;border:3px solid var(--frame);border-radius:var(--r);overflow:hidden;background:#8cc8ee}
-#scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#sky{position:absolute;inset:0;background:var(--bgi) var(--fx,50%) 100%/auto max(416px,100%);image-rendering:pixelated}
+#sky::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply}#sky[data-p=Night]::after{background:#4a57a8}#sky[data-p=Morning]::after{background:#ffe2c4}
 #line>*{position:absolute;translate:-50% 0}
 #line .fg,#line .tr{position:relative;z-index:1}
+#line .lgt{position:absolute;left:50%;translate:-50%;top:calc(100% + 5px);display:flex;align-items:center;gap:3px;min-width:min(100%,90px);font:400 17px/1 "Jersey 15",monospace;color:#fff;white-space:nowrap;background:#17181dd9;border-radius:4px;padding:1px 4px}.lgt i{flex:1;min-width:9px;height:9px;background:linear-gradient(#fff,#fff) 50%/100% 2px no-repeat}.lgt i:first-child{border-left:2px solid #fff}.lgt i:last-child{border-right:2px solid #fff}
 #line .who{animation:hop .34s calc(var(--k)*50ms) backwards}
 #line .who::before,#line button::before{content:"";position:absolute;left:4%;right:4%;bottom:-4px;height:10px;border-radius:50%;background:#0004}
 #line button{all:unset;cursor:pointer;position:absolute;translate:-50% 0}#line button:focus-visible{outline:3px solid #ffd65a}
@@ -94,37 +96,48 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;padding:0;margin-bott
 .cart.ds{width:86px;padding:8px 8px 18px;border-radius:5px;clip-path:polygon(0 0,100% 0,100% 88%,90% 100%,0 100%)}.cart.ds::before{inset:auto 16px 5px}
 .cart.ds3{width:86px;padding:8px 8px 18px;border-radius:5px;margin-right:6px}.cart.ds3::before{inset:auto 16px 5px}.cart.ds3::after{content:"";position:absolute;right:-6px;top:0;width:6px;height:20px;background:var(--c);border-radius:0 4px 4px 0}
 .cart.sw{width:84px;padding:7px 7px 24px;border-radius:7px}.cart.sw::before{inset:auto 37px 6px;height:10px;background:#0004;clip-path:polygon(0 0,100% 0,50% 100%)}
-.run{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:6px 18px;align-items:start}
-.run+.run{margin-top:0}.run.bare{grid-template-columns:minmax(0,1fr) auto;padding-block:14px;border-top:2px solid var(--line)}
+.run.win{padding:0;overflow:hidden}.run.bare{margin-top:14px;border-radius:var(--r);overflow:hidden;border:3px solid #e2b13c}
+/* run cards: the place, a name plate, the team on Poké Balls, the trainer in front of a large one */
+.stg{position:relative;isolation:isolate;overflow:hidden;--dk:color-mix(in srgb,var(--p) 30%,#0b0d1c)}
+.stg::before{content:"";position:absolute;inset:0 0 var(--nb,58px);z-index:-2;background:var(--bgi) var(--fx,50%) 100%/auto max(416px,100%);image-rendering:pixelated}
+.hof .stg::after{content:"";position:absolute;inset:0;z-index:-1;background:conic-gradient(from 158deg at 14% -30px,#0000,#fff5 11deg,#0000 22deg),conic-gradient(from 180deg at 78% -30px,#0000,#fff5 11deg,#0000 22deg),linear-gradient(#0000 70%,color-mix(in srgb,var(--dk) 30%,#0000))}
+.rh{display:flex;align-items:center;gap:16px;justify-self:start;align-self:start;min-height:92px;padding:10px 54px 10px 16px;background:linear-gradient(var(--t),var(--t)) 0 100%/100% 4px no-repeat,var(--p);color:var(--on);clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+.rh .cart{margin-block:2px 6px}.rh h3{font-size:30px}.rh .meta{color:inherit}.bare .rh{min-height:0;padding-block:6px 9px}
+.rh .no{display:flex;align-items:center;gap:2px;margin-left:-6px;font:400 21px/1.1 "Jersey 15",monospace}
+.row1{position:relative}.row1>div{position:absolute;translate:-50% 0;bottom:var(--b)}.row1>div::before{content:"";position:absolute;left:4%;right:4%;bottom:-4px;height:10px;border-radius:50%;background:#0005}.row1 .fg,.row1 .tr,.row1 .s{position:relative;z-index:1;display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.nms{display:grid;justify-content:start;align-items:start;margin:0;list-style:none;background:var(--dk);color:#fff;border-top:3px solid var(--t);padding:6px 0 8px;text-align:center}.nms{row-gap:4px}.nms li{min-width:0;display:grid;grid-row:1/span calc(var(--n,0) + 1);grid-column:calc(var(--c,0) + 1);grid-template-rows:subgrid;justify-items:center;align-items:center}.nms li>span{font:400 var(--nf,19px)/1 "Jersey 15",monospace;overflow-wrap:anywhere;letter-spacing:.2px}.nms i,.lk{font:400 21px/1 "Jersey 15",monospace;grid-row:calc(var(--k) + 1);min-width:44px;border-radius:5px;padding:1px 6px 3px;background:#dfe5ee;color:#17181d;box-shadow:inset 0 0 0 1px #0003}.nms em{grid-row:calc(var(--k) + 1);font:600 14px/1.2 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap}.nms .l2,.lk.l2{background:#f3c545}.nms .l3,.lk.l3{background:#84dde6}.lk{display:inline-block;min-width:0;width:16px;height:16px;padding:0;margin:0 6px 0 4px;flex:none}
+.nms.sm{padding:6px 0 7px;row-gap:2px}.nms.sm li>span{padding-inline:2px}.nms.sm li{grid-column:var(--c);grid-row:1/span calc(var(--n,0)*2 + 1)}.nms.sm .cp{display:contents}.nms.sm em{grid-column:1/-1;grid-row:calc(var(--k)*2);font-size:12px;display:flex;align-items:center;gap:8px;padding:3px 10px 0;color:#fffc}.nms.sm em::before,.nms.sm em::after{content:"";flex:1;height:1px;background:#fff3}.nms.sm i{grid-row:calc(var(--k)*2 + 1);font-size:19px;min-width:30px;padding:0 4px 2px}
+.lvp{display:flex;justify-content:center;gap:3px;margin-top:3px}.lvp i{flex:1 1 0;min-width:42px;font:400 21px/1 "Jersey 15",monospace;border-radius:5px;padding:2px 6px 3px;background:#dfe5ee;color:#17181d;text-align:center;box-shadow:inset 0 0 0 1px #0003}.lvp small{display:block;font:600 11px/1.2 "Be Vietnam Pro",system-ui,sans-serif}.lvp .l2{background:#f3c545}.lvp .l3{background:#84dde6}
+.tc .stg::before,.dr .stg::before{background:repeating-linear-gradient(#0000 0 10px,#ffffff12 10px 12px),linear-gradient(115deg,color-mix(in srgb,var(--p) 78%,#fff) 58%,color-mix(in srgb,var(--p) 84%,#000) 58.1%)}
+.dr .stg{filter:grayscale(.75)}
+.hof{border-color:#e2b13c!important}.stg{cursor:pointer}.stg:hover::before{filter:brightness(1.1)}
+.rf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--pan)}.hof .rf{border-top:3px solid #e2b13c}.rf>div:first-child{flex:1 1 300px;display:grid;gap:4px}.rf>div:empty{display:none!important}.rf>.rb:last-child{margin-left:auto}
 .meta{color:var(--dim);font-size:15px}
-.team{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0 8px;padding:0;list-style:none;align-items:flex-end}
-.team li{min-width:62px;max-width:170px;display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.25;overflow-wrap:anywhere;gap:4px}
-.team li span{max-width:92px;min-height:33px}.team .mvp{font-weight:600;color:var(--red)}
-.feel{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.feel span{display:flex;align-items:center;gap:2px}
-.nt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch;margin-top:4px}
-.rb{display:flex;flex-direction:column;gap:6px}
+.feel{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.feel span{display:flex;align-items:center;gap:2px}.won{font-weight:400;font-size:15px;line-height:1.25}
+
+.rb{display:flex;flex-wrap:wrap;gap:8px}
 .list{display:grid;gap:14px}
 .empty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.empty p{flex:1 1 240px;max-width:60ch}
-.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.gm{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 18px;align-items:start}.gm .run:first-of-type{border:0;padding-top:6px}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 8px;padding:12px 0 6px;align-items:end}
+.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gm{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 18px;align-items:start}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 8px;padding:12px 0 6px;align-items:start}
+/* side by side, every game has the same height, so tops, bottoms and names line up */
+.shelf .cart,#thL .cart{box-sizing:border-box;height:91px}
 .shelf button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25;border-radius:8px}
 .shelf button:hover .cart{translate:0 -5px}.shelf button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 /* card */
 #card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;background:linear-gradient(120deg,var(--hd) 62%,var(--hd2) 62%);color:var(--hon);border-color:var(--trim);box-shadow:inset 0 0 0 3px #fff3;align-items:end;overflow:hidden}
-#card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px;margin:14px 0 0}#card dt{font-size:14px;opacity:.9}#card dd{margin:0;font:400 33px/1.05 "Jersey 15",monospace}
-.stars{letter-spacing:3px;font-size:22px}
-.bds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 6px;margin-top:12px}
-.bd{display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.3;align-content:start}
-.bd div{height:96px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative}
-.bdg{position:absolute;right:calc(50% - 46px);bottom:-6px;width:40px;height:40px;background:url(badges.png) calc(var(--x)*-40px) calc(var(--y)*-40px)/320px auto;image-rendering:auto}
-.bd.no .tr{filter:brightness(0);opacity:.25}.bd.no .bdg{filter:grayscale(1);opacity:.3}.bd b{margin-top:8px;font:400 20px/1.2 "Jersey 15",monospace}
-.sz{display:grid;grid-template-columns:78px minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:center;padding-block:10px;border-top:2px solid var(--line);font-size:15px}
-.sz .px{font-size:26px}.sz small{display:block;font:13px "Be Vietnam Pro",sans-serif;color:var(--dim)}
-.bar{height:14px;background:var(--soft);border:2px solid var(--frame);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+#card dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin:14px 0 0}#card dt{font-size:14px;opacity:.9}#card dd{margin:0;font:400 33px/1.05 "Jersey 15",monospace}
+#card dd small{display:block;font:400 14px/1.35 "Be Vietnam Pro",system-ui,sans-serif;opacity:.9;margin-top:2px}
+.pg{display:block;height:12px;border:2px solid var(--frame);border-radius:6px;background:var(--field);overflow:hidden}.pg i{display:block;height:100%;background:var(--sel)}
+#gp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;width:100%;text-align:left;background:var(--pan)}#gp .pg{grid-column:1/-1}#gp b,#gens b{font:400 21px/1.2 "Jersey 15",monospace}
+#gens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px;margin:14px 0 22px}
+#gens button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;align-content:start;padding:8px 12px 10px;background:var(--soft)}#gens button[aria-pressed=true]{background:var(--trim);color:var(--ton)}
+#gens small{grid-column:1/-1;font-size:13px;line-height:1.35}#gens .pg{grid-column:1/-1;align-self:end}
+.dexbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:12px}#dex h3{margin-top:22px;font-size:23px}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 4px;margin-top:16px}
 .dex>*{all:unset;display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.25;color:var(--dim)}
-.dex button{cursor:pointer;color:var(--ink);font-weight:600;border-radius:8px}.dex button:hover{background:var(--soft)}.dex button:focus-visible{outline:3px solid var(--focus)}
+.dex button{cursor:pointer;color:var(--ink);font-weight:600;border-radius:8px}.dex .un1{color:var(--dim);font-weight:400}.dex button:hover{background:var(--soft)}.dex button:focus-visible{outline:3px solid var(--focus)}
 footer{padding:8px 0 34px}footer button{all:unset;cursor:pointer;display:block;margin:auto;text-align:center}footer button:focus-visible{outline:3px solid var(--ink)}
 footer span{display:flex;justify-content:center;margin-bottom:4px}footer p{font-size:14px;color:var(--dim);max-width:60ch;margin:auto;padding-inline:16px;text-align:center}
 :root[data-theme=dark] .un{filter:invert(1)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .un{filter:invert(1)}}
@@ -134,27 +147,74 @@ dialog::backdrop{background:#000a}
 .dh,.df{position:sticky;z-index:2;background:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}
 .dh{top:0;justify-content:space-between;border-bottom:3px solid var(--frame)}.df{bottom:0;border-top:3px solid var(--frame)}
 .db{padding:16px;display:grid;gap:18px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.er{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding-block:8px;border-bottom:2px solid var(--line)}
+.er{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;padding-block:8px;border-bottom:2px solid var(--line)}
 .er .mb{all:unset;cursor:pointer;border-radius:8px}.er .mb:hover{background:var(--soft)}.er .mb:focus-visible{outline:3px solid var(--focus)}
-.er .ops{display:flex;gap:4px}.er .ops button{padding-inline:10px}
-.err{color:var(--red);font-weight:600}
+.er .lvs{display:flex;gap:6px 14px;margin-right:12px}.er .lvs label{display:grid;align-content:start;justify-items:start;gap:2px;font-size:14px;line-height:1.3}.er .lvs input{width:76px}.er .ops{display:flex;gap:4px;grid-column:-2/-1}.er .ops button{padding-inline:10px}
+.ml{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:4px 18px}.ml .ic{flex:none;width:36px;height:36px;display:grid;place-items:center}.ml small{display:block;font-size:13px;color:var(--dim)}
+.err{color:var(--red);font-weight:600}.err:empty{display:none}
+/* run details, laid out like a trainer's page in a Pokémon encyclopedia */
+#dt:focus{outline:none}#dt{width:min(900px,calc(100vw - 16px));border-color:var(--e);background:var(--p)}
+#dtB{display:grid;gap:14px;padding:14px;color:var(--on)}
+.dtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+.face{width:104px;height:104px;border-radius:50%;border:5px solid var(--e);background:color-mix(in srgb,var(--p) 45%,#fff);display:grid;place-items:center;overflow:hidden}
+.plate{justify-self:start;background:color-mix(in srgb,var(--p) 45%,#fff);color:#17181d;border-radius:10px;padding:8px 18px 10px;text-align:center;line-height:1.35}.plate h2{font-size:30px;color:inherit}.plate p{margin:0;font-weight:600}.plate small{display:block;font-weight:400;font-size:14px}
+.balls{display:flex;gap:1px;justify-content:center;margin-top:4px}.balls i{width:20px;height:20px;background:url(ball.png) 0/100% 100%;image-rendering:pixelated;filter:brightness(0);opacity:.85}.balls i.o{opacity:.18}
+.dwhite{background:var(--pan);color:var(--ink);border-radius:10px;padding:14px;display:grid;gap:14px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 4px;background:#3c3d42;color:#fff;border-radius:12px;padding:12px 8px}
+.strip button{all:unset;cursor:pointer;display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;font-size:14px;line-height:1.25;border-radius:8px}.strip button:focus-visible{outline:3px solid var(--focus)}
+.strip .cir{width:76px;height:76px;border-radius:50%;background:#2b2c30;border:2px solid #55565d;display:grid;place-items:center}.strip button:hover .cir{border-color:#f3c545}.strip .lvp{margin:0;flex-direction:column}.strip .lvp i{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:78px}
+.px{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.px b{font:400 16px/1 "Jersey 15",monospace;text-transform:uppercase;letter-spacing:.3px;color:#fff;text-shadow:1px 1px 0 #0009;padding:2px 5px 3px;border-radius:3px;border:1px solid #0005}
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:start;border:3px solid var(--frame);border-radius:10px;padding:12px 14px;background:var(--soft)}.say h3{font-size:22px}.say p{margin:4px 0 0;max-width:75ch;white-space:pre-line}.say .rb{grid-column:2;margin-top:6px}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dm{--c:#999;background:color-mix(in srgb,var(--c) 42%,#fff);border:3px solid color-mix(in srgb,var(--c) 62%,#000);border-radius:10px;padding:10px;color:#17181d;display:grid;gap:8px;align-content:start;scroll-margin:12px}
+.dt1{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center}.pic{height:112px;border-radius:9px;background:#fff;display:grid;place-items:center}.nm{margin-top:6px;border-radius:9px;background:#fff;text-align:center;font-weight:700;line-height:1.25;padding:4px 6px;overflow-wrap:anywhere}.nm small{font-weight:400;font-size:13px}.nm .m{color:#2a6fc9}.nm .w{color:#c83a72}
+.inf{margin:0;text-align:center;display:grid;gap:1px;font-size:15px;line-height:1.3}.inf dt{font-size:14px;margin-top:5px}.inf dd{margin:0;font-weight:700;overflow-wrap:anywhere}.inf dd small{font-weight:400}.inf .ty{justify-content:center;margin:2px 0 0}
+.mvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mvs div{border-radius:9px;overflow:hidden;background:#fff;text-align:center;border:2px solid #fff}.mvs strong{display:block;font-weight:600;padding:5px 4px;line-height:1.2}.mvs span{display:block;font-size:13px;line-height:1.3;padding:2px 4px 3px}
+.sts{background:#fff;border-radius:9px;padding:7px 10px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:14px;line-height:1.3}.sts b{text-align:right}.sts u{display:block;height:9px;border-radius:5px;background:#e4e4ea;text-decoration:none}.sts u i{display:block;height:100%;border-radius:5px;background:var(--b)}.sts small{color:#4c4d57;font-size:12.5px;text-align:right}.sts p{grid-column:1/-1;margin:0 0 2px;font-weight:600}.up{color:#b4231c}.dn{color:#1e5fb4}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.bx{border:3px solid var(--e);border-radius:10px;overflow:hidden;background:var(--soft)}.bx h3{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;background:var(--p);color:var(--on);font-size:21px;padding:5px 12px 6px}.bx h3 small{font:400 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif}
+.bx ul{list-style:none;margin:0;padding:4px 12px}.bx li{display:flex;align-items:center;gap:12px;min-height:50px;padding-block:5px}.bx li+li{border-top:2px solid var(--line)}
+.gl li>span{flex:none;width:38px;height:38px;border-radius:50%;background:#2b2c30;border:2px solid #55565d;display:grid;place-items:center}.gl li>div{line-height:1.3;font-weight:600}.gl small{display:block;font-weight:400;font-size:13px;color:var(--dim)}.gl .no>span{opacity:.45;filter:grayscale(1)}.gl .no>div{font-weight:400}
+.wk .px{flex:none;width:76px}.wk .px b{flex:1;text-align:center}.wk li>div:last-child{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:270px;margin-left:auto}.wk li>div>span{position:relative;aspect-ratio:1;min-height:0;max-width:40px;width:100%;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);box-sizing:border-box}.wk li>div>span>:first-child{opacity:.28;filter:grayscale(1)}.wk .hit{background:#2b2c30;border:2px solid #e5484d!important}.wk .hit>:first-child{opacity:1!important;filter:none!important}.wk .hit>b{position:absolute;right:-5px;bottom:-5px;font:400 14px/1 "Jersey 15",monospace;background:#b4231c;color:#fff;border-radius:4px;padding:1px 3px}
+.strip .px{flex-wrap:nowrap}
+@media(max-width:700px){.strip{column-gap:4px;padding-inline:4px}.strip .px{gap:2px}.strip .px b{font-size:min(15px,3.4vw);padding:2px 3px 3px;letter-spacing:0}}
+/* how the team measures up */
+.dwhite .two{align-items:stretch}.dwhite .bx{display:flex;flex-direction:column}.dwhite .bx .av{flex:1}.tl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 0}.tl>div{background:var(--pan);border:2px solid var(--line);border-radius:8px;padding:7px 10px 8px;line-height:1.3}.tl dt{font-size:13px;color:var(--dim)}.tl dd{margin:0;font:400 25px/1.1 "Jersey 15",monospace}.tl small{display:block;font:400 13px/1.35 "Be Vietnam Pro",system-ui,sans-serif;color:var(--dim);margin-top:2px}
+.lt{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px}.lt button{min-height:38px;padding:4px 12px}.lgn{margin:0;padding:6px 12px 10px;font-size:13px;color:var(--dim)}
+.vs td{font:400 19px/1.05 "Jersey 15",monospace}.vs td b{display:block;font-weight:400}.vs .hi{color:light-dark(#176b3c,#7fe0a4)}.vs .lo{color:light-dark(#a51f18,#ffa59c)}.vs .z{opacity:.35}.vs .good{background:color-mix(in srgb,#2f9e6a 20%,transparent)}.vs .bad{background:color-mix(in srgb,#e5484d 18%,transparent)}.vs .sum th,.vs .sum td{border-top:3px solid var(--e)}.vs .past{opacity:.6}
+.wk .can{background:#2b2c30;border:2px solid #35b878!important}.wk .can>:first-child{opacity:1!important;filter:none!important}.nob{font-size:15px;padding:12px}
+.av{display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;gap:4px 10px;align-items:center;padding:8px 12px;font-size:15px;line-height:1.3}.av u{height:10px;border-radius:5px;background:var(--line);text-decoration:none;display:block}.av u i{display:block;height:100%;border-radius:5px;background:var(--b)}.av b{text-align:right}.av span:nth-child(4n){width:34px;height:34px;border-radius:50%;background:#2b2c30;border:2px solid #55565d;display:grid;place-items:center;box-sizing:border-box}
+/* badges and levels read from saves */
+.sv{display:inline-flex;align-items:center;font:600 12.5px/1.25 "Be Vietnam Pro",system-ui,sans-serif;color:var(--dim)}.sv:empty{display:none}.sv::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#2f9e6a}.sv.df1::before{background:none;box-shadow:inset 0 0 0 2px currentColor}.f>span:has(.sv){font-size:14px;line-height:inherit}.f .sv,.lvs .sv,legend .sv{margin-left:8px;vertical-align:1px}.er .lvs .sv{grid-column:1/-1;margin:0}.ml .sv{display:flex;font-size:12.5px;margin:0}.sv:empty{display:none!important}
+#eSv{margin:0;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--soft);font-size:15px}
+.bg8{display:flex;flex-wrap:wrap;gap:4px;margin:0}.bg8 i{width:30px;height:30px;background:url(badges.png) calc(var(--x)*-30px) calc(var(--y)*-30px)/240px auto}.bg8 .no{filter:grayscale(1) brightness(.55);opacity:.35}
+.jt{overflow:auto;max-height:430px}.jr{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.jr th,.jr td{padding:5px 4px;text-align:center;border-top:2px solid var(--line);line-height:1.25}.jr thead th{border:0;position:sticky;top:0;background:var(--soft);z-index:1}.jr thead span{width:38px;height:38px;margin:auto;border-radius:50%;background:#2b2c30;border:2px solid #55565d;display:grid;place-items:center;box-sizing:border-box}.jr tr>:first-child{text-align:left;padding-left:12px;min-width:76px}.jr small{display:block;font-weight:400;font-size:13px;color:var(--dim)}.jr td>div{display:grid;justify-items:center;gap:1px}.jr .win1 th,.jr .win1 td{background:color-mix(in srgb,#f3c545 26%,transparent)}
+/* save files */
+.ib{display:grid;gap:14px}.ib:empty{display:none}#imI{padding:8px;height:auto}
+.hl{display:grid;gap:6px;max-height:46vh;overflow:auto;padding-right:4px}.hl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:2px solid var(--line);border-radius:8px;padding:6px 10px}
+.hl .mons{display:grid;grid-template-columns:repeat(6,minmax(0,68px))}.hl .mons span{display:grid;justify-items:center;font-size:13px;line-height:1.2}.hl .s,.hl .sf{margin-top:-10px}.hl .pk2{display:flex;gap:4px 14px;flex-wrap:wrap}.hl p{margin:0;font-weight:600}
 #pList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
-#pList button{display:grid;justify-items:center;padding:4px;font-size:13px;line-height:1.25;border-color:transparent;background:none;align-content:start}#pList button:hover{border-color:var(--frame);background:var(--soft)}
+#pList button{display:grid;justify-items:center;padding:4px;font-size:13px;line-height:1.25;border-color:transparent;background:none;align-content:start}#pList small{font-size:12px;color:var(--dim)}#pList button:hover{border-color:var(--frame);background:var(--soft)}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#1b2238;color:#fff;border:3px solid #fff;border-radius:var(--r);padding:6px 10px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);min-height:52px;z-index:9}
 #toast button{background:#fff;color:#1b2238}
 #warn{background:var(--soft);padding:10px 0;font-size:15px}
-@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}.bds{grid-template-columns:repeat(4,minmax(0,1fr))}.rules{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.rules h2{grid-column:1/-1}}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.rules h2{grid-column:1/-1}}
 @media(max-width:820px){header .in{padding-block:0}
 nav{position:fixed;z-index:8;left:0;right:0;bottom:0;margin:0;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--hd);border-top:4px solid var(--trim);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav a{flex-direction:column;gap:0;justify-content:center;padding:2px;font-size:15px}
 footer{padding-bottom:110px}#toast{bottom:92px}main{padding-top:14px}}
-@media(max-width:600px){h1{font-size:28px}h2{font-size:28px}header .in{min-height:62px;flex-wrap:nowrap}.lg{height:54px;margin-left:auto;flex:none}#bTheme{padding:4px 12px;flex:none}#bTheme .it{display:none}.win{padding:12px}
+@media(max-width:1000px){}
+@media(max-width:700px){.bx ul{padding-inline:8px}.wk li{gap:8px}.wk .px{width:68px}.wk .px b{padding-inline:2px}.wk li>div>span>:first-child{scale:.82}.dg{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.tl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tl>div{padding:6px 8px}.bg8 i{width:26px;height:26px;background:url(badges.png) calc(var(--x)*-26px) calc(var(--y)*-26px)/208px auto}.jr th,.jr td{padding-inline:1px}.jr{table-layout:fixed}.jr thead span{width:31px;height:31px}.jr thead span>*{scale:.85}.jr tr>:first-child{padding-left:8px;width:82px;min-width:0}.jr small{font-size:12px}#dtB{padding:8px;gap:10px}.dwhite{padding:8px}.dtop{grid-template-columns:auto minmax(0,1fr);gap:10px}.dtop>button{grid-column:1/-1;grid-row:1;justify-self:end}.face{width:84px;height:84px}.plate{padding:6px 12px 8px;justify-self:stretch}.plate h2{font-size:26px}.dt1{grid-template-columns:118px minmax(0,1fr)}.say{grid-template-columns:minmax(0,1fr)}.say>.tr{display:none}.say .rb{grid-column:1}.hl>div{grid-template-columns:minmax(0,1fr)}
+.stg::before{background-size:auto max(312px,100%)}.far .stg::before{background-size:auto max(208px,100%)}.rh{padding:8px 36px 12px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}
+h1{font-size:28px}h2{font-size:28px}header .in{min-height:62px;flex-wrap:nowrap}.lg{height:54px;margin-left:auto;flex:none}#bTheme{padding:4px 12px;flex:none}#bTheme .it{display:none}.win{padding:12px}
 .top{gap:10px}.top .f{flex-basis:100%;max-width:none}.top fieldset{width:100%}#oN{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto}#oN span{min-width:0;padding:4px 8px}
-#scene{height:330px}#talk{padding:10px 30px 10px 12px;column-gap:10px}#talk p{font-size:15px}.acts button{flex:1;padding-inline:8px}#bAdd{flex-basis:100%;order:3}
-#party{gap:8px}.pm{grid-template-columns:minmax(0,1fr);padding:8px;text-align:center;justify-items:center;align-content:space-between;background-size:100% 76px}.pm .ty{justify-content:center}.pm .ops{width:100%}.pm .ops button{padding:4px 2px;flex-direction:column;gap:0;font-size:15px;line-height:1.2}.pm .ops .it{margin:-4px 0}.pmon .it{left:-36px;top:0}#fly{left:26%}.pm:first-child{border-top-left-radius:26px}
-.filt{grid-template-columns:repeat(2,minmax(0,1fr))}.run,.run.bare{grid-template-columns:minmax(0,1fr)}.run>.cart{display:none}.rb{flex-direction:row;flex-wrap:wrap}.gm{grid-template-columns:minmax(0,1fr)}
-.er{grid-template-columns:72px minmax(0,1fr)}.er .ops{grid-column:1/-1}.sz{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:10px}
+#sky{background-size:auto max(312px,100%,33vw)}#sky.far{background-size:auto max(208px,100%,33vw)}#scene{height:200px;margin-inline:-16px;border-inline:0;border-radius:0}.gear{top:8px;right:8px;padding:1px 7px;font-size:16px;border-width:1px}#rule{left:6px;border-left-width:2px}#rule b{width:6px;border-top-width:2px}#rule span{left:8px;top:-8px;font-size:14px}#line .lgt{font-size:15px;top:calc(100% + 2px);min-width:0;padding:0 3px}.rf [data-act=finish]{white-space:nowrap;padding-inline:6px;gap:4px}#talk{padding:10px 30px 10px 12px;column-gap:10px}#talk p{font-size:15px}.acts button{flex:1;padding-inline:8px}#bAdd{flex-basis:100%;order:3}
+#party{gap:8px}.pm{grid-template-columns:minmax(0,1fr);padding:8px;text-align:center;justify-items:center;align-content:space-between;background-size:100% 76px}.pm .ty{justify-content:center}.pm .ops{width:100%}.pm .ops button{padding:4px 2px;flex-direction:column;gap:0;font-size:15px;line-height:1.2}.pm .ops .it{margin:-4px 0}.pmon .it{left:-36px;top:0}#fly{left:39%;top:6px}.pm:first-child{border-top-left-radius:26px}
+.filt{grid-template-columns:repeat(2,minmax(0,1fr))}#gens{gap:6px}.bd{font-size:12px}.rh .cart{display:none}.rh h3{font-size:27px}.rf{padding:12px}.rb button{flex:1}.rf>.rb{flex:1 1 100%}.rf>.rb{gap:6px}.bare .rf>.rb .it{display:none}.rf>.rb button{flex:1 1 auto;padding-inline:6px;white-space:nowrap}.rf>.rb button .it{margin-inline:-4px 0}.gm>.cart{display:none}.gm{grid-template-columns:minmax(0,1fr)}
+.er{grid-template-columns:68px minmax(0,1fr) auto}.hl>div{grid-template-columns:minmax(0,1fr)}.hl .mons .s,.hl .mons .sf{zoom:.66}.hl .mons span{font-size:12px;letter-spacing:-.2px}.hl{max-height:none;overflow:visible;padding:0}.er .ops{grid-row:1}.er .lvs{grid-column:1/-1;grid-row:2;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.er .lvs input{width:100%}
 #card{grid-template-columns:minmax(0,1fr)}#card>.tr{position:absolute;right:16px;top:14px}#card{position:relative}#card dl{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+@media(max-width:350px){.rf>.rb button .it{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="in"><h1>Random team journal</h1><div class="lg" id="lgH" aria-hidden="true"></div><button id="bTheme" data-act="theme" data-it="town-map">Theme</button>
@@ -167,9 +227,10 @@ footer{padding-bottom:110px}#toast{bottom:92px}main{padding-top:14px}}
   <label class="f" id="oNameBox" hidden>Name of the game<input id="oName" maxlength="60" placeholder="e.g. Sacred Gold"></label>
   <fieldset><legend>Team size</legend><div class="seg" id="oN"></div></fieldset>
  </div>
- <div><div id="scene"><canvas id="sky" aria-hidden="true"></canvas><div id="fly" aria-hidden="true"></div><div class="gear" id="gear"></div><div id="rule" aria-hidden="true"></div><div id="line"></div></div>
+ <div><div id="scene"><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><div class="gear" id="gear"></div><div id="rule" aria-hidden="true"></div><div id="line"></div></div>
  <p class="cap" id="cap" style="margin-top:6px"></p></div>
  <button id="talk" aria-live="polite" aria-label="Next line"><span id="tkS"></span><p id="tkT">Sounds can be heard coming from inside. It will hatch soon!</p></button>
+ <button id="gp" data-act="gen" hidden></button>
  <div class="acts"><button id="bRoll" class="go" disabled data-it="metronome">Roll team</button><button id="bStart" disabled data-it="bicycle">Start this run</button><button id="bAdd" hidden data-it="apricorn-box">Add one more</button></div>
  <div class="two"><div id="party"></div>
   <div class="win rules"><h2 data-it="apricorn-box">Roll rules</h2>
@@ -177,43 +238,45 @@ footer{padding-bottom:110px}#toast{bottom:92px}main{padding-top:14px}}
    <label class="f">Evolution stage<select id="oStage"><option value="final">Fully evolved</option><option value="base">First stage</option><option value="any">Any stage</option></select></label>
    <label class="chk"><input type="checkbox" id="oSpread"> <i data-it="town-map"></i> Spread across regions</label>
    <label class="chk"><input type="checkbox" id="oLeg"> <i data-it="silver-wing"></i> Allow legendaries</label>
-   <label class="chk"><input type="checkbox" id="oFresh"> <i data-it="repel"></i> Repel families I already used</label>
+   <label class="chk"><input type="checkbox" id="oFresh"> <i data-it="repel"></i> <span id="freshT"></span></label>
    <p class="cap" id="rollNote"></p></div></div>
- <div class="head"><h2 data-it="vs-recorder">Now playing</h2><button data-act="old">Log an old run</button></div><div id="playing" class="list"></div>
+ <div class="head"><h2 data-it="vs-recorder">Now playing</h2><div class="rb"><button data-act="load" data-it="vs-recorder">Read a save file</button><button data-act="old">Log an old run</button></div></div><div id="playing" class="list"></div>
 </div></section>
 <section data-v="runs" hidden><div class="in">
- <div class="head"><h2 data-it="journal"><span id="runsH">Runs</span></h2><button class="go" data-act="old">Log a run</button></div>
+ <div class="head"><h2 data-it="journal"><span id="runsH">Runs</span></h2><div class="rb"><button data-act="load" data-it="vs-recorder">Read a save file</button><button class="go" data-act="old">Log a run</button></div></div>
  <div class="filt win">
-  <label class="f">Search<input id="fQ" type="search" placeholder="Pokémon, nickname, notes"></label>
+  <label class="f">Search<input id="fQ" type="search" placeholder="Pokémon"></label>
   <label class="f">Status<select id="fS"><option value="">All</option><option value="done">Beaten</option><option value="playing">Playing</option><option value="dropped">Dropped</option></select></label>
   <label class="f">Game<select id="fG"></select></label>
-  <label class="f">Sort by<select id="fO"><option value="new">Newest</option><option value="fun">Most fun</option><option value="hard">Hardest</option><option value="small">Smallest team</option></select></label>
+  <label class="f">Sort by<select id="fO"><option value="new">Newest</option><option value="small">Smallest team</option><option value="low">Lowest level, first win</option><option value="low2">Lowest level, rematch</option><option value="low3">Lowest level, strongest trainer</option></select></label>
  </div><div id="runList" class="list"></div></div></section>
 <section data-v="games" hidden><div class="in"><h2 data-it="champion"><span id="gamesH">Hall of Fame</span></h2><div id="gDone" class="list"></div><div><h2 data-it="mystery-egg">Not beaten yet</h2><p class="cap">Pick a cartridge to roll a team for it.</p></div><div id="gTodo" class="win"></div></div></section>
 <section data-v="card-page" hidden><div class="in"><div class="win" id="card"></div>
- <div class="win"><h2 data-it="clear-bell"><span id="bdH">Badges</span></h2><p class="cap">Beat a game with a Pokémon of the leader’s type on the team to earn the badge.</p><div class="bds" id="bds"></div></div>
- <div class="win"><h2 data-it="macho-brace">Which team size feels best?</h2><p class="cap" style="margin-bottom:10px">Average scores out of 5 from beaten runs.</p><div id="sizes"></div></div>
- <div class="win"><h2 data-it="unown-report"><span id="dexH">Pokédex</span></h2><fieldset style="margin-top:10px"><legend>Generation</legend><div class="seg" id="dG"></div></fieldset><div class="dex" id="dex"></div></div></div></section>
+ <div class="win"><h2 data-it="unown-report">Play them all, one set of games at a time</h2><p class="cap" style="max-width:80ch">Play every Pokémon at least once in each set of games. Red, Blue and Yellow share one count. Remakes stand on their own, so a Charizard from FireRed is still new in Emerald. Logging a Pokémon also marks its earlier stages, if that game can hold them.</p><div id="gens"></div></div>
+ <div class="win"><h2 data-it="poke"><span id="dexH"></span></h2><p class="cap" id="dexN"></p><div class="dexbar"><div class="seg" id="dS" role="group" aria-label="Show"></div><label class="chk"><input type="checkbox" id="dV"> Count variants separately</label></div><div id="dex"></div></div></div></section>
 </main>
 <footer><button id="alph" aria-label="Ruins of Alph inscription"><span></span></button><p id="alphT">An inscription from the Ruins of Alph. Tap it.</p></footer>
 <dialog id="ed" aria-labelledby="edH"><form id="edF"><div class="dh"><h2 id="edH"></h2><button type="button" data-act="cancel">Close</button></div><div class="db">
- <div class="g2"><label class="f">Game<select id="eGame"></select></label><label class="f" id="eNameBox">Name of the game<input id="eName" maxlength="60"></label></div>
- <fieldset><legend>Status</legend><div class="seg" id="eStatus"></div></fieldset>
- <div><h3>Team</h3><div id="eTeam"></div><button type="button" id="eAdd" data-act="eadd" style="margin-top:10px">Add Pokémon</button></div>
- <div class="g2"><label class="f">Started<input id="eStart" type="date"></label><label class="f">Finished<input id="eEnd" type="date"></label><label class="f">Hours played<input id="eHours" type="number" min="0" max="9999" step="0.5" inputmode="decimal"></label></div>
- <fieldset><legend>How fun was it?</legend><div class="seg" id="eFun"></div></fieldset>
- <fieldset><legend>How hard was it?</legend><div class="seg" id="eHard"></div></fieldset>
- <label class="f">How did it feel?<textarea id="eNotes" maxlength="4000" placeholder="Who carried, which fight hurt the most, would you play this team again?"></textarea></label>
+ <p id="eSv" hidden></p><div class="g2"><label class="f"><span>Game<small class="sv" data-sv="game"></small></span><select id="eGame"></select></label><label class="f" id="eNameBox">Name of the game<input id="eName" maxlength="60"></label></div>
+ <fieldset><legend>Status<small class="sv" data-sv="st"></small></legend><div class="seg" id="eStatus"></div></fieldset>
+ <fieldset><legend>What did you clear?</legend><div class="ml" id="eMiles"></div></fieldset>
+ <div><h3>Team</h3><p class="cap" id="eLv"></p><div id="eTeam"></div><button type="button" id="eAdd" data-act="eadd" style="margin-top:10px">Add Pokémon</button></div>
+ <div class="g2"><label class="f">Started<input id="eStart" type="date"></label><label class="f"><span>Finished<small class="sv" data-sv="fin"></small></span><input id="eEnd" type="date"></label></div>
  <p class="err" id="eErr" role="alert"></p></div>
  <div class="df"><button class="go" id="eSave">Save run</button><button type="button" id="eDel" data-act="del" style="margin-left:auto;color:var(--red)">Delete run</button></div></form></dialog>
+<dialog id="dt" aria-labelledby="dtH"><div id="dtB"></div></dialog>
+<dialog id="im" aria-labelledby="imH"><div class="dh"><h2 id="imH" data-it="vs-recorder">Read a save file</h2><button data-act="iclose">Close</button></div><div class="db">
+ <label class="f" id="imF">Save file from Red to Ultra Moon<input type="file" id="imI"></label>
+ <p class="cap" id="imT">Choose the save, not the game file (.gb, .gba, .nds). Emulator saves (.sav, .dsv, .srm) work, and so do 3DS saves exported with Checkpoint or JKSM. The file is read on this page and is not uploaded. Switch saves and most ROM hacks can’t be read.</p>
+ <p class="err" id="imE" role="alert"></p><div id="imB" class="ib"></div></div><div class="df" id="imD" hidden><button class="go" data-act="iuse">Fill in the run</button><span class="cap">You can check everything before saving.</span></div></dialog>
 <dialog id="pk" aria-labelledby="pkH"><div class="dh"><h2 id="pkH">Choose a Pokémon</h2><button data-act="pclose">Close</button><input id="pQ" type="search" placeholder="Name, number, type or region" aria-label="Search Pokémon"><label class="chk"><input type="checkbox" id="pIn" checked> Only Pokémon this game can hold</label></div><div class="db"><div id="pList"></div><p class="meta" id="pMore"></p></div></dialog>
 <dialog id="th" aria-labelledby="thH"><div class="dh"><h2 id="thH">Choose a theme</h2><button data-act="tclose">Close</button></div><div class="db"><button id="thA" data-act="settheme" data-t="auto"></button><div id="thL"></div></div></dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
-<script src="themes.js"></script><script src="scenes.js"></script><script src="talk.js"></script>
+<script src="themes.js"></script><script src="talk.js"></script><script src="milestones.js"></script><script src="badges.js"></script><script src="save.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const ART={"trainers":{"akari":[0,56,74],"archer":[1,29,79],"ariana":[2,46,79],"arven-s":[3,36,71],"az-lza":[4,47,80],"az":[5,60,80],"ballguy":[6,31,77],"barry":[7,42,68],"blaine":[8,33,80],"blue-gen1":[9,28,55],"blue-gen3":[10,26,57],"blue-lgpe":[11,29,71],"blue":[12,34,77],"brendan-e":[13,37,68],"brendan-gen3rs":[14,36,55],"brendan-rs":[15,43,67],"brendan":[16,34,68],"brock":[17,44,51],"bruno":[18,65,68],"bugsy":[19,63,67],"caitlin":[20,28,74],"calem":[21,27,76],"chase":[22,48,71],"cheren":[23,25,76],"chuck":[24,69,74],"clair":[25,59,76],"cynthia":[26,40,79],"cyrus":[27,48,80],"dawn-gen4pt":[28,28,66],"dawn":[29,39,65],"elaine":[30,41,78],"elio-usum":[31,31,70],"elio":[32,29,67],"elm":[33,38,77],"erika":[34,43,73],"ethan-gen2":[35,32,55],"ethan":[36,36,65],"eusine":[37,44,78],"falkner":[38,65,63],"fisherman-gen1":[39,56,50],"fisherman":[40,63,77],"florian-s":[41,36,66],"ghetsis":[42,58,79],"gladion":[43,27,69],"gloria":[44,44,77],"harmony":[45,32,70],"hau":[46,30,71],"hexmaniac-gen6":[47,72,60],"hiker-gen3":[48,55,63],"hiker":[49,51,76],"hilbert":[50,35,71],"hilda":[51,40,74],"hop":[52,47,68],"hugh":[53,49,67],"janine":[54,66,68],"jasmine":[55,33,78],"juliana-s":[56,30,66],"karen":[57,32,79],"kimonogirl":[58,40,74],"koga":[59,76,66],"kris-gen2":[60,27,55],"kris":[61,33,62],"kukui":[62,37,77],"kurt":[63,37,71],"lance":[64,59,74],"lass":[65,46,67],"laventon":[66,27,78],"leaf-gen3":[67,40,55],"leon":[68,76,80],"lillie":[69,34,66],"ltsurge":[70,65,80],"lucas-gen4pt":[71,36,66],"lucas":[72,36,66],"lyra":[73,35,65],"may-e":[74,29,66],"may-gen3rs":[75,37,55],"may-rs":[76,29,66],"may":[77,36,67],"misty":[78,51,72],"morty":[79,39,80],"n":[80,53,78],"nate":[81,36,70],"nemona-s":[82,37,69],"oak-gen2":[83,37,55],"oak":[84,33,73],"paxton":[85,33,70],"penny":[86,34,75],"petrel":[87,35,76],"pokefan":[88,53,51],"policeman":[89,47,74],"proton":[90,43,76],"pryce":[91,35,75],"red-gen1":[92,26,54],"red-gen2":[93,26,54],"red-gen3":[94,40,55],"red":[95,37,69],"rei":[96,49,73],"rocketgrunt":[97,42,65],"rocketgruntf":[98,50,67],"rosa":[99,42,67],"sabrina":[100,52,76],"sailor-gen3":[101,29,62],"scientist":[102,44,74],"selene-usum":[103,39,66],"selene":[104,40,69],"serena":[105,41,70],"silver-gen2":[106,43,56],"silver":[107,27,71],"steven":[108,46,76],"supernerd-gen1":[109,42,41],"taunie":[110,25,71],"trace":[111,29,67],"urbain":[112,27,71],"victor":[113,58,71],"volo":[114,54,80],"wally-gen3":[115,27,57],"wally":[116,22,68],"whitney":[117,42,69],"will":[118,50,76],"youngster":[119,35,58],"zinnia":[120,46,74]},"items":{"poke":0,"fast":1,"heavy":2,"level":3,"love":4,"lure":5,"friend":6,"moon":7,"sport":8,"park":9,"rainbow-wing":10,"silver-wing":11,"clear-bell":12,"tidal-bell":13,"red-scale":14,"mystery-egg":15,"vs-seeker":16,"vs-recorder":17,"journal":18,"apricorn-box":19,"squirt-bottle":20,"secret-potion":21,"town-map":22,"bicycle":23,"machine-part":24,"lost-item":25,"pass":26,"unown-report":27,"blue-card":28,"coin-case":29,"everstone":30,"metronome":31,"soothe-bell":32,"iron-ball":33,"lucky-egg":34,"leftovers":35,"amulet-coin":36,"macho-brace":37,"rage-candy-bar":38,"slowpoke-tail":39,"escape-rope":40,"repel":41,"sun-stone":42,"moon-stone":43,"water-stone":44,"apricorn-red":45,"apricorn-blue":46,"apricorn-yellow":47,"apricorn-green":48,"apricorn-pink":49,"apricorn-white":50,"apricorn-black":51,"champion":52}};
+const ART={"trainers":{"acerola":[0,38,67],"akari":[1,56,74],"allister":[2,39,78],"archer":[3,29,79],"ariana":[4,46,79],"arven-s":[5,36,71],"az-lza":[6,47,80],"az":[7,60,80],"ballguy":[8,31,77],"barry":[9,42,68],"bea":[10,44,75],"blaine-gen1":[11,30,54],"blaine-gen2":[12,29,54],"blaine-gen3":[13,44,61],"blaine-lgpe":[14,36,76],"blaine":[15,33,80],"blue-gen1":[16,28,55],"blue-gen2":[17,28,55],"blue-gen3":[18,26,57],"blue-lgpe":[19,29,71],"blue":[20,34,77],"brassius":[21,39,75],"brawly-gen3":[22,50,61],"brawly-gen6":[23,39,77],"brendan-e":[24,37,68],"brendan-gen3rs":[25,36,55],"brendan-rs":[26,43,67],"brendan":[27,34,68],"brock-gen1":[28,20,56],"brock-gen2":[29,20,54],"brock-gen3":[30,31,63],"brock-lgpe":[31,28,75],"brock":[32,44,51],"bruno":[33,65,68],"brycen":[34,57,76],"bugsy-gen2":[35,35,49],"bugsy":[36,63,67],"burgh":[37,62,60],"byron":[38,40,79],"caitlin":[39,28,74],"calem":[40,27,76],"canari":[41,34,72],"candice":[42,44,78],"chase":[43,48,71],"cheren":[44,25,76],"chuck-gen2":[45,54,55],"chuck":[46,69,74],"cilan":[47,26,72],"clair-gen2":[48,40,56],"clair":[49,59,76],"clay":[50,49,73],"clemont":[51,75,80],"corbeau":[52,36,72],"crasherwake":[53,73,79],"cynthia":[54,40,79],"cyrus":[55,48,80],"dawn-gen4pt":[56,28,66],"dawn":[57,39,65],"drayden":[58,40,79],"elaine":[59,41,78],"elesa":[60,77,49],"elio-usum":[61,31,70],"elio":[62,29,67],"elm":[63,38,77],"erika-gen1":[64,31,49],"erika-gen2":[65,41,49],"erika-gen3":[66,37,57],"erika-lgpe":[67,27,73],"erika":[68,43,73],"ethan-gen2":[69,32,55],"ethan":[70,36,65],"eusine":[71,44,78],"falkner-gen2":[72,41,54],"falkner":[73,65,63],"fantina":[74,65,80],"fisherman-gen1":[75,56,50],"fisherman":[76,63,77],"flannery-gen3":[77,45,61],"flannery-gen6":[78,34,80],"florian-s":[79,36,66],"gardenia":[80,43,73],"ghetsis":[81,58,79],"giovanni-gen1":[82,34,56],"giovanni-gen3":[83,38,63],"giovanni-lgpe":[84,39,79],"gladion":[85,27,69],"gloria":[86,44,77],"gordie":[87,44,80],"grant":[88,34,78],"grusha":[89,27,72],"hala":[90,50,79],"hapu":[91,38,66],"harmony":[92,32,70],"hau":[93,30,71],"hexmaniac-gen6":[94,72,60],"hiker-gen3":[95,55,63],"hiker":[96,51,76],"hilbert":[97,35,71],"hilda":[98,40,74],"hop":[99,47,68],"hugh":[100,49,67],"ilima":[101,35,69],"iono":[102,74,76],"ivor":[103,37,80],"jacinthe":[104,53,78],"janine-gen2":[105,55,46],"janine":[106,66,68],"jasmine-gen2":[107,26,56],"jasmine":[108,33,78],"juliana-s":[109,30,66],"kabu":[110,28,78],"karen":[111,32,79],"katy":[112,39,78],"kiawe":[113,42,75],"kimonogirl":[114,40,74],"kofu":[115,44,79],"koga-gen1":[116,42,56],"koga-gen3":[117,46,54],"koga-lgpe":[118,56,63],"koga":[119,76,66],"korrina":[120,56,75],"kris-gen2":[121,27,55],"kris":[122,33,62],"kukui":[123,37,77],"kurt":[124,37,71],"lana":[125,24,67],"lance":[126,59,74],"larry":[127,28,80],"lass":[128,46,67],"laventon":[129,27,78],"leaf-gen3":[130,40,55],"lenora":[131,51,78],"leon":[132,76,80],"lillie":[133,34,66],"ltsurge-gen1":[134,44,55],"ltsurge-gen2":[135,43,49],"ltsurge-gen3":[136,41,61],"ltsurge":[137,65,80],"lucas-gen4pt":[138,36,66],"lucas":[139,36,66],"lyra":[140,35,65],"mallow":[141,43,67],"marlon":[142,68,63],"may-e":[143,29,66],"may-gen3rs":[144,37,55],"may-rs":[145,29,66],"may":[146,36,67],"maylene":[147,48,60],"melony":[148,39,79],"milo":[149,42,76],"mina":[150,33,73],"misty-gen1":[151,37,55],"misty-gen2":[152,41,55],"misty-gen3":[153,38,61],"misty-lgpe":[154,42,74],"misty":[155,51,72],"morty-gen2":[156,34,56],"morty":[157,39,80],"n":[158,53,78],"nanu":[159,49,49],"nate":[160,36,70],"nemona-s":[161,37,69],"nessa":[162,41,79],"norman-gen3":[163,34,63],"norman-gen6":[164,25,77],"oak-gen2":[165,37,55],"oak":[166,33,73],"olivia":[167,28,76],"olympia":[168,80,80],"opal":[169,44,76],"paxton":[170,33,70],"penny":[171,34,75],"petrel":[172,35,76],"piers":[173,52,79],"pokefan":[174,53,51],"policeman":[175,47,74],"proton":[176,43,76],"pryce-gen2":[177,27,53],"pryce":[178,35,75],"raihan":[179,75,80],"ramos":[180,37,63],"red-gen1":[181,26,54],"red-gen2":[182,26,54],"red-gen3":[183,40,55],"red":[184,37,69],"rei":[185,49,73],"roark":[186,42,74],"rocketgrunt":[187,42,65],"rocketgruntf":[188,50,67],"rosa":[189,42,67],"roxanne-gen3":[190,33,54],"roxanne-gen6":[191,38,68],"roxie":[192,74,68],"ryme":[193,44,76],"sabrina-gen1":[194,52,56],"sabrina-gen2":[195,38,56],"sabrina-gen3":[196,37,56],"sabrina-lgpe":[197,55,72],"sabrina":[198,52,76],"sailor-gen3":[199,29,62],"scientist":[200,44,74],"selene-usum":[201,39,66],"selene":[202,40,69],"serena":[203,41,70],"silver-gen2":[204,43,56],"silver":[205,27,71],"skyla":[206,46,75],"sophocles":[207,34,64],"steven":[208,46,76],"supernerd-gen1":[209,42,41],"tateandliza-gen3":[210,57,54],"tateandliza-gen6":[211,61,76],"taunie":[212,25,71],"trace":[213,29,67],"tulip":[214,33,78],"urbain":[215,27,71],"valerie":[216,80,76],"victor":[217,58,71],"viola":[218,24,72],"volkner":[219,38,78],"volo":[220,54,80],"wallace-gen3":[221,56,59],"wallace-gen6":[222,65,78],"wally-gen3":[223,27,57],"wally":[224,22,68],"wattson-gen3":[225,31,60],"wattson":[226,42,72],"whitney-gen2":[227,30,53],"whitney":[228,42,69],"will":[229,50,76],"winona-gen3":[230,45,60],"winona-gen6":[231,61,79],"wulfric":[232,80,80],"youngster":[233,35,58],"zinnia":[234,46,74]},"items":{"poke":0,"fast":1,"heavy":2,"level":3,"love":4,"lure":5,"friend":6,"moon":7,"sport":8,"park":9,"rainbow-wing":10,"silver-wing":11,"clear-bell":12,"tidal-bell":13,"red-scale":14,"mystery-egg":15,"vs-seeker":16,"vs-recorder":17,"journal":18,"apricorn-box":19,"squirt-bottle":20,"secret-potion":21,"town-map":22,"bicycle":23,"machine-part":24,"lost-item":25,"pass":26,"unown-report":27,"blue-card":28,"coin-case":29,"everstone":30,"metronome":31,"soothe-bell":32,"iron-ball":33,"lucky-egg":34,"leftovers":35,"amulet-coin":36,"macho-brace":37,"rage-candy-bar":38,"slowpoke-tail":39,"escape-rope":40,"repel":41,"sun-stone":42,"moon-stone":43,"water-stone":44,"apricorn-red":45,"apricorn-blue":46,"apricorn-yellow":47,"apricorn-green":48,"apricorn-pink":49,"apricorn-white":50,"apricorn-black":51,"champion":52}};
 // id, name, gen, colour, label sprite, regional dexes (PokeAPI ids), highest National Dex number it holds (0 = see vg), form native to the region, PokeAPI version group listing what the game contains
 const GAMES=[['red','Red',1,'#d8322a','6',[2],151],['blue','Blue',1,'#2a5bd0','9',[2],151],['yellow','Yellow',1,'#f5cf1b','25',[2],151],
 ['gold','Gold',2,'#d9a520','250',[3],251],['silver','Silver',2,'#b4bcc6','249',[3],251],['crystal','Crystal',2,'#4fc3d9','245',[3],251],
@@ -223,16 +286,16 @@ const GAMES=[['red','Red',1,'#d8322a','6',[2],151],['blue','Blue',1,'#2a5bd0','9
 ['x','X',6,'#1f6fb8','716',[12,13,14],721],['y','Y',6,'#cf2c42','717',[12,13,14],721],['omegaruby','Omega Ruby',6,'#c21f24','383',[15],721],['alphasapphire','Alpha Sapphire',6,'#1d52c4','382',[15],721],
 ['sun','Sun',7,'#f28a1c','791',[16],0,'alola',17],['moon','Moon',7,'#5a3fa8','792',[16],0,'alola',17],['ultrasun','Ultra Sun',7,'#ee6a2c','800-dusk',[21],0,'alola',18],['ultramoon','Ultra Moon',7,'#7a2f9b','800-dawn',[21],0,'alola',18],['letsgopikachu','Let’s Go Pikachu',7,'#f7d23b','25',[26],0,'',19],['letsgoeevee','Let’s Go Eevee',7,'#a96a33','133',[26],0,'',19],
 ['sword','Sword',8,'#00a5dc','888',[27,28,29],0,'galar',20],['shield','Shield',8,'#d6246e','889',[27,28,29],0,'galar',20],['brilliantdiamond','Brilliant Diamond',8,'#3f88d0','483',[5],493],['shiningpearl','Shining Pearl',8,'#e07fa6','484',[5],493],['legendsarceus','Legends: Arceus',8,'#356684','493',[30],0,'hisui',24],
-['scarlet','Scarlet',9,'#cf3519','1007',[31,32,33],0,'',25],['violet','Violet',9,'#7b3fb0','1008',[31,32,33],0,'',25],['legendsza','Legends: Z-A',9,'#1b8354','718',[34,35],0,'',30],
+['scarlet','Scarlet',9,'#cf3519','1007',[31,32,33],0,'paldea',25],['violet','Violet',9,'#7b3fb0','1008',[31,32,33],0,'paldea',25],['legendsza','Legends: Z-A',9,'#1b8354','718',[34,35],0,'',30],
 ['other','ROM hack / other game',9,'#5f6470','201',[],1025]].map(([id,name,gen,c,art,dex,nat,reg,vg])=>({id,name,gen,c,art,dex,nat,reg,vg}));
 const G=Object.fromEntries(GAMES.map(g=>[g.id,g])),gm=id=>G[id]||G.other;
 const TY={normal:'#a8a77a',fire:'#ee8130',water:'#6390f0',electric:'#f7d02c',grass:'#7ac74c',ice:'#96d9d6',fighting:'#c22e28',poison:'#a33ea1',ground:'#e2bf65',flying:'#a98ff3',psychic:'#f95587',bug:'#a6b91a',rock:'#b6a136',ghost:'#735797',dragon:'#6f35fc',dark:'#705746',steel:'#b7b7ce',fairy:'#d685ad'};
-const REG=['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'],RF=['Alola','Galar','Hisui'];
-// evolutions that only a regional form can reach
-const ONLY={862:'264-galar',863:'52-galar',864:'222-galar',865:'83-galar',866:'122-galar',867:'562-galar',902:'550-white-striped',903:'215-hisui',904:'211-hisui'};
-const FUN=['Splash','Meh','Decent','Fun','Unforgettable'],HARD=['Route 29','Sprout Tower','Whitney’s Miltank','Elite Four','Red on Mt. Silver'],ST={playing:'Playing',done:'Beaten',dropped:'Dropped'};
-// badge sheet index, badge, leader, sprite, type
-const BADGES=[[8,'Zephyr','Falkner','falkner','flying'],[9,'Hive','Bugsy','bugsy','bug'],[10,'Plain','Whitney','whitney','normal'],[11,'Fog','Morty','morty','ghost'],[12,'Storm','Chuck','chuck','fighting'],[13,'Mineral','Jasmine','jasmine','steel'],[14,'Glacier','Pryce','pryce','ice'],[15,'Rising','Clair','clair','dragon'],[0,'Boulder','Brock','brock','rock'],[1,'Cascade','Misty','misty','water'],[2,'Thunder','Lt. Surge','ltsurge','electric'],[3,'Rainbow','Erika','erika','grass'],[4,'Soul','Janine','janine','poison'],[5,'Marsh','Sabrina','sabrina','psychic'],[6,'Volcano','Blaine','blaine','fire'],[7,'Earth','Blue','blue','ground']];
+const REG=['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'],RF=['Alola','Galar','Hisui','Paldea'];
+// PokeAPI version group of the games without a vg: tells which variants they have (Megas, Origin Forme, Rotom appliances...)
+const VGOF={ruby:5,sapphire:5,emerald:6,firered:7,leafgreen:7,diamond:8,pearl:8,platinum:9,heartgold:10,soulsilver:10,black:11,white:11,black2:14,white2:14,x:15,y:15,omegaruby:16,alphasapphire:16,brilliantdiamond:23,shiningpearl:23};
+// in Generation 3 the cartridge decides Deoxys' form
+const DEO={emerald:'386-speed',firered:'386-attack',leafgreen:'386-defense'};
+const ST={playing:'Playing',done:'Beaten',dropped:'Dropped'};
 const TM=1.5;
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 const lum=h=>{const a=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<.04?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
@@ -240,18 +303,19 @@ const ink=h=>lum(h)>.19?'#17181d':'#fff';
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]} ${MO[m[2]-1]||''} ${m[1]}`:''};
 const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/đ/gi,'d').toLowerCase();
-let DEX=[],BY={},runs=[],loaded=false,db=null,offline=false,pick=null,dexGen=2,saving=false,said=[],sayAt=0,S;
+let ask=null,dtId='',X=null,sav=null,DEX=[],BY={},runs=[],loaded=false,db=null,offline=false,pick=null,dexGen='',dexShow='all',dexVar=false,jump=false,saving=false,said=[],sayAt=0,S;
 
 /* ---------- sprites ---------- */
 const it=(n,st='')=>{const k=ART.items[n];return`<i class="it" style="--x:${k%10};--y:${k/10|0};${st}"></i>`};
 const tr=(n,s=1)=>{const[k,w,h]=ART.trainers[n];return`<i class="tr" style="width:${w*s}px;height:${h*s}px;background:url(trainers.png) ${-(k%10)*80*s}px ${-(k/10|0)*80*s}px/${800*s}px auto;${s<1?'image-rendering:auto':''}"></i>`};
-const full=e=>e.f?(RF.includes(e.f)?`${{Alola:'Alolan',Galar:'Galarian',Hisui:'Hisuian'}[e.f]} ${e.name}`:`${e.name} (${e.f})`):e.name;
+const full=e=>e.fn||(e.f?(RF.includes(e.f)?`${{Alola:'Alolan',Galar:'Galarian',Hisui:'Hisuian',Paldea:'Paldean'}[e.f]} ${e.name}`:`${e.name} (${e.f})`):e.name);
 const mon=i=>BY[i]||{i,n:0,name:'Unknown',s:0,t:[],g:9,r:0,d:[],h:10,w:0};
 const box=(e,sh)=>sh&&e.bs||e.b;
 const fig=(e,sh,s)=>{if(!e.b)return'';const b=box(e,sh);return`<i class="fg" style="width:${(b[0]*s).toFixed(1)}px;height:${(b[1]*s).toFixed(1)}px;background:url(front${e.g}${sh?'s':''}.png) ${-(e.k%24)*96*s}px ${-(e.k/24|0)*96*s}px/${2304*s}px auto;${s<1?'image-rendering:auto':''}"></i>`};
 const spr=(i,c='')=>{const e=mon(i),s=e.s;if(!s&&e.b)return`<i class="sf ${c}">${fig(e,c==='shiny',Math.min(64/e.b[0],52/e.b[1]))}</i>`;return`<i class="s ${c}" style="--x:${s%32};--y:${s>>5}"></i>`};
-// true size: Pokédex height is standing height, but body length for serpents and fish
-const size=(e,sh)=>{const b=box(e,sh)||[1,1],m=e.h/10,d=e.len?Math.max(...b):b[1];return{w:b[0]/d*m,h:b[1]/d*m,k:m/d}};
+// true size: Pokédex height is standing height, but body length for serpents, fish and other long bodies (e.len, see LEN in build.py)
+const size=(e,sh)=>{const b=box(e,sh)||[1,1],m=e.h/10,d=e.len?Math.max(...b)*e.len:b[1];return{w:b[0]/d*m,h:b[1]/d*m,k:m/d}};
+const span=e=>`${e.h/10} m ${e.len?'long':'tall'}`;
 const region=e=>RF.includes(e.f)?e.f:e.n>=899&&e.n<=905?'Hisui':REG[e.g];
 const types=(e,gen)=>(e.pt?.find(p=>gen<=p[0])||[0,e.t])[1];
 const chips=(e,gen)=>`<div class="ty">${types(e,gen).map(t=>`<b style="background:${TY[t]};color:${ink(TY[t])}">${cap1(t)}</b>`).join('')}</div>`;
@@ -259,23 +323,42 @@ const chips=(e,gen)=>`<div class="ty">${types(e,gen).map(t=>`<b style="backgroun
 const kurt=e=>e.m?['moon','evolves with a Moon Stone']:e.w>=2048?['heavy','weighs over 204.8 kg']:e.sp?['fast','base Speed 100 or more']:e.t.includes('water')?['lure','hooked with a rod']:e.r===370?['love','the heart Pokémon']:['level','just outlevel it'];
 
 /* ---------- rolling ---------- */
-const holds=(e,g)=>g.vg?e.v?.includes(g.vg)||!e.f&&e.d.some(d=>g.dex.includes(d)):e.n<=g.nat&&(g.id==='other'||!RF.includes(e.f));
+const holds=(e,g)=>{
+  if(g.id==='other')return true;
+  if(e.n===386&&g.gen===3)return e.i===(DEO[g.id]||'386');
+  if(e.f)return!!e.v?.includes(g.vg||VGOF[g.id]);
+  return g.vg?!!e.v?.includes(g.vg)||e.d.some(d=>g.dex.includes(d)):e.n<=g.nat;
+};
+// entries that only look different (e.c) can be logged but never come up in a roll
 function pool(g,src){
-  if(src==='reg')return DEX.filter(e=>!e.f&&e.g<=g.gen&&e.d.some(d=>g.dex.includes(d))).map(e=>g.reg&&BY[`${e.n}-${g.reg}`]||e);
-  return DEX.filter(e=>(!e.f||RF.includes(e.f))&&(src==='any'||holds(e,g)));
+  if(src==='reg'){const l=DEX.filter(e=>e.d.some(d=>g.dex.includes(d)));
+    return[...l.filter(e=>!e.f&&e.g<=g.gen).map(e=>g.reg&&BY[`${e.n}-${g.reg}`]||e),...l.filter(e=>e.f&&!e.c&&(!RF.includes(e.f)||e.n===128)&&holds(e,g))]}
+  return DEX.filter(e=>!e.c&&(src==='any'||holds(e,g)));
 }
-const caught=(e,g)=>{let c=e;while(c.p&&BY[c.p]&&BY[c.p].g<=g.gen)c=BY[c.p];return c};
-const usedFam=()=>new Set(runs.flatMap(r=>r.team.map(m=>mon(m.i).r)));
-function candidates(skip){
-  const d=S.draft,all=pool(gm(d.game),d.pool),has=new Set(all.map(e=>e.n)),kids={},used=d.fresh?usedFam():new Set;
-  all.forEach(e=>e.p&&(kids[e.p]||=[]).push(e));
-  const grows=e=>(kids[e.n]||[]).some(c=>!ONLY[c.n]||ONLY[c.n]===e.i);
-  return all.filter(e=>(d.leg||!e.l)&&!skip.has(e.r)&&!used.has(e.r)&&(d.stage==='any'||(d.stage==='final'?!grows(e):!has.has(e.p))));
+// what this Pokémon was before, newest first, as far as the game can hold it: Mega Charizard X, then Charizard, Charmeleon, Charmander
+const before=(e,g)=>{const l=[];let c=e;while(c=BY[c.o||c.p])if(holds(c,g))l.push(c);return l};
+const caught=(e,g)=>before(e,g).pop()||e;
+// every entry a logged run counts as used
+const usedIn=r=>new Set(r.team.flatMap(m=>[m.i,...before(mon(m.i),gm(r.game)).map(e=>e.i)]));
+// The goal: within one set of games, play every species those games can hold. Same generation and same mechanics share a set;
+// remakes and the Legends games stand on their own. A ROM hack only counts for itself.
+const SETS=['red blue yellow','gold silver crystal','ruby sapphire emerald','firered leafgreen','diamond pearl platinum','heartgold soulsilver','black white black2 white2','x y','omegaruby alphasapphire','sun moon ultrasun ultramoon','letsgopikachu letsgoeevee','sword shield','brilliantdiamond shiningpearl','legendsarceus','scarlet violet','legendsza'].map(l=>{const games=l.split(' ').map(i=>G[i]);return{id:games[0].id,gen:games[0].gen,games,name:games.map(g=>g.name).join(', ').replace('Pikachu, Let’s Go','Pikachu,')}});
+const SET=Object.fromEntries(SETS.flatMap(t=>t.games.map(g=>[g.id,t]))),setOf=r=>SET[r.game]?.id||'',scope=r=>setOf(r)||gkey(r);
+const goalC={},goal=n=>goalC[n]||=(()=>{const gs=SET[n].games,en=DEX.filter(e=>!e.c&&gs.some(g=>holds(e,g)));return{en,sp:[...new Map(en.map(e=>[e.n,e]).reverse()).values()].reverse()}})();
+// how many runs of that scope used each entry (en) and each species (sp)
+const played=k=>{const en={},sp={};for(const r of runs)if(scope(r)===k){const u=usedIn(r);u.forEach(i=>en[i]=(en[i]||0)+1);new Set([...u].map(i=>mon(i).n)).forEach(n=>sp[n]=(sp[n]||0)+1)}return{en,sp}};
+const mine=()=>scope({game:S.draft.game,gameName:S.draft.name}),tally=n=>{const u=played(n).sp;return goal(n).sp.filter(e=>u[e.n]).length};
+function candidates(skip,leg=S.draft.leg){
+  const d=S.draft,all=pool(gm(d.game),d.pool),kin=new Set(all.map(e=>e.n)),grows=new Set(all.map(e=>e.p));
+  const l=all.filter(e=>(leg||!e.l)&&!skip.has(e.r)&&(d.stage==='any'||(d.stage==='final'?!grows.has(e.i):!kin.has(BY[e.p||BY[e.o]?.p]?.n))));
+  if(!d.fresh)return l;
+  const u=played(mine()),neu=l.filter(e=>!u.sp[e.n]);return neu.length?neu:l.filter(e=>!u.en[e.i]); // new species first, then variants not played yet
 }
 const rnd=n=>Math.floor(Math.random()*n),fams=t=>new Set(t.map(m=>mon(m.i).r));
 function draw1(team){ // one random Pokémon that fits next to this team
   let c=candidates(fams(team));if(!c.length)return null;
   if(S.draft.spread){const n={};team.forEach(m=>{const r=region(mon(m.i));n[r]=(n[r]||0)+1});const rs=[...new Set(c.map(region))],lo=Math.min(...rs.map(r=>n[r]||0)),l=rs.filter(r=>(n[r]||0)===lo),r=l[rnd(l.length)];c=c.filter(e=>region(e)===r)}
+  const ns=[...new Set(c.map(e=>e.n))],n=ns[rnd(ns.length)];c=c.filter(e=>e.n===n); // species first, then its variant, so Rotom is no likelier than Snorlax
   const m={i:c[rnd(c.length)].i};if(!rnd(8192))m.shiny=true;return m;
 }
 function fill(n){const t=S.draft.team;while(t.length<n){const m=draw1(t);if(!m)return false;t.push(m)}return true}
@@ -285,7 +368,16 @@ function roll(){
   d.team=keep.slice();const ok=fill(n),fresh=d.team.slice(keep.length),out=Array(d.team.length).fill(null),late=[];
   old.forEach((m,k)=>{if(m.lock)k<out.length?out[k]=m:late.push(m)}); // held Pokémon stay in their slot
   d.team=out.map(m=>m||late.shift()||fresh.shift());
-  S.short=!ok;drawRoll(true);sparkle();
+  S.early=!loaded;S.short=!ok;drawRoll(true);sparkle();
+}
+// drops details an earlier version took from another Pokémon that shared a number with this one
+const tidy=()=>runs.forEach(r=>r.team.forEach(m=>{if(m.x?.i&&mon(m.x.i).r!==mon(m.i).r){delete m.x;if(r.note)r.note.key=''}}));
+// a team rolled before the journal opened, or before you logged another run, may hold Pokémon that are played by now: swap those (a held one or a rematch stays)
+function settle(){
+  tidy();
+  const d=S.draft;
+  S.early=false;if(d.fresh){const u=played(mine()).sp;d.team.forEach((m,k)=>{if(m.lock||m.again||!u[mon(m.i).n])return;const x=draw1(d.team.filter((_,j)=>j!==k));if(x)d.team[k]=x})}
+  if(S.view==='roll')drawRoll();
 }
 function reroll(k){const t=S.draft.team,m=draw1(t);S.short=!m;if(m)t[k]=m;drawRoll();sparkle()}
 
@@ -301,55 +393,45 @@ function applyTheme(){
 }
 const period=h=>h>=4&&h<10?'Morning':h>=10&&h<20?'Day':'Night'; // the Johto clock
 let sceneKey='';
+// the backdrops are pieced together from the games' own map tiles; phones look at the part named here (percent from the left)
+const FAR=n=>!/^(pallet|cerulean$|viridian$|tintower|whirl|goldenrod|volcano|sootopolis$|skypillar|forest|glitch)/.test(n);
+const FOCUS={pallet:20,volcano:50,sootopolis:52,skypillar:49,tintower:100,whirl:22,glitch:78,goldenrod:6,pallet_gb:52,olivine:72,sootopolis6:62,blackcity:66,castelia:42,cerulean:60,lavaridge:22};
 function paintScene(){
-  const c=$('sky'),R=$('scene').getBoundingClientRect();if(!R.width)return;
-  const T=theme(),W=Math.ceil(R.width/3),H=Math.ceil(R.height/3),P=period(now().getHours()),key=[W,H,P,T.id].join();if(key===sceneKey)return;sceneKey=key;
-  c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
-  let sd=7;const r=n=>(sd=(sd*16807)%2147483647)%Math.max(1,Math.floor(n));
-  const disc=(col,cx,cy,rx,ry=rx)=>{x.fillStyle=col;for(let y=-Math.round(ry);y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y/ry)**2)));x.fillRect(Math.round(cx-w),Math.round(cy+y),2*w,1)}};
-  const tri=(col,cx,by,hw,h)=>{x.fillStyle=col;for(let i=0;i<h;i++){const w=Math.round(hw*i/h);x.fillRect(Math.round(cx-w),Math.round(by-h+i),2*w,1)}};
-  const sky={Morning:['#7fb6e8','#a9cdec','#f6d7b8','#fbe6c4'],Day:['#4fa6ea','#73bcf2','#9bd3f8','#c9ebfb'],Night:['#101a4a','#1a2963','#28397d','#3b4f97']}[P],gy=Math.round(H*.7),hz=Math.round(H*.56);
-  sky.forEach((q,i)=>f(q,0,hz*i/4,W,hz/4+2));
-  if(P==='Night'){for(let i=0;i<W/6;i++)f(r(3)?'#dfe6ff':'#8fa0dd',r(W),r(hz-14),1,1);disc('#fdf3c0',W*.3,14,7);disc(sky[0],W*.3+4,12,6)}
-  else for(let i=0;i<4;i++){const a=W*(.12+i*.25)+r(12),b=8+r(16);f('#fff',a,b,22,4);f('#fff',a+5,b-3,11,3);f('#e3f1fb',a+2,b+4,17,1)}
-  SCENES[T.scene]({W,H,hz,gy,P,f,disc,tri,r,x});
-  if(P==='Night'&&T.scene!=='distortion'){x.fillStyle='#0b1450';x.globalAlpha=.42;x.fillRect(0,hz,W,H);x.globalAlpha=.2;x.fillRect(0,0,W,hz);x.globalAlpha=1}
-  if(P==='Morning'){x.fillStyle='#ffb066';x.globalAlpha=.12;x.fillRect(0,0,W,H);x.globalAlpha=1}
-  if(gm(T.id).gen===1){ // Game Boy: four shades of the version colour
-    const im=x.getImageData(0,0,W,H),q=im.data,k=T.p,ramp=[Color.mix(k,'#000000',.72),Color.mix(k,'#000000',.2),Color.mix(k,'#ffffff',.5),Color.mix(k,'#ffffff',.88)].map(Color.rgb);
-    for(let i=0;i<q.length;i+=4){const l=(q[i]*.3+q[i+1]*.59+q[i+2]*.11)/255,d=((i/4%W)+(i/4/W|0))%2*.05,c=ramp[Math.max(0,Math.min(3,Math.floor((l*1.15+d)*4-.45)))];q[i]=c[0];q[i+1]=c[1];q[i+2]=c[2]}x.putImageData(im,0,0)}
-  if(DEX.length)$('fly').innerHTML=fig(BY[T.fly],false,W<200?.6:.9);else sceneKey='';
+  const T=theme(),P=period(now().getHours()),key=[P,T.id,DEX.length].join();if(key===sceneKey)return;sceneKey=key;
+  const c=$('sky');c.dataset.p=['megalopolis','distortion'].includes(T.scene)?'':P;c.style.setProperty('--bgi',`url(bg/${T.scene}.png)`);c.className=FAR(T.scene)?'far':'';c.style.setProperty('--fx',(FOCUS[T.scene]??50)+'%');
+  if(DEX.length)$('fly').innerHTML=fig(BY[T.fly],false,innerWidth<=600?.6:.9);
 }
 const now=()=>{const d=new Date();if(themeId()==='moon'||themeId()==='ultramoon')d.setHours(d.getHours()+12);return d}; // Moon versions run 12 hours ahead
 function gear(){const d=now();$('gear').textContent=`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${period(d.getHours())}`;paintScene()}
+let lineW=0;
 function lineup(fresh){
   const R=$('scene').getBoundingClientRect();if(!R.width||!DEX.length)return;
-  const W=R.width-54,H=R.height,who=hero(),art=ART.trainers[who],t=S.draft.team.map((m,k)=>{const e=mon(m.i);return{m,e,k,...size(e,m.shiny)}});
+  const sm=innerWidth<=600,L=sm?26:44,W=R.width-L-(sm?6:10),who=hero(),art=ART.trainers[who],t=S.draft.team.map((m,k)=>{const e=mon(m.i);return{m,e,k,...size(e,m.shiny)}});
   const all=[{hero:1,w:TM*art[1]/art[2],h:TM},...t];
-  let rows=[all];if(W<640&&all.length>4){const by=[...all].sort((a,b)=>b.h-a.h),n=Math.ceil(all.length/2),back=new Set(by.slice(0,n));rows=[all.filter(a=>back.has(a)),all.filter(a=>!back.has(a))]}
-  const base=rows.length>1?[70,16]:[30],top=H-base[0]-16;
-  const ppm=Math.min(W<640?92:112,top/Math.max(...all.map(a=>a.h)),...rows.map(r=>(W-r.length*6)/r.reduce((s,a)=>s+a.w,0)));
-  let grown=false,html='';
-  rows.forEach((r,ri)=>{
-    r.forEach(a=>{const big=Math.max(a.w,a.h)*ppm;a.z=big<15?(grown=true,15/big):1;a.pw=a.w*ppm*a.z});
-    const sum=r.reduce((s,a)=>s+a.pw,0),gap=Math.min(46,Math.max(0,(W-sum)/(r.length+1)));let x=44+(W-sum-gap*(r.length-1))/2;
-    r.forEach(a=>{const st=`left:${(x+a.pw/2).toFixed(1)}px;bottom:${base[ri]}px;z-index:${ri+1};--k:${a.k||0};`;x+=a.pw+gap;
-      html+=a.hero?`<button id="hero" data-act="hero" style="${st}" aria-label="Tap to change trainer">${tr(who,TM*ppm*a.z/art[2])}</button>`:`<div class="who" style="${st}${fresh?'':'animation:none'}" role="img" aria-label="${esc(full(a.e))}, ${a.e.h/10} m" title="${esc(full(a.e))}, ${a.e.h/10} m">${fig(a.e,a.m.shiny,a.w*ppm*a.z/box(a.e,a.m.shiny)[0])}</div>`});
-  });
+  // phones: same single row, shoulder to shoulder, in a scene just tall enough for the tallest
+  const base=sm?20:30,sky=sm?46:16,tall=Math.max(...all.map(a=>a.h)),lap=sm&&all.length>4?.25:0; // neighbours may overlap by this share of the smaller one
+  let ppm=Math.min(sm?84:112,((sm?300:R.height)-base-sky)/tall),sum,near;const room=W-(sm?0:all.length*6);
+  for(let i=0;i<200;i++,ppm*=.98){
+    all.forEach(a=>{const big=Math.max(a.w,a.h)*ppm;a.z=Math.max(1,15/big);a.pw=a.w*ppm*a.z});
+    sum=all.reduce((s,a)=>s+a.pw,0);near=all.slice(1).reduce((s,a,k)=>s+Math.min(a.pw,all[k].pw),0);if(sum-lap*near<=room)break}
+  const H=sm?Math.round(Math.max(190,base+sky+tall*ppm)):R.height,top=H-base-16;$('scene').style.height=sm?H+'px':'';lineW=R.width;
+  const grown=all.some(a=>a.z>1),over=Math.max(0,(sum-W)/(near||1)),gap=sum>W?0:Math.min(46,(W-sum)/(all.length+1)),front=[...all].sort((a,b)=>b.h-a.h);let html='',x=L+(W-sum+over*near-gap*(all.length-1))/2;
+  all.forEach((a,i)=>{if(i)x-=over*Math.min(a.pw,all[i-1].pw);const st=`left:${(x+a.pw/2).toFixed(1)}px;bottom:${base}px;z-index:${front.indexOf(a)+1};--k:${a.k||0};`;x+=a.pw+gap;
+    html+=a.hero?`<button id="hero" data-act="hero" style="${st}" aria-label="Tap to change trainer">${tr(who,TM*ppm*a.z/art[2])}</button>`:`<div class="who" style="${st}${fresh?'':'animation:none'}" role="img" aria-label="${esc(full(a.e))}, ${span(a.e)}" title="${esc(full(a.e))}, ${span(a.e)}">${fig(a.e,a.m.shiny,a.w*ppm*a.z/box(a.e,a.m.shiny)[0])}${a.e.len?`<b class="lgt"><i></i>${a.e.h/10} m<i></i></b>`:''}</div>`});
   $('line').innerHTML=html;
-  const step=[.5,1,2,5].find(s=>s*ppm>=30)||5,n=Math.max(1,Math.floor((top-6)/ppm/step));
-  $('rule').style.cssText=`bottom:${base[0]}px;height:${n*step*ppm}px`;
+  const step=[.5,1,2,5].find(s=>s*ppm>=(sm?22:30))||5,n=Math.max(1,Math.floor((sm?tall*ppm+8:top-6)/ppm/step));
+  $('rule').style.cssText=`bottom:${base}px;height:${n*step*ppm}px`;
   $('rule').innerHTML=Array.from({length:n+1},(_,i)=>`<b style="bottom:${i*step*ppm-1.5}px"><span>${i*step}${i===n?' m':''}</span></b>`).join('');
-  $('cap').textContent=`Drawn to scale from Pokédex heights, with the trainer at ${TM} m.${t.some(a=>a.e.len)?' Serpents and fish go by body length.':''}${grown?' The tiniest are enlarged so you can see them.':''}`;
+  $('cap').textContent=`Drawn to scale, with the trainer at ${TM} m. The ruler on the left is height.${t.some(a=>a.e.len)?' The label under some Pokémon is body length, uncoiled, because that is what its Pokédex size measures.':''}${grown?' The tiniest are enlarged so you can see them.':''}`;
 }
 /* ---------- NPC lines ---------- */
 function speak(){
   const t=S.draft.team.map(m=>mon(m.i)),d=new Date(),ids=new Set(t.map(e=>e.r)),l=[];
-  if(S.short)l.push(['oak','Prof. Oak','There’s a time and place for everything, but not now. No Pokémon left fits these rules, so loosen one.']);
+  if(S.short){const kin=fams(S.draft.team);l.push(['oak','Prof. Oak',!S.draft.leg&&S.draft.fresh&&candidates(kin,true).length?'You have played every ordinary Pokémon these rules allow! Only legendaries remain. Tick “Allow legendaries” to go after them.':'There’s a time and place for everything, but not now. No Pokémon left fits these rules, so loosen one.'])}
   if(t.length===1)l.push(['red','Red','…']);
   for(const[r,...v]of TALK.mon)if(r.some(n=>ids.has(n)))l.push(v);
   const h=t.find(e=>kurt(e)[0]!=='level')||t[0];if(h){const[b,why]=kurt(h);l.push(['kurt','Kurt',`${full(h)}? Bring me an Apricorn and I’ll make you a ${cap1(b)} Ball. ${cap1(why)}.`])}
-  const th=TALK.theme[theme().scene];if(th.length)l.push(...th);else{l.push(TALK.day[d.getDay()]);if(d.getHours()>=20)l.push(TALK.buena)}
+  const th=TALK.theme[Object.keys(TALK.at).find(k=>TALK.at[k].split(' ').includes(theme().id))]||[];if(th.length)l.push(...th);else{l.push(TALK.day[d.getDay()]);if(d.getHours()>=20)l.push(TALK.buena)}
   said=l;sayAt=0;say();
 }
 const say=()=>{const[a,n,t]=said[sayAt%said.length];$('tkS').innerHTML=tr(a);$('tkT').innerHTML=`<b>${esc(n)}</b>${esc(t)}`};
@@ -363,7 +445,20 @@ const gameOpts=v=>GENS.map(n=>`<optgroup label="Generation ${n}">${GAMES.filter(
 const gname=r=>r.game==='other'||!G[r.game]?r.gameName||'Other game':G[r.game].name;
 const gkey=r=>r.game==='other'||!G[r.game]?'other:'+plain(r.gameName).trim():r.game;
 const shape=g=>g.id==='other'?'gb':g.gen<3?'gb':g.gen===3?'gba':g.gen<6?'ds':g.gen<8&&!g.id.startsWith('letsgo')?'ds3':'sw';
+// milestones: the main game is the Beaten status, the rest are ids in r.ms and only count once the main game is beaten
+const miles=r=>MILES[gm(r.game).id],hasMs=(r,m)=>r.status==='done'&&(m.id==='main'||!!r.ms?.includes(m.id)),cleared=r=>miles(r).filter(m=>hasMs(r,m));
+const msIcon=m=>`<i class="ic">${m.who?tr(m.who,.42):it(m.item)}</i>`;
+// three checkpoints with levels: the first win (l1), the League rematch (l2) and the strongest trainer (l3), where a game has one beyond its League.
+// A team's level is its highest one, and only counts when every member has it
+const LK=['l1','l2','l3'],goalOf=(r,k)=>miles(r).find(m=>k==='l3'?m.ace:m.id===(k==='l1'?'main':'e4')),lvOn=(r,k)=>{const m=goalOf(r,k);return!!m&&hasMs(r,m)};
+const boss=r=>goalOf(r,'l3'),foe=r=>({Strongest:'the strongest trainer',Rival:'your rival'})[boss(r).short]||boss(r).short;
+const lvName=(r,k)=>k==='l1'?'First win':k==='l2'?'Rematch':boss(r).short;
+const teamLv=(r,k)=>{const l=r.team.map(m=>m[k]);return lvOn(r,k)&&l.length&&l.every(Boolean)?{top:Math.max(...l),avg:Math.round(l.reduce((a,b)=>a+b)/l.length*10)/10,n:l.length}:null};
+const lowest=(l,k)=>l.map(r=>teamLv(r,k)).filter(Boolean).sort((a,b)=>a.top-b.top||a.avg-b.avg||a.n-b.n)[0];
+const lvText=(r,k)=>{const v=teamLv(r,k);if(!v)return'';const all=runs.filter(x=>gkey(x)===gkey(r)&&teamLv(x,k)),b=lowest(all,k);
+  return`<span><i class="lk ${k}"></i>${k==='l3'?`Beat ${esc(foe(r))}`:lvName(r,k)} at Lv. ${v.top}${v.n>1&&v.avg!==v.top?` (average ${v.avg})`:''}${all.length>1&&b.top===v.top?', your lowest':''}</span>`};
 const cart=g=>`<div class="cart ${shape(g)}" style="--c:${g.c}"><div>${spr(g.art)}</div></div>`;
+const bar=(n,t)=>`<span class="pg" aria-hidden="true"><i style="width:${n?Math.max(1,n/t*100):0}%"></i></span>`;
 let lastTeam='';
 function drawRoll(all){
   const d=S.draft,g=gm(d.game);
@@ -374,22 +469,65 @@ function drawRoll(all){
   $('oPool').innerHTML=src.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('oPool').value=d.pool;
   document.querySelectorAll('[name=oN]').forEach(e=>e.checked=e.value===String(d.n));
   if(!DEX.length)return;
-  const key=d.team.map(m=>m.i).join();
-  keepFocus(()=>{$('party').innerHTML=d.team.map((m,k)=>{const e=mon(m.i),c=caught(e,g),[b,why]=kurt(e),n=esc(full(e));return`<div class="pm${m.lock?' lock':''}"><button class="pmon" id="m${k}" data-act="swap" data-k="${k}" aria-label="Choose another Pokémon instead of ${n}"><span title="${cap1(b)} Ball: ${why}">${it(b)}</span>${spr(m.i,m.shiny?'shiny':'')}</button><div><h3>${n}</h3>${chips(e,g.gen)}<small>${region(e)} · ${e.h/10} m · ${e.w/10} kg</small><small>${c!==e?`from ${esc(c.name)}`:''}</small></div><div class="ops"><button id="l${k}" data-act="lock" data-k="${k}" aria-pressed="${!!m.lock}" title="Everstone: keep this one when rolling">${it('everstone')}Hold</button><button id="r${k}" data-act="re" data-k="${k}" ${m.lock?'disabled':''} title="Metronome: roll this slot again">${it('metronome')}Reroll</button></div></div>`}).join('');lineup(all||key!==lastTeam)});
+  const key=d.team.map(m=>m.i).join(),here=mine(),u=played(here);
+  keepFocus(()=>{$('party').innerHTML=d.team.map((m,k)=>{const e=mon(m.i),c=caught(e,g),[b,why]=kurt(e),n=esc(full(e));return`<div class="pm${m.lock?' lock':''}"><button class="pmon" id="m${k}" data-act="swap" data-k="${k}" aria-label="Choose another Pokémon instead of ${n}"><span title="${cap1(b)} Ball: ${why}">${it(b)}</span>${spr(m.i,m.shiny?'shiny':'')}</button><div><h3>${n}</h3>${chips(e,g.gen)}<small>${region(e)} · ${span(e)} · ${e.w/10} kg</small><small>${c!==e?`from ${esc(full(c))}`:''}</small>${u.sp[e.n]?`<small>${it('repel')}Already played</small>`:''}</div><div class="ops"><button id="l${k}" data-act="lock" data-k="${k}" aria-pressed="${!!m.lock}" title="Everstone: keep this one when rolling">${it('everstone')}Hold</button><button id="r${k}" data-act="re" data-k="${k}" ${m.lock?'disabled':''} title="Metronome: roll this slot again">${it('metronome')}Reroll</button></div></div>`}).join('');lineup(all||key!==lastTeam)});
   if(all||key!==lastTeam||S.short)speak();lastTeam=key;
   $('bRoll').disabled=false;$('bStart').disabled=!d.team.length||saving;$('bAdd').hidden=d.team.length>5;
-  $('rollNote').textContent=`${candidates(new Set).length} Pokémon fit these rules. Tap a party icon to pick one yourself.`;
+  $('freshT').textContent=SET[here]?`Skip Pokémon already played in ${SET[here].name}`:'Skip Pokémon already played in this game';
+  $('gp').hidden=!SET[here];if(!$('gp').hidden){const n=tally(here),t=goal(here).sp.length;$('gp').dataset.g=here;$('gp').innerHTML=`<b>${SET[here].name}</b><span>${n} of ${t}</span>${bar(n,t)}`}
+  const fit=candidates(new Set),kinds=new Set(fit.map(e=>e.n)).size,again=d.fresh&&fit.length&&u.sp[fit[0].n];$('rollNote').textContent=again?`Every species these rules allow is played. ${fit.length} variants are still new.`:`${kinds} ${d.fresh?'unplayed ':''}species fit these rules${fit.length>kinds?`, ${fit.length} counting variants`:''}. A team gets one variant of each. Tap a party icon to pick one yourself.`;
   stash();
 }
-function teamHtml(r){
-  const l=r.team.map(m=>{const e=mon(m.i);return{m,e,...size(e,m.shiny)}}),ppm=Math.min(64,92/Math.max(...l.map(a=>a.h),.1),150/Math.max(...l.map(a=>a.w),.1));
-  return`<ul class="team">${l.map((a,k)=>{const z=Math.max(1,18/(Math.max(a.w,a.h)*ppm));return`<li${r.mvp===k?' class="mvp"':''}>${a.e.b?fig(a.e,a.m.shiny,a.k*ppm*z):spr(a.m.i)}<span>${esc(a.m.nick||full(a.e))}${r.mvp===k?'<br>MVP':''}</span></li>`}).join('')}</ul>`;
+const PHONE=matchMedia('(max-width:600px)'),MID=matchMedia('(max-width:1000px)');
+for(const q of[PHONE,MID])q.addEventListener('change',()=>{if(DEX.length)draw()});
+// one plaque per checkpoint, in the details
+const lvs=(r,m)=>{if(r.status==='playing'&&m.x?.lv)return`<b class="lvp"><i class="l1"><small>Now</small>${m.x.lv}</i></b>`;const v=LK.filter(k=>m[k]&&lvOn(r,k));return v.length?`<b class="lvp">${v.map(k=>`<i class="${k}"><small>${k==='l1'?'First':lvName(r,k)}</small>${m[k]}</i>`).join('')}</b>`:''};
+// on a card the levels form a small scoreboard: one line per checkpoint, one column per Pokémon
+const lines=r=>r.status==='playing'?r.team.some(m=>m.x?.lv)?[{k:'l1',n:'Now',v:m=>m.x?.lv}]:[]:LK.filter(k=>lvOn(r,k)&&r.team.some(m=>m[k])).map(k=>({k,n:lvName(r,k),v:m=>m[k]}));
+// the team stands in one row beside its trainer, true to scale like on the Roll page. On wide screens each name sits right under its Pokémon; phones pack the Pokémon as large as they fit, with the names in even columns below
+const pen=document.createElement('canvas').getContext('2d'),wordW=w=>{pen.font='100px "Jersey 15",monospace';return pen.measureText(w).width/100+w.length*.012};
+function stand(q){
+  const r=runs.find(x=>x.id===q.dataset.row),W0=q.clientWidth;if(!r||!W0||!DEX.length)return;q.dataset.w=W0;
+  const sm=W0<700,sb=lines(r).length,g=gm(r.game),T=THEMES[g.id]||THEMES.other,who=T.hero.includes(S.heroes[g.id])?S.heroes[g.id]:T.hero[0],art=ART.trainers[who],W=W0-(sm?10:28);
+  const all=[{hero:1,w:TM*art[1]/art[2],h:TM,min:sb&&!sm?88:0},...r.team.map(m=>{const e=mon(m.i);return{m,e,...size(e),min:sm?0:104}})];
+  const tall=Math.max(...all.map(a=>a.h)),lap=sm?all.length>4?.25:0:.08,base=sm?14:20;let ppm=Math.min(sm?90:112,(sm?150:215)/tall),sum;
+  const fitting=()=>{all.forEach(a=>{const big=Math.max(a.w,a.h)*ppm;a.z=Math.max(1,(sm?17:26)/big);a.pw=a.w*ppm*a.z;a.c=Math.max(a.min,a.pw*(1-lap))});return sum=all.reduce((s,a)=>s+a.c,0)};
+  for(let i=0;i<200&&fitting()>W;i++)ppm*=.98;
+  const gap=Math.min(sm?10:26,(W-sum)/all.length),front=[...all].sort((a,b)=>b.h-a.h);let x=(W0-sum-gap*(all.length-1))/2;const x0=x,H=Math.max(...all.map(a=>a.h*ppm*a.z));
+  q.style.cssText=`height:${Math.round(H+base+(sm?8:14))}px;--b:${base}px`;
+  q.innerHTML=all.map(a=>{const st=`left:${(x+a.c/2).toFixed(1)}px;z-index:${front.indexOf(a)+1}`;x+=a.c+gap;return`<div style="${st}">${a.hero?tr(who,TM*ppm*a.z/art[2]):a.e.b?fig(a.e,false,a.w*ppm*a.z/a.e.b[0]):spr(a.m.i)}</div>`}).join('');
+  // one text size for the whole team: the largest at which every name keeps its words whole
+  const n=q.nextElementSibling,li=[...n.children];n.classList.toggle('sm',sm);
+  if(sm){
+    const ws=li.slice(1).map(l=>Math.max(...l.firstElementChild.textContent.split(/[ -]/).map(wordW))),k=ws.length,room=W0-8,low=sb?34:0;
+    let f=18,c;for(;;f-=.25){c=ws.map(w=>Math.max(low,w*f+5));if(f<=8||c.reduce((a,b)=>a+b,0)<=room)break}
+    const even=room/Math.max(k,3);if(Math.max(...c)<=even)c=c.map(()=>even);else{const add=Math.max(0,room-c.reduce((a,b)=>a+b,0))/k;c=c.map(w=>w+add)}
+    n.style.cssText=`justify-content:center;--n:${sb};--nf:${f}px;grid-template-columns:${c.map(w=>w.toFixed(1)+'px').join(' ')}`;
+  }else n.style.cssText=`--n:${sb};padding-left:${x0}px;column-gap:${gap}px;grid-template-columns:${all.map(a=>a.c.toFixed(1)+'px').join(' ')}`;
+  q.parentNode.style.setProperty('--nb',n.offsetHeight+'px');
 }
+const standAll=()=>document.querySelectorAll('[data-row]').forEach(q=>{if(q.clientWidth&&+q.dataset.w!==q.clientWidth)stand(q)});
+new ResizeObserver(standAll).observe(document.querySelector('main'));
+document.fonts?.load('18px "Jersey 15"').then(()=>{document.querySelectorAll('[data-row]').forEach(q=>delete q.dataset.w);standAll()},()=>{});
+const teamHtml=r=>{const l=lines(r);return`<div class="row1" data-row="${esc(r.id)}" aria-hidden="true"></div><ul class="nms"><li class="cp" aria-hidden="true">${l.map((q,j)=>`<em style="--k:${j+1}">${esc(q.n)}</em>`).join('')}</li>${r.team.map((m,c)=>`<li style="--c:${c+1}"><span>${esc(full(mon(m.i)))}</span>${l.map((q,j)=>`<i class="${q.k}" style="--k:${j+1}"><span class="vh">${esc(q.n)}, level </span>${q.v(m)||'–'}</i>`).join('')}</li>`).join('')}</ul>`};
+// badges in the latest save read, lit in the order the game stores them. Black 2 and White 2 use another eight of their set, always won in the same order
+const bits=v=>{let n=0;for(;v;v&=v-1)n++;return n};
+function badges(r){
+  const g=gm(r.game),n=bits(r.bdg||0);if(r.bdg===undefined||g.id==='other')return null;if(g.gen===7)return{n,of:4,what:'grand trials',l:[]};
+  const L=LEADERS[setOf(r)]||[],two=g.id==='black2'||g.id==='white2',l=two?[1,8,2,3,4,5,7,9].map(k=>L[k]):g.gen===5?L.slice(0,8):g.gen===2?L.map((b,k)=>L[k===4?5:k===5?4:k]):L;
+  return{n,of:l.length,what:'badges',l:l.map((b,k)=>({c:b[0],n:b[1],w:b[2],on:two?k<n:!!(r.bdg>>k&1)}))};
+}
+const bdgHtml=r=>{const b=badges(r),at=r.log?.map(q=>q.at).sort().at(-1);return b?`${b.l.length?`<p class="bg8" role="img" aria-label="${esc(b.l.filter(q=>q.on).map(q=>q.n).join(', ')||'None yet')}">${b.l.map(q=>`<i${q.on?'':' class="no"'} title="${q.n}" style="--x:${q.c%8};--y:${q.c>>3}"></i>`).join('')}</p>`:''}<p class="won" style="margin:0"><strong>${b.n} of ${b.of} ${b.what}</strong>${at?`, from the save read on ${day(at)}`:''}</p>`:''};
+// A beaten run stands in the Hall of Fame, one in progress is a trainer card; both wear the colours and the hero of their game
 function runHtml(r,bare){
-  const when=r.status==='playing'?r.started&&`since ${day(r.started)}`:day(r.finished);
-  const meta=[ST[r.status]||'',when,`${r.team.length} Pokémon`,r.hours?`${r.hours} hours`:''].filter(Boolean).join(' · ');
-  const feel=(r.fun?`<span>${it('soothe-bell')}${FUN[r.fun-1]||''}</span>`:'')+(r.hard?`<span>${it('iron-ball')}${HARD[r.hard-1]||''}</span>`:'');
-  return`<article class="run${bare?' bare':' win'}">${bare?'':cart(gm(r.game))}<div>${bare?'':`<h3>${esc(gname(r))}</h3>`}<p class="meta">${esc(meta)}</p>${teamHtml(r)}${feel?`<p class="feel">${feel}</p>`:''}${r.notes?`<p class="nt">${esc(r.notes)}</p>`:''}</div><div class="rb">${r.status==='playing'?`<button class="go" data-act="finish" data-id="${esc(r.id)}">${it('champion')}Beat it!</button>`:''}<button data-act="edit" data-id="${esc(r.id)}">Edit</button>${r.status==='playing'?'':`<button data-act="again" data-id="${esc(r.id)}">${it('vs-seeker')}Rematch</button>`}</div></article>`;
+  const g=gm(r.game),T=THEMES[g.id]||THEMES.other,done=r.status==='done',far=FAR(T.scene);
+  const on=r.status==='playing'?r.started&&`since ${day(r.started)}`:day(r.finished);
+  const meta=[ST[r.status]||'',on,`${r.team.length}\u00a0Pokémon`,done?`${cleared(r).length}/${miles(r).length} cleared`:''].filter(Boolean).join(' · ');
+  const no=done?runs.filter(x=>x.status==='done'&&when(x)<when(r)).length+1:0;
+  const lv=LK.map(k=>lvText(r,k)).join('');
+  const won=cleared(r).filter(m=>m.id!=='main').map(m=>`<span>${it(m.item)}${esc(m.label)}</span>`).join('');
+  const head=`<div class="rh">${bare?'':cart(g)}<div>${done?`<p class="no">${it('champion')}Hall of Fame No. ${no}</p>`:''}${bare?'':`<h3>${esc(gname(r))}</h3>`}<p class="meta">${esc(meta)}</p></div></div>`;
+  return`<article class="run ${bare?'bare':'win'} ${done?'hof':r.status==='playing'?'tc':'dr'}${far?' far':''}" style="--p:${T.p};--t:${T.t};--on:${ink(T.p)};--bgi:url(bg/${T.scene}.png);--fx:${FOCUS[T.scene]??50}%"><div class="stg" data-act="detail" data-id="${esc(r.id)}">${head}${teamHtml(r)}</div><div class="rf"><div>${done?'':bdgHtml(r)}${lv?`<p class="feel won">${lv}</p>`:''}${won?`<p class="feel won">${won}</p>`:''}</div><div class="rb">${r.status==='playing'?`<button class="go" data-act="finish" data-id="${esc(r.id)}">${it('champion')}Beat it!</button>`:''}<button data-act="detail" data-id="${esc(r.id)}">${it('journal')}Details</button><button data-act="edit" data-id="${esc(r.id)}">Edit</button>${r.status==='playing'?'':`<button data-act="again" data-id="${esc(r.id)}">${it('vs-seeker')}Play again</button>`}</div></div></article>`;
 }
 const npc=(who,text,extra='')=>`<div class="win empty">${tr(who)}<p>${text}</p>${extra}</div>`;
 const wait=()=>loaded?'':`<div class="win empty"><img src="egg.png" width="68" height="56" alt="" style="image-rendering:pixelated"><p>What will hatch from this? Opening your journal…</p></div>`;
@@ -400,32 +538,41 @@ function drawRuns(){
   const keys=new Map(runs.map(r=>[gkey(r),gname(r)]));if(S.f.g&&!keys.has(S.f.g)&&loaded)S.f.g='';
   $('fG').innerHTML='<option value="">All games</option>'+[...keys].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
   $('fG').value=S.f.g;if($('fQ').value!==S.f.q)$('fQ').value=S.f.q;$('fS').value=S.f.s;$('fO').value=S.f.o;
-  const q=plain(S.f.q).trim(),by={new:()=>0,fun:(a,b)=>(b.fun||0)-(a.fun||0),hard:(a,b)=>(b.hard||0)-(a.hard||0),small:(a,b)=>a.team.length-b.team.length}[S.f.o];
-  const l=runs.filter(r=>(!S.f.s||r.status===S.f.s)&&(!S.f.g||gkey(r)===S.f.g)&&(!q||plain([gname(r),r.notes,...r.team.flatMap(m=>[m.nick,full(mon(m.i)),region(mon(m.i))])].join(' ')).includes(q))).sort((a,b)=>by(a,b)||newest(a,b));
+  const q=plain(S.f.q).trim(),by={new:()=>0,small:(a,b)=>a.team.length-b.team.length,low:(a,b)=>(teamLv(a,'l1')?.top||999)-(teamLv(b,'l1')?.top||999),low2:(a,b)=>(teamLv(a,'l2')?.top||999)-(teamLv(b,'l2')?.top||999),low3:(a,b)=>(teamLv(a,'l3')?.top||999)-(teamLv(b,'l3')?.top||999)}[S.f.o];
+  const l=runs.filter(r=>(!S.f.s||r.status===S.f.s)&&(!S.f.g||gkey(r)===S.f.g)&&(S.f.n?setOf(r)===S.f.gen&&[...usedIn(r)].some(i=>S.f.id?i===S.f.id:mon(i).n===S.f.n):!q||plain([gname(r),...cleared(r).map(m=>m.label),...r.team.flatMap(m=>[full(mon(m.i)),region(mon(m.i)),...before(mon(m.i),gm(r.game)).map(full)])].join(' ')).includes(q))).sort((a,b)=>by(a,b)||newest(a,b));
   $('runsH').textContent=l.length===runs.length?`${runs.length} ${runs.length===1?'run':'runs'}`:`${l.length} of ${runs.length} runs`;
   $('runList').innerHTML=wait()||l.map(r=>runHtml(r)).join('')||(runs.length?npc('fisherman','Not even a nibble. No run matches these filters.'):npc('oak','Your journal is empty. Roll a new team, or log the games you already beat over the years.','<button class="go" data-act="old">Log your first run</button>'));
 }
+const record=l=>{const t=LK.map(k=>{const v=lowest(l,k);return v&&`Lowest ${k==='l1'?'first win':k==='l2'?'rematch':`against ${esc(foe(l[0]))}`}: Lv. ${v.top} with ${v.n} Pokémon`}).filter(Boolean);return t.length?`<p class="feel won">${t.map(x=>`<span>${it('rainbow-wing')}${x}</span>`).join('')}</p>`:''};
 function drawGames(){
   const by=new Map;runs.filter(r=>r.status==='done').forEach(r=>by.set(gkey(r),[...by.get(gkey(r))||[],r]));
   const order=k=>{const i=GAMES.findIndex(g=>g.id===k);return i<0?99:i},main=GAMES.filter(g=>g.id!=='other'),n=main.filter(g=>by.has(g.id)).length;
   $('gamesH').textContent=`Hall of Fame: ${n} of ${main.length} games${by.size>n?`, plus ${by.size-n} other${by.size-n>1?'s':''}`:''}`;
-  $('gDone').innerHTML=wait()||[...by].sort((a,b)=>order(a[0])-order(b[0])).map(([,l])=>`<section class="gm win">${cart(gm(l[0].game))}<div><h3>${esc(gname(l[0]))}</h3><p class="meta">Beaten with ${l.length} ${l.length===1?'team':'teams'}</p>${l.sort(newest).map(r=>runHtml(r,true)).join('')}</div></section>`).join('')||npc('lance','This is where we honor the Pokémon that carried you through. Beat a game and its team is recorded here forever.');
+  $('gDone').innerHTML=wait()||[...by].sort((a,b)=>order(a[0])-order(b[0])).map(([,l])=>`<section class="gm win">${cart(gm(l[0].game))}<div><h3>${esc(gname(l[0]))}</h3><p class="meta">Beaten with ${l.length} ${l.length===1?'team':'teams'}</p>${record(l)}${l.sort(newest).map(r=>runHtml(r,true)).join('')}</div></section>`).join('')||npc('lance','This is where we honor the Pokémon that carried you through. Beat a game and its team is recorded here forever.');
   $('gTodo').innerHTML=GENS.map(x=>{const l=main.filter(g=>g.gen===x&&!by.has(g.id));return l.length?`<h3>Generation ${x}</h3><div class="shelf">${l.map(g=>`<button data-act="game" data-g="${g.id}">${cart(g)}<span>${g.name}</span></button>`).join('')}</div>`:''}).join('');
 }
 function drawCard(){
   if(!DEX.length)return;
-  const done=runs.filter(r=>r.status==='done'),avg=(l,f)=>{l=l.filter(r=>r[f]);return l.length?l.reduce((s,r)=>s+r[f],0)/l.length:0};
-  const cnt={},mv={};runs.forEach(r=>{new Set(r.team.map(m=>mon(m.i).n)).forEach(n=>cnt[n]=(cnt[n]||0)+1);const m=r.team[r.mvp];if(m){const n=full(mon(m.i));mv[n]=(mv[n]||0)+1}});
-  const base=DEX.filter(e=>!e.f),used=base.filter(e=>cnt[e.n]).length,games=new Set(done.map(gkey)).size,hrs=runs.reduce((s,r)=>s+(+r.hours||0),0),ace=Object.entries(mv).sort((a,b)=>b[1]-a[1])[0];
-  const got=new Set(done.flatMap(r=>r.team.flatMap(m=>types(mon(m.i),gm(r.game).gen)))),nb=BADGES.filter(b=>got.has(b[4])).length;
-  const goals=[['beat your first game',done.length>0],['beat 10 different games',games>9],['earn all 16 badges',nb===16],['use 100 species',used>99]],st=goals.filter(g=>g[1]).length,next=goals.find(g=>!g[1]);
-  $('card').innerHTML=`<div><h2>Trainer card</h2><p><span class="stars" role="img" aria-label="${st} of 4 stars">${'★'.repeat(st)}${'☆'.repeat(4-st)}</span><br>${next?`Next star: ${next[0]}.`:'Four stars. Red would nod in silence.'}</p><dl>${[['Runs beaten',done.length],['Games beaten',games],['Badges',`${nb}/16`],['Hours',hrs],['Species used',used],['Ace',ace?esc(ace[0]):'none yet']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>${tr(hero(),innerWidth<=600?1:3)}`;
-  $('bdH').textContent=`${nb} of 16 badges`;
-  $('bds').innerHTML=BADGES.map(([k,n,who,s,t])=>`<div class="bd${got.has(t)?'':' no'}"><div>${tr(s)}<i class="bdg" style="--x:${k%8};--y:${k>>3}"></i></div><b>${n}</b>${who}<br>${cap1(t)}${got.has(t)?', earned':''}</div>`).join('');
-  const bar=(t,v,c)=>`<div>${t} ${v?`<strong>${v.toFixed(1)}</strong>`:'<span class="meta">–</span>'}<div class="bar"><i style="width:${v*20}%;--c:${c}"></i></div></div>`;
-  $('sizes').innerHTML=[1,2,3,4,5,6].map(n=>{const l=done.filter(r=>r.team.length===n);return`<div class="sz"><div class="px">× ${n}<small>${l.length} ${l.length===1?'run':'runs'}</small></div>${bar('Fun',avg(l,'fun'),'#38b764')}${bar('Difficulty',avg(l,'hard'),'#e0452f')}</div>`}).join('');
-  $('dexH').textContent=`Pokédex: ${used} of ${base.length} used`;
-  $('dex').innerHTML=base.filter(e=>e.g===dexGen).map(e=>cnt[e.n]?`<button data-act="find" data-n="${esc(e.name)}">${spr(e.i)}<span>${esc(e.name)}<br>${cnt[e.n]} ${cnt[e.n]===1?'run':'runs'}</span></button>`:`<div>${spr(e.i,'off')}<span>${esc(e.name)}</span></div>`).join('');
+  const done=runs.filter(r=>r.status==='done');
+  const cnt={};runs.forEach(r=>{usedIn(r).forEach(i=>cnt[i]=(cnt[i]||0)+1);});
+  const base=DEX.filter(e=>!e.c),got1=base.filter(e=>cnt[e.i]),used=new Set(got1.map(e=>e.n)).size;
+  if(!dexGen)dexGen=setOf(S.draft)||'red';
+  const main=GAMES.filter(g=>g.id!=='other');
+  const by={};for(const r of done)(by[gkey(r)]||=[]).push(r);
+  const gl=Object.values(by).map(l=>[new Set(l.flatMap(r=>cleared(r).map(m=>m.id))).size,miles(l[0]).length]),add=k=>gl.reduce((n,q)=>n+q[k],0),playing=runs.filter(r=>r.status==='playing').sort(newest)[0],latest=done.slice().sort(newest)[0];
+  const low=k=>{const v=lowest(done,k);if(!v)return['None yet',k==='l1'?'levels of a first win':'levels of a League rematch'];const r=done.find(x=>{const q=teamLv(x,k);return q&&q.top===v.top&&q.avg===v.avg&&q.n===v.n});return[`Lv. ${v.top}`,`${esc(gname(r))}, ${v.n} Pokémon`]};
+  const near=SETS.map(q=>[q,tally(q.id),goal(q.id).sp.length]).sort((x,y)=>y[1]/y[2]-x[1]/x[2])[0],mons=runs.flatMap(r=>r.team.map(m=>types(mon(m.i),gm(r.game).gen))),tc={};mons.flat().forEach(t=>tc[t]=(tc[t]||0)+1);const mx=Math.max(0,...Object.values(tc)),tt1=Object.keys(tc).filter(t=>tc[t]===mx);
+  const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  $('card').innerHTML=`<div><h2>Trainer card</h2><p>${playing?`Now playing ${esc(gname(playing))}${badges(playing)?`, ${badges(playing).n} of ${badges(playing).of} ${badges(playing).what}`:''}.`:latest?`Latest Hall of Fame entry: ${esc(gname(latest))}${latest.finished?`, ${day(latest.finished)}`:''}.`:'No game beaten yet. Your first win fills this card.'}</p><dl>${[
+    ['Games beaten',`${main.filter(g=>by[g.id]).length} of ${main.length}`,`with ${plural(done.length,'team')}`],['Lowest first win',...low('l1')],['Lowest rematch',...low('l2')],
+    ['Goals cleared',done.length?`${add(0)} of ${add(1)}`:'0','in the games you beat'],['Species played',used,near[1]?`closest set: ${near[0].name}, ${near[1]} of ${near[2]}`:'earlier stages count too'],['Most used type',mx?tt1.slice(0,2).map(cap1).join(', '):'None yet',mx?`${mx} of ${mons.length} Pokémon${tt1.length>2?`, tied with ${tt1.length-2} more`:tt1.length>1?' each':''}`:'from every team you log']
+  ].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('')}</dl></div>${tr(hero(),innerWidth<=600?1:3)}`;
+  $('gens').innerHTML=SETS.map(q=>{const a=tally(q.id),t=goal(q.id).sp.length;return`<button id="set-${q.id}" data-act="gen" data-g="${q.id}" aria-pressed="${q.id===dexGen}"><b>${q.name}</b><span>${a===t?it('champion'):''}${a} of ${t}</span><small>Generation ${q.gen}</small>${bar(a,t)}</button>`}).join('');
+  const go=goal(dexGen),l=dexVar?go.en:go.sp,u=played(dexGen),c=e=>dexVar?u.en[e.i]:u.sp[e.n],nm=e=>esc(dexVar?full(e):e.name),n=l.filter(c).length,last=[0,151,251,386,493,649,721,809,905,1025][SET[dexGen].gen],out=last-go.sp.length;
+  $('dexH').textContent=`${SET[dexGen].name}: ${n===l.length?`all ${n} played!`:`${n} of ${l.length} ${dexVar?'variants ':''}played`}`;
+  $('dexN').textContent=`${out>0?`These games can hold ${go.sp.length} of the ${last} species of their time, so only those count. `:''}Tap a played Pokémon to see its runs, or an unplayed one to roll a team around it.`;
+  $('dS').innerHTML=seg('dSh',[['all','All'],['miss','Unplayed'],['got','Played']],dexShow);$('dV').checked=dexVar;
+  $('dex').innerHTML=[...new Set(l.map(region))].map(R=>{const m=l.filter(e=>region(e)===R),w=m.filter(e=>dexShow==='all'||!c(e)===(dexShow==='miss'));return w.length?`<h3>${R}: ${m.filter(c).length} of ${m.length}</h3><div class="dex">${w.map(e=>c(e)?`<button data-act="find" data-i="${e.i}">${spr(e.i)}<span>${nm(e)}<br>${c(e)} ${c(e)===1?'run':'runs'}</span></button>`:`<button class="un1" data-act="hunt" data-i="${e.i}" title="Roll a team with ${nm(e)}">${spr(e.i,'off')}<span>${nm(e)}</span></button>`).join('')}</div>`:''}).join('')||'<p class="meta" style="margin-top:16px">Nothing here yet.</p>';
 }
 const prefs=()=>{try{localStorage.setItem('look',JSON.stringify({theme:S.theme,heroes:S.heroes}))}catch{}};
 function drawThemes(){
@@ -433,12 +580,12 @@ function drawThemes(){
   $('thL').innerHTML=GAMES.map(g=>`<button id="t-${g.id}" data-act="settheme" data-t="${g.id}" aria-pressed="${S.theme===g.id}">${cart(g)}<span>${g.id==='other'?'Glitch City':g.name}</span></button>`).join('');
 }
 const VIEWS=['roll','runs','games','card-page'];
-const draw=()=>S.view==='games'?drawGames():S.view==='card-page'?drawCard():drawRuns();
+const draw=()=>{S.view==='games'?drawGames():S.view==='card-page'?drawCard():drawRuns();standAll()};
 function go(){
   const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'roll';
   document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==S.view);
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  draw();
+  draw();if(jump){jump=false;$('gens').parentNode.scrollIntoView()}
   if(S.view==='roll'){gear();if(DEX.length)S.draft.team.length||S.short?lineup():roll()}
 }
 const nav=v=>{if(location.hash==='#'+v)go();else location.hash=v;scrollTo(0,0)};
@@ -448,18 +595,18 @@ const stash=()=>{try{localStorage.setItem('draft',JSON.stringify(S.draft))}catch
 let tt;function toast(t,label,fn){clearTimeout(tt);const b=$('toast');b.hidden=false;b.firstChild.textContent=t;const k=b.lastChild;k.hidden=!label;k.textContent=label||'';k.onclick=()=>{b.hidden=true;fn()};tt=setTimeout(()=>b.hidden=true,label?8000:3500)}
 const warn=t=>{$('warn').hidden=!t;$('warn').firstChild.textContent=t||''};
 const why=e=>({quota_exceeded:'The journal’s storage is full.',revoked:'This page lost its connection to the journal. Reload it.',invalid_argument:'Not saved: this account can’t edit the journal.'})[e?.code]||'Not saved yet. Try again.';
-const clean=x=>({...x,id:String(x.id),team:(Array.isArray(x.team)?x.team:[]).map(m=>({...m,i:String(m?.i)}))});
+const clean=x=>({...x,id:String(x.id),ms:Array.isArray(x.ms)?x.ms.map(String):[],team:(Array.isArray(x.team)?x.team:[]).map(m=>({...m,i:String(m?.i)}))});
 async function put(r){
   if(db){const{id,...b}=r;await db.doc('runs/'+id).set(JSON.parse(JSON.stringify(b)))}
   else if(!offline)throw{code:'unavailable'};
-  runs=runs.some(x=>x.id===r.id)?runs.map(x=>x.id===r.id?r:x):[...runs,r];draw();
+  runs=runs.some(x=>x.id===r.id)?runs.map(x=>x.id===r.id?r:x):[...runs,r];draw();if(dtId===r.id&&$('dt').open)drawDetail();
 }
 async function drop(r){if(db)await db.doc('runs/'+r.id).delete();else if(!offline)throw{code:'unavailable'};runs=runs.filter(x=>x.id!==r.id);draw()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const blank=o=>({id:uid(),game:S.draft.game,gameName:S.draft.name,team:[],status:'done',started:'',finished:'',hours:null,fun:0,hard:0,mvp:null,notes:'',created:new Date().toISOString(),...o});
+const blank=o=>({id:uid(),game:S.draft.game,gameName:S.draft.name,team:[],status:'done',started:'',finished:'',ms:[],created:new Date().toISOString(),...o});
 async function start(){
   const d=S.draft;saving=true;$('bStart').disabled=true;
-  try{const r=blank({status:'playing',started:today(),team:d.team.map(m=>({i:m.i,nick:'',shiny:!!m.shiny})),rolled:true});await put(r);d.team=[];stash();S.f={q:'',s:'',g:'',o:'new'};nav('runs');toast(`Your ${gname(r)} run has begun!`)}
+  try{const r=blank({status:'playing',started:today(),team:d.team.map(m=>({i:m.i})),rolled:true});await put(r);d.team=[];stash();S.f={q:'',s:'',g:'',o:'new'};nav('runs');toast(`Your ${gname(r)} run has begun!`)}
   catch(e){toast(why(e))}
   saving=false;$('bStart').disabled=!d.team.length;
 }
@@ -470,43 +617,279 @@ function showEd(){
   const{r,isNew}=S.edit;$('edH').textContent=isNew?'Log a run':'Edit run';$('eDel').hidden=isNew;$('eErr').textContent='';
   $('eGame').innerHTML=gameOpts(gm(r.game).id);$('eNameBox').hidden=r.game!=='other';$('eName').value=r.gameName||'';
   $('eStatus').innerHTML=seg('eS',Object.entries(ST),r.status);
-  $('eFun').innerHTML=seg('eF',[[0,'No score'],...FUN.map((l,i)=>[i+1,l])],r.fun||0);$('eHard').innerHTML=seg('eH',[[0,'No score'],...HARD.map((l,i)=>[i+1,l])],r.hard||0);
-  $('eStart').value=r.started||'';$('eEnd').value=r.finished||'';$('eHours').value=r.hours??'';$('eNotes').value=r.notes||'';
-  edTeam();if(!$('ed').open)$('ed').showModal();
+  $('eStart').value=r.started||'';$('eEnd').value=r.finished||'';
+  edMiles();if(!$('ed').open)$('ed').showModal();
+}
+function edMiles(){
+  const{r}=S.edit;keepFocus(()=>$('eMiles').innerHTML=miles(r).map(m=>`<label class="chk"><input type="checkbox" id="ms-${m.id}" data-ms="${m.id}"${hasMs(r,m)?' checked':''}>${msIcon(m)}<span><small>${m.kind}</small>${esc(m.label)}<small class="sv" data-sv="ms:${m.id}"></small></span></label>`).join(''));edTeam();
+}
+// ticking anything means the main game is beaten; unticking the main game puts the run back in progress
+function tickMs(id,on){
+  const{r,isNew}=S.edit;if(id!=='main')r.ms=[...(r.ms||[]).filter(x=>x!==id),...(on?[id]:[])];
+  if(on&&r.status!=='done'){r.status='done';if(!r.finished&&!isNew)$('eEnd').value=r.finished=today()}
+  else if(!on&&id==='main')r.status='playing'
+  $('eStatus').innerHTML=seg('eS',Object.entries(ST),r.status);edMiles();
 }
 function edTeam(){
-  const{r}=S.edit;$('eAdd').hidden=r.team.length>5;
-  keepFocus(()=>$('eTeam').innerHTML=r.team.map((m,k)=>{const n=esc(full(mon(m.i)));return`<div class="er"><button type="button" class="mb" id="em${k}" data-act="eswap" data-k="${k}" aria-label="Replace ${n}">${spr(m.i,m.shiny?'shiny':'')}</button><label class="f">${n}<input id="en${k}" data-nick="${k}" maxlength="30" placeholder="Nickname" value="${esc(m.nick)}"></label><div class="ops"><button type="button" id="ev${k}" data-act="mvp" data-k="${k}" aria-pressed="${r.mvp===k}">${it('lucky-egg')}MVP</button><button type="button" id="es${k}" data-act="shiny" data-k="${k}" aria-pressed="${!!m.shiny}">${it('red-scale')}Shiny</button><button type="button" id="ex${k}" data-act="erm" data-k="${k}" aria-label="Remove ${n}">Remove</button></div></div>`}).join('')||'<p class="meta">No Pokémon yet.</p>');
+  const{r}=S.edit,all=LK.filter(k=>goalOf(r,k)),ks=all.filter(k=>lvOn(r,k)),off=all.filter(k=>k!=='l1'&&!ks.includes(k)).map(k=>k==='l2'?'the League rematch':esc(boss(r).label)),now=ks.includes('l3')&&r.team.some(m=>!m.l3&&m.x?.lv);$('eAdd').hidden=r.team.length>5;
+  $('eLv').innerHTML=!ks.length?'Once the main game is beaten, you can log the levels you won at.':`Enter the level each Pokémon had when you won. ${ks.map(k=>`${esc(lvName(r,k))}: ${esc(goalOf(r,k).label)}.`).join(' ')}${off.length?` Tick ${off.join(' or ')} above to log those levels too.`:''}${now?`<br><button type="button" data-act="nowlv">Use the levels in your save for ${esc(foe(r))}</button> Only right if you saved soon after that battle.`:''}`;
+  keepFocus(()=>$('eTeam').innerHTML=r.team.map((m,k)=>{const n=esc(full(mon(m.i)));return`<div class="er"><button type="button" class="mb" id="em${k}" data-act="eswap" data-k="${k}" aria-label="Replace ${n}">${spr(m.i)}</button><strong>${n}<br><small class="sv" data-sv="i:${k}"></small></strong>${ks.length?`<div class="lvs">${ks.map(q=>`<label>${esc(lvName(r,q))}<input id="e${q}${k}" data-lv="${q}" data-k="${k}" type="number" min="1" max="100" step="1" inputmode="numeric" value="${m[q]||''}"><small class="sv" data-sv="${q}:${k}"></small></label>`).join('')}</div>`:''}<div class="ops"><button type="button" id="ex${k}" data-act="erm" data-k="${k}" aria-label="Remove ${n}">Remove</button></div></div>`}).join('')||'<p class="meta">No Pokémon yet.</p>');edSv();
+}
+// marks every field that holds what the save file said; once it is changed, the mark says what the file had
+function edSv(){
+  const r=S.edit.r,v=r.sv;$('eSv').hidden=!v;if(v)$('eSv').textContent=`Filled in from your save file, read on ${day(v.at)}. Fields marked “From your save” hold what the file says. You can still change them.`;
+  document.querySelectorAll('#ed [data-sv]').forEach(e=>{
+    const[f,k]=e.dataset.sv.split(':'),m=r.team[k];let had,same,t;
+    if(f==='ms'){had=v?.ms?.includes(k);same=k==='main'?r.status==='done':r.status==='done'&&r.ms?.includes(k);t='cleared'}
+    else if(f==='i'&&r.status==='playing'&&m?.sv&&m.x?.lv){const q=mon(m.x.i||m.i);had=1;same=q.i===m.i;t=`${full(q)}, Lv. ${m.x.lv}`;if(same){e.classList.remove('df1');e.textContent=`From your save, Lv. ${m.x.lv}`;return}}
+    else if(m){had=m.sv?.[f];same=m[f]===had;t=f==='i'?had&&full(mon(had)):had}
+    else{had=v?.[f];same=had===(f==='game'?r.game:f==='st'?r.status:r.finished);t=!had?'':f==='game'?G[had].name:f==='st'?ST[had]:day(had)}
+    e.classList.toggle('df1',!!had&&!same);e.textContent=!had?'':same?'From your save':`Your save says ${t}`;
+  });
 }
 function closeEd(){const e=S.edit;S.edit=null;$('ed').close();if(e?.dirty)toast('Unsaved changes dropped.','Reopen',()=>{S.edit=e;showEd()})}
 $('ed').addEventListener('cancel',e=>{if(e.target===$('ed')){e.preventDefault();closeEd()}});
 $('edF').addEventListener('input',ev=>{
   const e=S.edit,t=ev.target;if(!e)return;const r=e.r;e.dirty=true;
-  if(t.dataset.nick)r.team[t.dataset.nick].nick=t.value;
-  else if(t.id==='eGame'){r.game=t.value;$('eNameBox').hidden=t.value!=='other'}
+  if(t.dataset.lv){const m=r.team[t.dataset.k];if(t.value==='')delete m[t.dataset.lv];else m[t.dataset.lv]=+t.value}
+  else if(t.dataset.ms)tickMs(t.dataset.ms,t.checked);
+  else if(t.id==='eGame'){r.game=t.value;$('eNameBox').hidden=t.value!=='other';edMiles()}
   else if(t.id==='eName')r.gameName=t.value;
-  else if(t.name==='eS'){r.status=t.value;if(t.value==='done'&&!r.finished&&!e.isNew)$('eEnd').value=r.finished=today()}
-  else if(t.name==='eF')r.fun=+t.value;else if(t.name==='eH')r.hard=+t.value;
+  else if(t.name==='eS'){r.status=t.value;if(t.value==='done'&&!r.finished&&!e.isNew)$('eEnd').value=r.finished=today();edMiles()}
   else if(t.id==='eStart')r.started=t.value;else if(t.id==='eEnd')r.finished=t.value;
-  else if(t.id==='eHours')r.hours=t.value===''?null:+t.value;else if(t.id==='eNotes')r.notes=t.value;
+  edSv();
 });
 $('edF').addEventListener('submit',async ev=>{
   ev.preventDefault();const r=S.edit.r,bad=t=>{$('eErr').textContent=t;$('eErr').scrollIntoView({block:'center'})};
   if(!r.team.length)return bad('Add at least 1 Pokémon to the team.');
   if(r.game==='other'&&!r.gameName?.trim())return bad('Enter the name of the game.');
   if(r.started&&r.finished&&r.finished<r.started)return bad('The finish date is before the start date.');
+  r.ms=r.status==='done'?(r.ms||[]).filter(x=>miles(r).some(m=>m.id===x)):[];
+  for(const k of LK)if(!lvOn(r,k))r.team.forEach(m=>delete m[k]);
   $('eSave').disabled=true;$('eErr').textContent='';
-  try{await put(r);S.edit=null;$('ed').close();toast(r.status==='done'?`${gname(r)} is in the Hall of Fame!`:'Run saved.')}catch(e){bad(why(e))}
+  try{await put(r);S.edit=null;$('ed').close();toast(r.status==='done'?`${gname(r)} is in the Hall of Fame!`:'Run saved.');if(r.status==='done'&&r.note?.key!==noteKey(r))comment(r.id,true)}catch(e){bad(why(e))}
   $('eSave').disabled=false;
 });
 
+/* ---------- run details ---------- */
+let xLoad;const details=()=>X?Promise.resolve(X):xLoad??=fetch('details.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>X=j).catch(e=>{xLoad=null;throw e});
+// a value as it was in generation g: lists hold [last generation it applied to, value], oldest first
+const was=(l,g,now)=>l?.find(p=>g<=p[0])?.[1]||now;
+const NOAB=/^(letsgo|legends)/,NOITEM=/^(letsgo|legendsarceus)/;
+const baseOf=(i,g)=>was(X.stold[i],g,X.st[i]);
+const abilities=(i,g)=>was(X.abold[i],g,X.eab[i]||[]);
+const moveOf=(id,g)=>{const m=X.mv[id];if(!m)return null;const o=Object.assign({},...(X.mold[id]||[]).filter(c=>g<c[0]).sort((a,b)=>b[0]-a[0]).map(c=>c[1]));return{n:m[0],t:o.t||m[1],p:o.p||m[2],c:m[4]}};
+const itemOf=(id,g)=>g<4?X.it[g]?.[id]:X.it[g]?.[id]||X.it[7][id];
+function stats(i,x,g){
+  const n=X.nat[x.na];
+  return baseOf(i,g).map((v,k)=>{
+    if(g<3)return((v+x.iv[k])*2+(Math.min(255,Math.ceil(Math.sqrt(x.ev[k])))>>2))*x.lv/100+(k?5:x.lv+10)|0;
+    const q=(2*v+x.iv[k]+(x.ev[k]>>2))*x.lv/100|0;if(!k)return i==='292'?1:q+x.lv+10;
+    return(q+5)*(n[1]===n[2]?10:n[1]===k?9:n[2]===k?11:10)/10|0});
+}
+const mult=(at,def,g)=>def.reduce((m,d)=>{const o=X.effold[at]?.[d];return m*(o&&g<=o[0]?o[1]:X.eff[at]?.[d]??1)},1);
+const kinds=g=>Object.keys(TY).filter(t=>g>5||t!=='fairy').filter(t=>g>1||t!=='dark'&&t!=='steel');
+// attacking types that two or more members are weak to, and that fewer resist
+function weak(r){const g=gm(r.game).gen;return kinds(g).map(t=>{const m=r.team.map(q=>{const e=mon(q.i),a=q.x?.ab?[q.x.ab]:NOAB.test(r.game)||g<3?[]:abilities(q.i,g).filter(Boolean);return t==='ground'&&a.length===1&&a[0]===26?0:mult(t,types(e,g),g)});return{t,m,w:m.filter(v=>v>1).length,s:m.filter(v=>v<1).length}}).filter(q=>q.w>1&&q.w>q.s).sort((a,b)=>b.w-b.s-a.w+a.s||b.w-a.w).slice(0,4)}
+// what a member attacks with: its damaging moves when a save gave them, else its own types
+const floats=(i,x,g)=>{const a=x?.ab?[x.ab]:g<3?[]:abilities(i,g).filter(Boolean);return a.length===1&&a[0]===26};
+function attacks(m,r){const g=gm(r.game).gen,l=(m.x?.mv||[]).map(q=>moveOf(q,g)).filter(q=>q?.p>1);return l.length?[...new Set(l.map(q=>q.t))]:m.x?.mv?.length?[]:types(mon(m.i),g)}
+const known=r=>r.team.filter(m=>m.x?.mv?.length).length;
+// the types each member can hit for extra damage
+function reach(r){const g=gm(r.game).gen,at=r.team.map(m=>attacks(m,r));return kinds(g).map(t=>{const m=at.map(l=>l.some(a=>mult(a,[t],g)>1));return{t,m,n:m.filter(Boolean).length}})}
+// team against a list of trainers. h: how many of their Pokémon a member hits hard, w: how many can hit it hard with their own types, f: how many have less base Speed
+function versus(r,k){
+  const l=X.lg[r.game]?.[k];if(!l)return null;const G0=gm(r.game),g=G0.gen,lev=!NOAB.test(G0.id),me=r.team.map(m=>({at:attacks(m,r),ty:types(mon(m.i),g),fl:lev&&floats(m.i,m.x,g),sp:baseOf(m.i,g)[5]}));
+  const rows=l.map(([n,t,c])=>{const foes=t.split(' ').map(q=>{const[i,lv]=q.split(':');return{i,lv:+lv,ty:types(mon(i),g),fl:lev&&floats(i,null,g),sp:baseOf(i,g)[5]}}),ace=foes.reduce((a,b)=>b.lv>=a.lv?b:a);
+    return{n,c,foes,ace,of:foes.length,m:me.map(q=>({h:foes.filter(f=>q.at.some(a=>mult(a,f.ty,g)>1&&!(a==='ground'&&f.fl))).length,w:foes.filter(f=>f.ty.some(a=>mult(a,q.ty,g)>1&&!(a==='ground'&&q.fl))).length,f:foes.filter(f=>f.sp<q.sp).length}))}});
+  const all=me.map((_,j)=>['h','w','f'].reduce((o,z)=>({...o,[z]:rows.reduce((s,q)=>s+q.m[j][z],0)}),{}));
+  return{rows,all,of:rows.reduce((s,q)=>s+q.of,0),ace:rows.reduce((a,q)=>q.ace.lv>=a.ace.lv?q:a)};
+}
+const nowLv=r=>Math.max(0,...r.team.map(m=>m.x?.lv||0));
+// the first leader whose badge isn't lit yet
+function nextUp(r){const l=X.lg[r.game]?.g,b=badges(r);if(!l||!b)return null;const v=versus(r,'g').rows,lit=b.l.filter(q=>q.on).map(q=>q.w).join(' ').replace('and','&');return b.l.length?v.find(q=>!lit.includes(q.n.split(' & ')[0])&&!(q.n==='Juan'&&/Juan/.test(lit)))||null:v[b.n]||null}
+const PHYS=new Set('normal fighting flying poison ground rock bug ghost steel'.split(' '));
+function report(r){
+  const g=gm(r.game).gen,done=r.status==='done',o=[],name=j=>full(mon(r.team[j].i)),v=versus(r,'f'),tl=teamLv(r,'l1'),nx=done?null:nextUp(r),gap=(a,b)=>a===b?'Even':`${Math.abs(a-b)} ${a<b?'below':'above'}`;
+  if(done&&v&&tl)o.push(['Level gap',gap(tl.top,v.ace.ace.lv),`your highest ${tl.top}, ${v.ace.n}’s ${full(mon(v.ace.ace.i))} ${v.ace.ace.lv}`]);
+  if(nx&&nowLv(r))o.push([`Next: ${esc(nx.n)}`,gap(nowLv(r),nx.ace.lv),`your highest ${nowLv(r)}, ${full(mon(nx.ace.i))} ${nx.ace.lv}`]);
+  if(v&&r.team.length>1){const s=v.all.map((q,j)=>({j,...q,d:q.h-q.w})).sort((a,b)=>b.d-a.d||b.h-a.h),b=s[0],z=s.at(-1),say=q=>`super effective on ${q.h} of ${v.of} League Pokémon, weak to ${q.w}`;o.push(['Best against the League',esc(name(b.j)),say(b)]);if(z.d<b.d)o.push(['Hardest time there',esc(name(z.j)),say(z)])}
+  const c=reach(r),no=c.filter(q=>!q.n);o.push(['Type coverage',`${c.length-no.length} of ${c.length}`,no.length?`nothing super effective on ${no.slice(0,4).map(q=>cap1(q.t)).join(', ')}${no.length>4?` and ${no.length-4} more`:''}`:'super effective on every type']);
+  const mv=r.team.flatMap(m=>(m.x?.mv||[]).map(q=>[q,moveOf(q,g)])).filter(q=>q[1]?.p>1);
+  if(mv.length){const ph=mv.filter(([,q])=>g<4?PHYS.has(q.t):q.c===2).length;o.push(['Attacking moves',`${ph} / ${mv.length-ph}`,'physical / special'])}
+  const tot=r.team.map(m=>baseOf(m.i,g).reduce((a,b,k)=>a+(g===1&&k===4?0:b),0)),hi=tot.indexOf(Math.max(...tot));o.push(['Average base total',Math.round(tot.reduce((a,b)=>a+b,0)/tot.length),`highest: ${esc(name(hi))}, ${tot[hi]}`]);
+  return o;
+}
+let lgTab='';
+function versusHtml(r){
+  const L=X.lg[r.game];if(!L||!r.team.length)return'';const tabs=[['g',gm(r.game).gen===7&&!/^letsgo/.test(r.game)?'Kahunas':'Gym Leaders'],['f','League'],['r','League rematch']].filter(q=>L[q[0]]);
+  const k=tabs.some(q=>q[0]===lgTab)?lgTab:r.status==='done'&&L.f?'f':tabs[0][0],v=versus(r,k),lv=k==='g'?0:teamLv(r,k==='f'?'l1':'l2')?.top,nx=k==='g'&&r.status!=='done'?nextUp(r):null,cut=nx?v.rows.findIndex(q=>q.n===nx.n):-1,kn=known(r);
+  const cell=(q,of)=>`<td class="${q.h*2>=of&&q.h>q.w?'good':q.w*2>=of&&q.w>q.h?'bad':''}"><b class="hi${q.h?'':' z'}">▲${q.h}</b><b class="lo${q.w?'':' z'}">▼${q.w}</b></td>`;
+  return`<section class="bx"><h3>Trainer by trainer<small>${lv?`your highest level: ${lv}`:nowLv(r)&&r.status==='playing'?`your highest level now: ${nowLv(r)}`:'type matchups'}</small></h3>${tabs.length>1?`<div class="lt" role="group" aria-label="Which trainers">${tabs.map(q=>`<button id="lt-${q[0]}" data-act="lgtab" data-t="${q[0]}" aria-pressed="${q[0]===k}">${q[1]}</button>`).join('')}</div>`:''}<table class="jr vs"><thead><tr><th></th>${r.team.map(m=>`<th scope="col" aria-label="${esc(full(mon(m.i)))}"><span>${fit1(mon(m.i),28,28)}</span></th>`).join('')}</tr></thead><tbody>${v.rows.map((q,j)=>`<tr${j<cut?' class="past"':''}><th scope="row">${esc(q.n)}<small>${q.of} Pokémon${q.c>1?'*':''}, Lv. ${q.ace.lv}</small></th>${q.m.map(a=>cell(a,q.of)).join('')}</tr>`).join('')}<tr class="sum"><th scope="row">All ${v.of}</th>${v.all.map(a=>cell(a,v.of)).join('')}</tr><tr><th scope="row">Faster than<small>by base Speed</small></th>${v.all.map(a=>`<td>${a.f}</td>`).join('')}</tr></tbody></table><p class="lgn">▲ how many of their Pokémon it hits super effectively, ${kn===r.team.length?'with the moves in your save':kn?'with the moves in your save, or its own types where those aren’t known':'going by its own types'}. ▼ how many hit it super effectively with their own types. Lv. is their highest.${v.rows.some(q=>q.c>1)?' * One of several teams, all counted together.':''}</p></section>`;
+}
+function reachHtml(r){
+  const c=reach(r),l=c.filter(q=>q.n<2).sort((a,b)=>a.n-b.n).slice(0,5);
+  return`<section class="bx"><h3>Hard to break<small>${c.filter(q=>q.n).length} of ${c.length} types covered</small></h3>${l.length?`<ul class="wk">${l.map(q=>`<li>${px([q.t])}<div role="img" aria-label="${esc(r.team.filter((_,k)=>q.m[k]).map(m=>full(mon(m.i))).join(', ')||'Nobody')}">${r.team.map((m,k)=>`<span${q.m[k]?' class="can"':''}>${fit1(mon(m.i),30,30)}</span>`).join('')}</div></li>`).join('')}</ul>`:'<p class="nob">At least two members are super effective on every type.</p>'}</section>`;
+}
+function averageHtml(r){
+  const g=gm(r.game).gen,b=r.team.map(m=>baseOf(m.i,g)),ks=[0,1,2,3,4,5].filter(k=>g>1||k!==4);
+  return`<section class="bx"><h3>Team average<small>base stats, and who leads</small></h3><div class="av">${ks.map(k=>{const l=b.map(q=>q[k]),a=Math.round(l.reduce((x,y)=>x+y,0)/l.length),t=l.indexOf(Math.max(...l)),n=esc(full(mon(r.team[t].i)));return`<span>${g===1&&k===3?'Special':SN[k]}</span><u><i style="width:${Math.min(100,a/1.4).toFixed(0)}%;--b:${a<60?'#e0693e':a<90?'#dca62a':a<120?'#6fae3d':'#2f9e9a'}"></i></u><b>${a}</b><span role="img" aria-label="${n}, ${l[t]}" title="${n}, ${l[t]}">${fit1(mon(r.team[t].i),26,26)}</span>`}).join('')}</div></section>`;
+}
+const px=l=>`<span class="px">${l.map(t=>`<b style="background:${TY[t]}">${t}</b>`).join('')}</span>`;
+const fit1=(e,w,h)=>e.b?fig(e,false,Math.min(w/e.b[0],h/e.b[1],1.5)):spr(e.i);
+const SN=['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'];
+// where a Pokémon joined; the game's own special places are put in plain words
+function metText(x,g){
+  if(x.ml===undefined&&!x.eg)return'';let p=X.loc[g.gen]?.[x.mt]||'';
+  if(p.includes(' / '))p=p.split(' / ')[(x.mt===58?g.id==='emerald':!/^(fire|leaf)/.test(g.id))?1:0];
+  p=/Event|Fateful/.test(p)?'Special event':/Trade/.test(p)?'In a trade':p==='(Gift Egg)'?'A gift egg':/^\(|unused/i.test(p)?'':p;
+  return x.eg?`Hatched${p?`<br><small>${esc(p)}</small>`:' from an egg'}`:`${p?esc(p)+', ':''}Lv.\u00a0${x.ml}`;
+}
+function monHtml(r,m,k){
+  const g=gm(r.game),gen=g.gen,e=mon(m.i),x=m.x||{},ty=types(e,gen),full1=!!x.iv,now=x.i||m.i,hid=abilities(m.i,gen);
+  const lv=lvs(r,m),sex=x.g===1?' <span class="m" role="img" aria-label="male">♂</span>':x.g===2?' <span class="w" role="img" aria-label="female">♀</span>':'';
+  const ab=NOAB.test(g.id)||gen<3?'':x.ab?X.ab[x.ab]:[...new Set(hid.slice(0,2).filter(Boolean))].map(a=>X.ab[a]).join(' or ')+(hid[2]&&hid[2]!==hid[0]?`<br><small>or ${X.ab[hid[2]]} (hidden)</small>`:'');
+  const item=full1&&gen>1&&!NOITEM.test(g.id)?x.it?esc(itemOf(x.it,gen)||'Unknown item'):'None':'';
+  const nat=x.na!==undefined&&gen>2?X.nat[x.na]:null,b=baseOf(full1?now:m.i,gen),v=full1?stats(now,x,gen):b,top=full1?Math.max(...v,1):180;
+  const one=gen===1; // Special was a single stat
+  const mv=(x.mv||[]).map(id=>moveOf(id,gen)).filter(Boolean);
+  return`<section class="dm" id="dm${k}" style="--c:${TY[ty[0]]}"><div class="dt1"><div><div class="pic">${fit1(e,120,104)}</div><div class="nm">${esc(full(e))}${sex}</div></div>
+   <dl class="inf"><dt>${ty.length>1?'Types':'Type'}</dt><dd>${chips(e,gen)}</dd>${ab?`<dt>Ability</dt><dd>${ab}</dd>`:''}${item?`<dt>Held item</dt><dd>${item}</dd>`:''}${nat?`<dt>Nature</dt><dd>${nat[0]}</dd>`:''}${lv?`<dt>Level</dt><dd>${lv}${(t=>t?`<small>${t} since the first win</small>`:'')(m.l1?LK.slice(1).filter(k=>m[k]&&lvOn(r,k)).map(k=>`${m[k]<m.l1?'−':'+'}${Math.abs(m[k]-m.l1)} ${k==='l2'?'at the rematch':`against ${esc(foe(r))}`}`).join(', '):'')}</dd>`:''}${metText(x,g)?`<dt>Met</dt><dd>${metText(x,g)}</dd>`:''}</dl></div>
+   ${mv.length?`<div class="mvs">${mv.map(q=>`<div><strong>${esc(q.n)}</strong><span style="background:${TY[q.t]};color:${ink(TY[q.t])}">${cap1(q.t)}${q.p>1?` · ${q.p}`:''}</span></div>`).join('')}</div>`:''}
+   <div class="sts"><p>${full1?`Stats at Lv. ${x.lv}, as in the save${now!==m.i?before(e,g).some(q=>q.i===now)?`, still ${esc(full(mon(now)))}`:`, now ${esc(full(mon(now)))}`:''}`:`Base stats, total ${b.reduce((a,c)=>a+c)-(one?b[4]:0)}`}</p>${v.map((s,j)=>one&&j===4?'':`<span class="${nat&&nat[1]!==nat[2]?nat[2]===j?'up':nat[1]===j?'dn':'':''}">${one&&j===3?'Special':SN[j]}</span><b>${s}</b><u><i style="width:${Math.min(100,s/top*100).toFixed(0)}%;--b:${b[j]<60?'#e0693e':b[j]<90?'#dca62a':b[j]<120?'#6fae3d':'#2f9e9a'}"></i></u><small>${full1?gen<3?`DV ${x.iv[j]}`:`IV ${x.iv[j]} · EV ${x.ev[j]}`:''}</small>`).join('')}</div></section>`;
+}
+// every level known for this team, oldest first: where each one joined, the saves read on the way, the League wins
+function journey(r){
+  const pick=t=>r.team.map(m=>t.find(a=>a.i===m.i)||t.find(a=>mon(a.i).r===mon(m.i).r)||null),rows=[],b=badges(r);
+  if(r.team.some(m=>m.x?.ml!==undefined||m.x?.eg))rows.push({k:-9e6,n:'Joined',c:r.team.map(m=>m.x?.eg?{egg:1}:m.x?.ml!==undefined?{lv:m.x.ml}:null)});
+  for(const q of r.log||[])rows.push({k:q.c?q.w+.5+top(q)/1e3:-1e6+q.b*1e3+top(q),n:q.c?'After the main game':`${q.b}\u00a0${b?.what==='grand trials'?'trial':'badge'}${q.b===1?'':'s'}`,s:`read ${day(q.at)}`,c:pick(q.t)});
+  if(r.hof?.length)for(const h of r.hof)rows.push({k:h.c,n:r.hof.length>1||h.c>1?`League win ${h.c}`:'First win',s:h.d?day(h.d):'',c:pick(h.t),win:1});
+  else if(rows.length)['l1','l2'].forEach((l,j)=>{if(teamLv(r,l))rows.push({k:j+1,n:lvName(r,l),c:r.team.map(m=>({lv:m[l]})),win:1})});
+  rows.sort((x,y)=>x.k-y.k);
+  // nothing dates the battle with the strongest trainer, so it goes after the last line whose levels it had already reached
+  const z=rows.length&&teamLv(r,'l3');if(z){const at=rows.findLastIndex(q=>Math.max(0,...q.c.map(a=>a?.lv||0))<=z.top);rows.splice(at+1,0,{n:esc(boss(r).short),c:r.team.map(m=>({lv:m.l3})),win:1})}
+  return rows;
+}
+const top=q=>Math.max(0,...q.t.map(a=>a.lv||0));
+function journeyHtml(r){
+  const l=journey(r),b=badges(r);if(!l.length)return'';
+  return`<section class="bx"><h3>Journey<small>${b&&r.status==='done'?`${b.n} of ${b.of} ${b.what} · `:''}level of each Pokémon along the way</small></h3><div class="jt" tabindex="0" role="region" aria-label="Levels along the way"><table class="jr"><thead><tr><th></th>${r.team.map(m=>`<th scope="col" aria-label="${esc(full(mon(m.i)))}"><span>${fit1(mon(m.i),28,28)}</span></th>`).join('')}</tr></thead><tbody>${l.map(q=>`<tr${q.win?' class="win1"':''}><th scope="row">${q.n}${q.s?`<small>${q.s}</small>`:''}</th>${q.c.map((a,k)=>`<td>${!a?'–':a.egg?'Egg':`<div>${a.i&&mon(a.i).n!==mon(r.team[k].i).n?`<span title="${esc(full(mon(a.i)))}">${fit1(mon(a.i),24,24)}</span>`:''}${a.lv||'✓'}</div>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+}
+function openDetail(id){dtId=id;lgTab='';$('dtB').innerHTML='<p>Opening the Pokédex…</p>';if(!$('dt').open)$('dt').showModal();details().then(drawDetail,()=>{$('dtB').innerHTML='<p>The details failed to load. Close this and try again.</p><button data-act="dclose">Close</button>'});$('dt').scrollTop=0}
+let noting='',noteErr='';
+function drawDetail(){
+  const r=runs.find(x=>x.id===dtId);if(!r)return $('dt').close();if(!X)return;
+  const g=gm(r.game),T=THEMES[g.id]||THEMES.other,done=r.status==='done',who=T.hero.includes(S.heroes[g.id])?S.heroes[g.id]:T.hero[0],no=done?runs.filter(x=>x.status==='done'&&when(x)<when(r)).length+1:0;
+  $('dt').style.cssText=`--p:${T.p};--e:color-mix(in srgb,${T.p} 62%,#000);--on:${ink(T.p)}`;
+  const w=weak(r),got=cleared(r),t=ART.trainers[who],saved=r.team.some(m=>m.x?.iv);
+  const jn=journeyHtml(r),note=r.note?.text,stale=note&&r.note.key!==noteKey(r);
+  $('dtB').innerHTML=`<div class="dtop"><div class="face">${tr(who,Math.min(1.5,96/t[2],96/t[1]))}</div><div class="plate"><p>${done?`Hall of Fame No. ${no}`:ST[r.status]}</p><h2 id="dtH">${esc(gname(r))}</h2>${done?`<p>${esc(miles(r)[0].label)}</p>`:''}<small>${esc([day(r.finished||r.started),done&&`${got.length} of ${miles(r).length} goals cleared`].filter(Boolean).join(' · '))}</small><div class="balls" role="img" aria-label="${r.team.length} Pokémon">${[0,1,2,3,4,5].map(k=>`<i${k<r.team.length?'':' class="o"'}></i>`).join('')}</div></div><button data-act="dclose">Close</button></div>
+  <div class="strip">${r.team.map((m,k)=>{const e=mon(m.i);return`<button id="ds${k}" data-act="jump" data-k="${k}"><span class="cir">${fit1(e,66,66)}</span>${esc(full(e))}${lvs(r,m)}${px(types(e,g.gen))}</button>`}).join('')}</div>
+  <div class="dwhite"><div class="say">${tr('oak')}<div><h3>About this team</h3>${!done?'<p class="cap">How it measures up so far. Claude can comment once the game is beaten.</p>':noting===r.id?'<p>Claude is looking over your team…</p>':note?`<p>${esc(note)}</p>${stale?'<p class="cap">Written before you last changed this run.</p>':''}`:`<p class="cap">${ask?'No comment yet. Claude can write one from what you logged here, and it stays with the run.':'No comment yet, and Claude can’t be reached from here to write one.'}</p>`}${noteErr?`<p class="err">${esc(noteErr)}</p>`:''}</div>${r.team.length?`<dl class="tl">${report(r).map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('')}</dl>`:''}${done&&ask&&noting!==r.id?`<div class="rb"><button data-act="note">${note?'Write it again':'Write a comment'}</button></div>`:''}</div>
+  ${done?'':bdgHtml(r)}${versusHtml(r)}${r.team.length?`<div class="two">${done?`<section class="bx"><h3>Goals<small>${got.length} of ${miles(r).length} cleared</small></h3><ul class="gl">${miles(r).map(m=>{const y=got.some(q=>q.id===m.id);return`<li${y?'':' class="no"'}><span>${it(m.item)}</span><div>${esc(m.label)}${y?'':'<small>Not yet</small>'}</div></li>`}).join('')}</ul></section>`:''}${w.length?`<section class="bx"><h3>Weak spots<small>who gets hit hard</small></h3><ul class="wk">${w.map(q=>`<li>${px([q.t])}<div role="img" aria-label="${esc(r.team.filter((_,k)=>q.m[k]>1).map((m,k)=>full(mon(m.i))).join(', '))}">${r.team.map((m,k)=>`<span${q.m[k]>1?' class="hit"':''}>${fit1(mon(m.i),30,30)}${q.m[k]>=4?'<b>4×</b>':''}</span>`).join('')}</div></li>`).join('')}</ul></section>`:''}${reachHtml(r)}${averageHtml(r)}</div>`:''}
+  ${jn}
+  <div class="dg">${r.team.map((m,k)=>monHtml(r,m,k)).join('')}</div>
+  <div class="head"><p class="cap" style="flex:1 1 260px">${saved?'Moves, items and stats are how these Pokémon were when the save was made.':g.gen<8?'Moves, held items, natures and real stats come from your save file.':'Base values from the Pokédex. Switch saves can’t be read, so moves and items are not shown.'}</p><div class="rb">${g.gen<8?`<button data-act="dload">${it('vs-recorder')}Read a save file</button>`:''}<button data-act="dedit">Edit run</button></div></div></div>`;
+}
+$('dt').addEventListener('close',()=>{noteErr=''});
+
+/* ---------- Claude's comment ---------- */
+const noteKey=r=>[r.game,...r.team.map(m=>[m.i,m.l1||'',m.l2||'',...(m.l3?[m.l3]:[])].join(':'))].join(' ');
+function facts(r){
+  const g=gm(r.game),gen=g.gen,a=teamLv(r,'l1'),z=teamLv(r,'l2'),y=teamLv(r,'l3'),same=runs.filter(x=>x.id!==r.id&&x.status==='done'&&gkey(x)===gkey(r)).length;
+  return[`Game: ${gname(r)} (generation ${gen} rules${gen<4?', where a move is physical or special by its type':''})`,`First win over: ${miles(r)[0].label}${a?`, highest level ${a.top}, average ${a.avg}`:''}`,
+    lvOn(r,'l2')?`League rematch won: ${miles(r).find(m=>m.id==='e4').label}${z?`, highest level ${z.top}, average ${z.avg}`:''}`:'',
+    lvOn(r,'l3')?`Strongest trainer of the game beaten: ${boss(r).label}${y?`, highest level ${y.top}, average ${y.avg}`:''}`:'',
+    `Other goals cleared: ${cleared(r).filter(m=>!m.ace&&!['main','e4'].includes(m.id)).map(m=>m.label).join('; ')||'none logged'}`,`Team size: ${r.team.length}. Other beaten runs of this game: ${same}.`,'Team:',
+    ...r.team.map(m=>{const e=mon(m.i),x=m.x||{},b=baseOf(m.i,gen),ab=NOAB.test(g.id)||gen<3?'':x.ab?X.ab[x.ab]:[...new Set(abilities(m.i,gen).slice(0,2).filter(Boolean))].map(q=>X.ab[q]).join(' or ');
+      return`- ${full(e)}: ${types(e,gen).join('/')}; base stats HP ${b[0]}, Atk ${b[1]}, Def ${b[2]}, SpA ${b[3]}, SpD ${b[4]}, Spe ${b[5]}${ab?`; ability ${ab}`:''}${m.l1&&a!==undefined?`; Lv. ${m.l1} at first win`:''}${m.l2&&lvOn(r,'l2')?`, Lv. ${m.l2} at the rematch`:''}${m.l3&&lvOn(r,'l3')?`, Lv. ${m.l3} against ${foe(r)}`:''}${x.mv?.length?`; moves ${x.mv.map(q=>moveOf(q,gen)).filter(Boolean).map(q=>`${q.n} (${q.t})`).join(', ')}`:''}${x.iv&&x.it&&gen>1?`; holds ${itemOf(x.it,gen)}`:''}`}),
+    ...(l=>l.length?['Levels along the way, oldest first (from save files):',...l.slice(-14).map(q=>`- ${q.n}: ${q.c.map((a,k)=>a&&`${full(mon(a.i||r.team[k].i))} ${a.egg?'hatched from an egg':a.lv?`Lv. ${a.lv}`:'present'}`).filter(Boolean).join(', ')}`)]:[])(journey(r)),
+    ...['f',lvOn(r,'l2')&&'r'].filter(Boolean).flatMap(k=>{const v=versus(r,k);return v?[`${k==='f'?'First League':'League rematch'}, trainer by trainer (for each member: how many of that trainer's Pokémon it hits super effectively / how many can hit it super effectively with their own types):`,...v.rows.map(q=>`- ${q.n}, highest Lv. ${q.ace.lv}: ${q.foes.map(f=>full(mon(f.i))).join(', ')}${q.c>1?' (several possible teams listed together)':''}. ${q.m.map((a,j)=>`${full(mon(r.team[j].i))} ${a.h}/${a.w}`).join(', ')}`),`- All ${v.of}: ${v.all.map((a,j)=>`${full(mon(r.team[j].i))} ${a.h}/${a.w}, faster than ${a.f} by base Speed`).join('; ')}`]:[]}),
+    `Figures: ${report(r).map(([a,b,c])=>`${a}: ${b} (${c})`).join('; ')}`,
+    `Types the team cannot hit super effectively: ${reach(r).filter(q=>!q.n).map(q=>q.t).join(', ')||'none'}`,
+    `Types that hit two or more members hard, more than resist them: ${weak(r).map(q=>`${q.t} (${q.w} weak, ${q.s} resist)`).join(', ')||'none'}`].filter(Boolean).join('\n');
+}
+async function comment(id,quiet){
+  if(noting||!ask)return;const r0=runs.find(x=>x.id===id);if(!r0)return;noting=id;noteErr='';const show=()=>{if(dtId===id&&$('dt').open)drawDetail()};show();
+  try{
+    await details();
+    const{text}=await ask(`You write a short comment on a Pokémon team in a player's private journal. The player has played for 20 years and rolls random teams, then beats the game with them.\n\nWrite 100 to 150 words of plain prose in English, in two paragraphs. No heading, no list, no markdown, no emoji. Give a technical read: which trainer of that League suited this team and which one was the danger, who carried and who was exposed, the level gap, and one gap in coverage or stats, each backed by a number from the facts. Use only the facts below: the trainers' teams and the matchup counts there are correct, so do not contradict them or work out other matchups yourself. Do not guess moves, items or events that are not listed. Speak to the player as "you". Leave out praise that would fit any team.\n\nFacts:\n${facts(r0)}`,{modelTier:'default',cache:false});
+    const t=String(text||'').trim(),r=runs.find(x=>x.id===id);if(!t)throw{code:'empty'};
+    if(r)await put({...r,note:{text:t.slice(0,2000),key:noteKey(r0),at:new Date().toISOString()}});
+    if(quiet&&!$('dt').open)toast('Claude wrote a comment on this team.','Read it',()=>openDetail(id));
+  }catch(e){if(e?.code==='not_granted')ask=null;noteErr=e?.code==='not_granted'?'Claude isn’t allowed to answer on this page, so no comment was written.':e?.code==='rate_limited'?'Claude is busy. Try again in a few minutes.':'The comment could not be written. Try again.'}
+  noting='';show();
+}
+
+/* ---------- save files ---------- */
+const SAVERR={rom:'That file is the game itself, not your progress. Choose the save next to it: same name, ending in .sav, .dsv or .srm. If it’s zipped, unzip it first.',size:'This file’s size doesn’t match any save from Red to Ultra Moon. Choose the save itself (.sav), not a save state or a ROM.',switch:'This looks like a Switch save. Those can’t be read here, so log the run by hand.',hack:'This looks like a ROM hack or a damaged save. Its Pokémon data doesn’t follow the original game, so nothing was read.',unknown:'No Pokémon save was found in this file. Japanese and Korean Game Boy games and most ROM hacks can’t be read.'};
+function openLoad(id=''){sav={to:id};$('imI').value='';$('imE').textContent='';$('imB').innerHTML='';$('imD').hidden=true;$('im').showModal()}
+$('imI').onchange=async e=>{
+  const f=e.target.files[0];$('imE').textContent='';$('imB').innerHTML='';$('imD').hidden=true;if(!f)return;
+  try{
+    if(/\.(nds|dsi|gba|gbc?|sgb|3ds|cia|cci|cxi|zip|7z|rar)$/i.test(f.name))throw Error('rom');if(f.size>6e6)throw Error('size');
+    const[b]=await Promise.all([f.arrayBuffer(),details().catch(()=>{throw Error('details')})]),r=readSave(new Uint8Array(b),X.gr,(p,q)=>mon(String(p)).r===mon(String(q)).r);
+    const same=runs.filter(x=>r.games.includes(x.game)),to=runs.find(x=>x.id===sav.to);
+    if(to&&!r.games.includes(to.game))$('imE').textContent=`This save is from ${G[r.games[0]].name}, not ${gname(to)}, so it will be logged as a new run.`;
+    // a run already logged with mostly the same Pokémon is the same run
+    const like=x=>{const s=new Set([...r.hof.flatMap(h=>h.team),...r.party].map(m=>mon(m.i).r));return x.team.length&&x.team.filter(m=>s.has(mon(m.i).r)).length>=x.team.length/2},hit=to&&same.includes(to)?to:same.filter(like).sort(newest)[0];
+    // the first and last League win by the same team
+    const ref=(hit?.team||r.hof[0]?.team||[]).map(m=>mon(m.i).r),ours=r.hof.map((h,k)=>k).filter(k=>ref.filter(q=>r.hof[k].team.some(m=>mon(m.i).r===q)).length>=ref.length/2),first=ours[0]??0;
+    Object.assign(sav,{r,game:hit?.game||r.games[0],first,last:r.not.includes('e4')?-1:ours.filter(k=>k>first).at(-1)??-1,to:hit?.id||'',boss:r.after==='boss'?'now':''});drawSave();
+  }catch(x){$('imE').textContent=SAVERR[x.message]||(x.message==='details'?'The Pokédex failed to load. Try again.':'This file could not be read.')}
+};
+const mons=l=>`<div class="mons">${l.map(m=>`<span>${spr(m.i)}${m.lv?`Lv. ${m.lv}`:''}</span>`).join('')}</div>`;
+function drawSave(){
+  const{r,game,first,last,to}=sav,same=runs.filter(x=>r.games.includes(x.game)),n=r.hof.length,ace=(b=>(n||r.clear)&&b&&!r.not.includes(b.id)&&b)(boss({game})),name=ace&&esc(foe({game}));
+  const pickB=k=>ace?`<label class="chk"><input type="radio" name="sB" value="${k}"${String(k)===sav.boss?' checked':''}>${esc(ace.short)}</label>`:'';
+  const row=(h,k)=>`<div><div><p>${n>1||h.count>1?`Win ${h.count}`:'First win'}${h.date?` · ${day(h.date)}`:''}</p>${mons(h.team)}</div>${n>1||ace?`<div class="pk2">${n>1?`<label class="chk"><input type="radio" name="sF" value="${k}"${k===first?' checked':''}>First</label><label class="chk"><input type="radio" name="sL" value="${k}"${k===last?' checked':''}>Rematch</label>`:''}${pickB(k)}</div>`:''}</div>`;
+  const party=ace&&r.party.length?`<div><div><p>${r.after==='boss'?`Saved by the game right after you beat ${name}`:'Your party in this save'}</p>${mons(r.party)}</div><div class="pk2">${pickB('now')}</div></div>`:'';
+  $('imB').innerHTML=`<div class="g2">${r.games.length>1?`<label class="f">Which game is it?<select id="sG">${r.games.map(g=>`<option value="${g}"${g===game?' selected':''}>${G[g].name}</option>`).join('')}</select></label>`:`<p style="margin:0"><strong>${G[game].name}</strong></p>`}${same.length?`<label class="f">Save it to<select id="sT"><option value="">A new run</option>${same.map(x=>`<option value="${esc(x.id)}"${x.id===to?' selected':''}>${esc(gname(x))}: ${esc(x.team.map(m=>mon(m.i).name).join(', '))}</option>`).join('')}</select></label>`:''}</div>
+  ${n?`<div><h3>${n===1?'1 Hall of Fame entry':`${n} Hall of Fame entries`}</h3><p class="cap">${n>1?'Choose the first win to log, and the rematch to compare it with.':''}${r.lost?' This game only keeps its latest entries, so your very first win is no longer in the file.':''}${r.gen===7?' Generation 7 doesn’t store levels here, so you will need to type them in.':''}${ace?` ${r.after==='boss'?`The team that beat ${name} is chosen too.`:`The game keeps no entry for the battle with ${name}. To log those levels, mark ${esc(ace.short)} on the team closest to that battle.${/^(heartgold|soulsilver)$/.test(game)?' The save this game makes by itself right after Red has the exact levels, if you still have a copy.':''}`}`:''}</p></div><div class="hl">${party}${r.hof.map(row).join('')}</div>`:`<div><h3>${r.clear?'Beaten, but no Hall of Fame entry is stored':'No Hall of Fame entry yet'}</h3><p class="cap">${r.clear?'The party in the save will be used.':'The party in the save will be logged as a run in progress.'}</p></div><div class="hl">${party||`<div>${r.party.length?mons(r.party):'The party is empty.'}</div>`}</div>`}`;
+  const b=badges({game,bdg:r.badges}),gs=MILES[game].filter(m=>r.ms.includes(m.id));
+  $('imB').insertAdjacentHTML('beforeend',`<p class="cap" id="imS">Also in this save: ${b?`${b.n} of ${b.of} ${b.what}`:''}${gs.length?`, and these goals are cleared: ${gs.map(m=>esc(m.label)).join('; ')}`:''}.${n>1&&r.not.includes('e4')?` It has no win yet over ${esc(MILES[game].find(m=>m.id==='e4').label)}, so no rematch is chosen.`:''} The run keeps what is shown here, the file itself is not kept.</p>`);
+  $('imD').hidden=!(n||r.party.length);
+}
+$('imB').addEventListener('change',e=>{const t=e.target;if(t.id==='sG')sav.game=t.value;else if(t.id==='sT')sav.to=t.value;else if(t.name==='sB')sav.boss=t.value;else if(t.name==='sF')sav.first=+t.value;else if(t.name==='sL')sav.last=+t.value;if(sav.last>=0&&sav.last<=sav.first&&(t.name==='sF'||t.name==='sL')){sav.last=-1;document.querySelectorAll('[name=sL]').forEach(q=>q.checked=false);$('imE').textContent=t.name==='sL'?'The rematch has to come after the first win.':''}else $('imE').textContent=''});
+$('imB').addEventListener('click',e=>{const t=e.target,k={sL:'last',sB:'boss'}[t.name];if(!k)return;if(String(sav[k])===t.value){t.checked=false;sav[k]=k==='last'?-1:''}}); // runs before the change event, so sav still holds the earlier choice
+function extra(m,g){ // what the run keeps about one Pokémon
+  const x=m.x;if(!x)return null;const o={...x};delete o.gp;delete o.slot;const gr=X.gd[m.n];
+  if(g>1&&o.g===undefined)o.g=gr<0?0:gr===0?1:gr===8?2:g===2?(x.iv[1]<gr*2?2:1):x.gp<[,31,63,,127,,191,225][gr]?2:1;
+  if(g===3){const a=abilities(m.now||m.i,3);o.ab=a[x.slot]||a[0]}
+  if(m.now&&m.now!==m.i)o.i=m.now;return o;
+}
+function useSave(){
+  const{r,game,first,last,to}=sav,kin=(a,b)=>mon(a.i).r===mon(b.i).r,A=r.hof[first],Z=last>first?r.hof[last]:null,src=A?.team||r.party,old=runs.find(x=>x.id===to);
+  const twin=(l,m)=>l?.find(q=>q.pid===m.pid&&kin(q,m))||l?.find(q=>kin(q,m));
+  const make=(m,z)=>{const last=z||m,x=extra(last.x?last:m,r.gen);return{i:last.i,...(A&&m.lv&&{l1:m.lv}),...(z?.lv&&{l2:z.lv}),...(x&&{x}),sv:{i:last.i,...(A&&m.lv&&{l1:m.lv}),...(z?.lv&&{l2:z.lv})}}};
+  let team,left=[];
+  const status=A||r.clear?'done':old?.status||'playing',boxed=m=>r.all.filter(q=>kin(q,m)).sort((x,y)=>y.lv-x.lv)[0],early=(p,q)=>before(mon(p),gm(game)).some(e=>e.n===mon(q).n);
+  if(old){team=old.team.map(m=>{const a=twin(src,m)||(A?null:boxed(m)),z=twin(Z?.team,m);if(!a&&!z){left.push(mon(m.i).name);return m}const n=make(a||{...z,lv:0},z);if(mon(n.i).n===mon(m.i).n)n.i=m.i;else if(status!=='done'&&early(m.i,n.i)){if(n.x)n.x.i=n.i;n.i=m.i;delete n.sv.i} // still on its way to the form you planned
+    return{...m,...n,sv:{...(m.sv?.l3&&{l3:m.sv.l3}),...n.sv}}})}
+  else{const used=new Set;team=src.map(m=>{const z=Z?.team.find(q=>!used.has(q)&&q.pid===m.pid&&kin(q,m))||Z?.team.find(q=>!used.has(q)&&kin(q,m));if(z)used.add(z);return make(m,z)})}
+  // levels at the strongest trainer: from the entry marked for it, or from the party in the save
+  const B=sav.boss==='now'?r.party:r.hof[sav.boss===''?-1:+sav.boss]?.team,bossId=boss({game})?.id,hasB=!!B&&!!bossId;
+  if(hasB)team=team.map(m=>{const q=twin(B,m)||(sav.boss==='now'?boxed(m):null);return q?.lv?{...m,l3:q.lv,sv:{...m.sv,l3:q.lv}}:m});
+  const ms=[...new Set([...(old?.ms||[]),...r.ms,...(Z?['e4']:[]),...(hasB?[bossId]:[])])].filter(id=>MILES[game].some(m=>m.id===id));
+  // what the run remembers of this file: badges, the team's levels right now, and every League win by this team
+  const pickT=l=>team.map(m=>l(m)).filter(Boolean).map(q=>({i:q.i,lv:q.lv||0})),keep=l=>l.length>50?[l[0],...l.slice(-49)]:l;
+  const wins=r.hof.map(h=>({c:h.count,...(h.date&&{d:h.date}),t:pickT(m=>twin(h.team,m))})).filter(h=>h.t.length>=team.length/2),hof=keep([...(old?.hof||[]).filter(h=>!wins.some(w=>w.c===h.c)),...wins].sort((a,b)=>a.c-b.c));
+  const now={at:today(),b:bits(r.badges),w:r.hof.at(-1)?.count||0,...(r.clear&&{c:1}),t:pickT(m=>twin(r.party,m)||boxed(m))},same=(a,b)=>JSON.stringify(a.t)===JSON.stringify(b.t);
+  const log=old?.log||[],known=!now.t.length||log.some(q=>q.b===now.b&&q.w===now.w&&same(q,now))||now.c&&hof.some(h=>same(h,now));
+  const kept={sv:{at:today(),st:status,ms:[...new Set([...(status==='done'?['main']:[]),...r.ms,...(Z?['e4']:[])])],...(r.games.length===1&&{game}),...(A?.date&&{fin:A.date})},bdg:r.badges,...(hof.length&&{hof}),log:known?log:keep([...log,now])};
+  $('im').close();
+  openEd({...(old||blank({gameName:'',started:''})),game,team,ms:status==='done'?ms:[],status,...kept,...(A?.date&&!old?.finished&&{finished:A.date})},!old);S.edit.dirty=true;
+  toast(left.length?`${left.join(', ')} ${left.length===1?'was':'were'} not found in ${A?'that entry':'this save'}, so ${left.length===1?'it stays':'they stay'} as logged.`:Z?'Read from your save. The rematch goal is ticked because you chose a rematch. Check it, then press Save run.':'Read from your save. Check it, then press Save run.');
+}
+
 /* ---------- Pokémon picker ---------- */
-function openPick(cb,game){pick={cb,g:gm(game)};$('pQ').value='';drawPick();$('pk').showModal();$('pQ').focus()}
+function openPick(cb,game,team){pick={cb,g:gm(game),u:S.edit?{}:played(mine()).sp,team:team.map(m=>mon(m.i))};$('pQ').value='';drawPick();$('pk').showModal();$('pQ').focus()}
 function drawPick(){
   const q=plain($('pQ').value).trim(),g=pick.g;let l=$('pIn').checked?DEX.filter(e=>holds(e,g)):DEX;
+  l=l.filter(e=>!pick.team.some(t=>t.n===e.n&&t.i!==e.i)); // one variant per species on a team
   if(q)l=l.filter(e=>plain(full(e)).includes(q)||String(e.n)===q||types(e,g.gen).includes(q)||plain(region(e))===q);
-  $('pList').innerHTML=l.slice(0,90).map(e=>`<button data-act="pick" data-i="${e.i}">${spr(e.i)}<span>${esc(full(e))}</span></button>`).join('');
-  $('pMore').textContent=l.length>90?`${l.length-90} more. Type to narrow it down.`:l.length?'':'Nothing found. Try turning off “Only Pokémon this game can hold”.';
+  $('pList').innerHTML=l.slice(0,90).map(e=>`<button data-act="pick" data-i="${e.i}">${spr(e.i)}<span>${esc(full(e))}</span>${pick.u[e.n]?'<small>played</small>':''}</button>`).join('');
+  $('pMore').textContent=l.length>90?`${l.length-90} more. Type to narrow it down.`:l.length?'':'Nothing found. Try turning off “Only Pokémon this game can hold”. A team takes one variant of each species.';
 }
 $('pQ').oninput=drawPick;$('pIn').onchange=drawPick;
 
@@ -514,23 +897,25 @@ $('pQ').oninput=drawPick;$('pIn').onchange=drawPick;
 const find=b=>runs.find(r=>r.id===b.dataset.id);
 const ACT={
   lock(k){const m=S.draft.team[k];m.lock=!m.lock;drawRoll()},re(k){reroll(k)},
-  swap(k){openPick(i=>{S.draft.team[k]={i,lock:true};S.short=false;drawRoll()},S.draft.game)},
+  swap(k){openPick(i=>{S.draft.team[k]={i,lock:true};S.short=false;drawRoll()},S.draft.game,S.draft.team.filter((_,j)=>j!==k))},
   hero(){const l=theme().hero;S.heroes[themeId()]=l[(l.indexOf(hero())+1)%l.length];prefs();keepFocus(()=>lineup())},
   theme(){drawThemes();$('th').showModal()},tclose(){$('th').close()},
   settheme(_,b){S.theme=b.dataset.t;prefs();applyTheme();keepFocus(drawThemes);if(S.view==='roll'){gear();lineup();speak()}else draw()},
   old(){openEd(blank(),true)},
   edit(_,b){const r=find(b);if(r)openEd(r)},
   finish(_,b){const r=find(b);if(r){openEd({...r,status:'done',finished:today()});S.edit.dirty=true}},
-  again(_,b){const r=find(b);if(!r)return;Object.assign(S.draft,{game:gm(r.game).id,name:r.gameName||'',n:String(Math.min(6,r.team.length||1)),team:r.team.map(m=>({i:m.i,shiny:!!m.shiny,seen:1}))});S.short=false;nav('roll');drawRoll(true)},
+  again(_,b){const r=find(b);if(!r)return;Object.assign(S.draft,{game:gm(r.game).id,name:r.gameName||'',n:String(Math.min(6,r.team.length||1)),team:r.team.map(m=>({i:m.i,again:1}))});S.short=false;nav('roll');drawRoll(true)},
   game(_,b){nav('roll');setGame(b.dataset.g)},
-  find(_,b){S.f={q:b.dataset.n,s:'',g:'',o:'new'};nav('runs')},
-  cancel:closeEd,pclose(){$('pk').close()},
+  find(_,b){const e=mon(b.dataset.i);S.f={q:`${dexVar?full(e):e.name} in ${SET[dexGen].name}`,n:e.n,gen:dexGen,id:dexVar?e.i:'',s:'',g:'',o:'new'};nav('runs')},
+  gen(_,b){const away=S.view!=='card-page';dexGen=b.dataset.g;if(away){jump=true;nav('card-page')}else keepFocus(drawCard)},
+  hunt(_,b){const d=S.draft,e=mon(b.dataset.i),ok=g=>SET[g.id]?.id===dexGen&&holds(e,g);if(!ok(gm(d.game)))d.game=GAMES.find(ok).id;if(d.pool!=='any')d.pool='all';d.team=[{i:e.i,lock:true}];S.short=false;nav('roll');roll()},
+  cancel:closeEd,detail(_,b){const r=find(b);if(r)openDetail(r.id)},dclose(){$('dt').close()},
+  dedit(){const r=runs.find(x=>x.id===dtId);$('dt').close();if(r)openEd(r)},note(){comment(dtId)},jump(k){$('dm'+k).scrollIntoView({behavior:'smooth',block:'start'})},
+  lgtab(_,b){lgTab=b.dataset.t;keepFocus(drawDetail)},load(){openLoad()},dload(){const id=dtId;$('dt').close();openLoad(id)},iclose(){$('im').close()},iuse(){useSave()},nowlv(){const e=S.edit;e.dirty=true;e.r.team.forEach(m=>{if(!m.l3&&m.x?.lv)m.l3=m.x.lv});edTeam()},pclose(){$('pk').close()},
   pick(_,b){const p=pick;$('pk').close();p.cb(b.dataset.i)},
-  eadd(){openPick(i=>{S.edit.r.team.push({i,nick:'',shiny:false});S.edit.dirty=true;edTeam()},S.edit.r.game)},
-  eswap(k){openPick(i=>{S.edit.r.team[k].i=i;S.edit.dirty=true;edTeam()},S.edit.r.game)},
-  erm(k){const r=S.edit.r;r.team.splice(k,1);r.mvp=r.mvp===k||r.mvp==null?null:r.mvp>k?r.mvp-1:r.mvp;S.edit.dirty=true;edTeam()},
-  mvp(k){const r=S.edit.r;r.mvp=r.mvp===k?null:k;S.edit.dirty=true;edTeam()},
-  shiny(k){const m=S.edit.r.team[k];m.shiny=!m.shiny;S.edit.dirty=true;edTeam()},
+  eadd(){openPick(i=>{S.edit.r.team.push({i});S.edit.dirty=true;edTeam()},S.edit.r.game,S.edit.r.team)},
+  eswap(k){openPick(i=>{const m=S.edit.r.team[k];if(m.i!==i)delete m.x;m.i=i;S.edit.dirty=true;edTeam()},S.edit.r.game,S.edit.r.team.filter((_,j)=>j!==k))},
+  erm(k){const r=S.edit.r;r.team.splice(k,1);S.edit.dirty=true;edTeam()},
   async del(){const r=runs.find(x=>x.id===S.edit.r.id)||S.edit.r;$('eDel').disabled=true;try{await drop(r);S.edit=null;$('ed').close();toast(`Deleted the ${gname(r)} run.`,'Undo',()=>put(r).catch(e=>toast(why(e))))}catch(e){$('eErr').textContent=why(e)}$('eDel').disabled=false}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&DEX.length)ACT[b.dataset.act](+b.dataset.k,b)});
@@ -545,37 +930,40 @@ for(const[id,k]of[['oLeg','leg'],['oFresh','fresh'],['oSpread','spread']])$(id).
 $('bRoll').onclick=()=>{const b=$('bRoll');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');roll()};
 $('bAdd').onclick=()=>{const d=S.draft;S.short=!fill(d.team.length+1);if(d.n!=='?')d.n=String(d.team.length);drawRoll();sparkle()};
 $('bStart').onclick=()=>{if(S.draft.game==='other'&&!S.draft.name.trim()){$('oName').focus();return toast('Name the game before you start.')}start()};
-for(const[id,k]of[['fQ','q'],['fS','s'],['fG','g'],['fO','o']])$(id).addEventListener('input',e=>{S.f[k]=e.target.value;drawRuns()});
-$('dG').onchange=e=>{dexGen=+e.target.value;drawCard()};
+for(const[id,k]of[['fQ','q'],['fS','s'],['fG','g'],['fO','o']])$(id).addEventListener('input',e=>{S.f[k]=e.target.value;if(k==='q')delete S.f.n;drawRuns();standAll()});
+$('dS').onchange=e=>{dexShow=e.target.value;keepFocus(drawCard)};$('dV').onchange=e=>{dexVar=e.target.checked;drawCard()};
 let al=rnd(4);const alph=()=>$('alph').firstChild.innerHTML=[...TALK.alph[al][0]].map(c=>`<i class="un" style="--x:${c.charCodeAt(0)-65}"></i>`).join('');
 $('alph').onclick=()=>{if($('alphT').dataset.on){al=(al+1)%4;alph()}$('alphT').dataset.on=1;$('alphT').textContent=TALK.alph[al][1]};
 addEventListener('hashchange',go);
 document.querySelectorAll('[data-it]').forEach(e=>e.insertAdjacentHTML('afterbegin',it(e.dataset.it)));
-const ro=new ResizeObserver(()=>{if(S&&S.view==='roll'){paintScene();lineup()}});ro.observe($('scene'));
+const ro=new ResizeObserver(()=>{if(S&&S.view==='roll'){paintScene();if($('scene').offsetWidth!==Math.round(lineW))lineup()}});ro.observe($('scene'));
 setInterval(gear,20000);
 
 /* ---------- start ---------- */
 async function connect(){
   const t=setTimeout(()=>warn('Can’t reach your saved journal yet. Still trying.'),10000);
+  window.claude?.use?.('sample').then(s=>{ask=s||null;if(dtId&&$('dt').open)drawDetail()},()=>{});
   try{db=await window.claude?.use?.('db')||null}catch{db=null}
   if(!db){clearTimeout(t);offline=loaded=true;warn('The journal can’t be saved here. Anything you add is lost when the page reloads.');draw();return}
   db.collection('runs').limit(1000).onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(t);warn('')}
     if(s.metadata.fromCache&&!s.docs.length)return;
-    loaded=true;runs=s.docs.map(d=>clean({...d.data(),id:d.id}));if(DEX.length)draw();
+    loaded=true;runs=s.docs.map(d=>clean({...d.data(),id:d.id}));if(DEX.length){settle();draw();if(dtId&&$('dt').open)drawDetail()}
   },()=>{clearTimeout(t);loaded=true;warn('Lost the connection to your saved journal. Reload the page.');draw()});
 }
 async function boot(h){
   let d,look;try{d=JSON.parse(localStorage.getItem('draft'));look=JSON.parse(localStorage.getItem('look'))}catch{}
-  if(d&&d.v!==2)d.pool='all';
-  S={view:'roll',edit:null,short:false,theme:THEMES[look?.theme]?look.theme:'auto',heroes:look?.heroes||{},f:{q:'',s:'',g:'',o:'new',...h?.f},draft:{game:'heartgold',name:'',n:'?',stage:'final',pool:'all',leg:false,fresh:false,spread:true,team:[],...d,...h?.draft,v:2}};
+  if(d&&!(d.v>=2))d.pool='all';
+  if(d&&!(d.v>=3))d.stage='final';
+  if(d&&!(d.v>=5))d.fresh=true;
+  S={view:'roll',edit:null,short:false,theme:THEMES[look?.theme]?look.theme:'auto',heroes:look?.heroes||{},f:{q:'',s:'',g:'',o:'new',...h?.f},draft:{game:'heartgold',name:'',n:'?',stage:'final',pool:'all',leg:false,fresh:true,spread:true,team:[],...d,...h?.draft,v:5}};
   if(!G[S.draft.game])S.draft.game='heartgold';
   window.claude?.hot?.snapshot(()=>({draft:S.draft,edit:S.edit,f:S.f}));
   $('tkS').innerHTML='<img src="egg.png" width="68" height="56" alt="" style="image-rendering:pixelated">';
   $('oGame').innerHTML=gameOpts(S.draft.game);$('oN').innerHTML=seg('oN',[1,2,3,4,5,6,'?'].map(v=>[v,v==='?'?'Random':v]),S.draft.n);
-  $('dG').innerHTML=seg('dGen',GENS.map(v=>[v,v]),dexGen);alph();
+  alph();
   drawRoll();go();connect();
-  try{const r=await fetch('dex.json');if(!r.ok)throw 0;const j=await r.json();BY=Object.fromEntries(j.map(e=>[e.i,e]));DEX=j}
+  try{const r=await fetch('dex.json');if(!r.ok)throw 0;const j=await r.json();BY=Object.fromEntries(j.map(e=>[e.i,e]));DEX=j;tidy()}
   catch{$('tkT').textContent='The Pokédex failed to load. Reload the page.';return}
   applyTheme();
   S.draft.team=S.draft.team.filter(m=>BY[m.i]);
