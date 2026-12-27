@@ -86,7 +86,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;padding:0;margin-bott
 .pm small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}
 .pm .ops{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.pm .ops button{flex:1;padding-inline:8px}
 .ty{display:flex;flex-wrap:wrap;gap:4px;margin-block:4px}.ty b{font-weight:400;font-size:13px;line-height:1;padding:4px 7px;border-radius:4px;border:1px solid #0003}
-.rules{display:grid;gap:10px}
+.rules{display:grid;gap:10px;margin-top:12px}#oRules summary{list-style:none;cursor:pointer}#oRules summary::-webkit-details-marker{display:none}#oRules summary p{margin:8px 0 0;line-height:1.5}.more{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}.more::after{content:"Change the rules"}[open]>summary .more::after{content:"Hide the rules"}
 /* runs */
 .head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .cart{--c:#777;width:96px;flex:none;background:var(--c);padding:16px 8px 8px;position:relative;border-radius:8px 8px 3px 3px;box-shadow:inset 0 -5px 0 #0003,inset 3px 0 0 #fff4,inset -3px 0 0 #0002}
@@ -119,11 +119,13 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;padding:0;margin-bott
 .list{display:grid;gap:14px}
 .empty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.empty p{flex:1 1 240px;max-width:60ch}
 .filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.gm{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 18px;align-items:start}
+
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 8px;padding:12px 0 6px;align-items:start}
 /* side by side, every game has the same height, so tops, bottoms and names line up */
 .shelf .cart,#thL .cart{box-sizing:border-box;height:91px}
 .shelf button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.25;border-radius:8px}
+.shelf button[aria-pressed=true]{background:var(--trim);color:var(--ton);font-weight:700;box-shadow:0 0 0 6px var(--trim)}#gsL h3{margin:14px 0 0}#rec:empty{display:none}@media(max-width:600px){#card>div>p{padding-right:52px}#gsL .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}#oGame{flex:1 1 100%}}#gsL h3:first-child{margin-top:0}
+#oGame{display:flex;gap:14px;align-items:center;text-align:left;padding:8px 14px 8px 10px;min-width:0}#oGame .cart{box-sizing:border-box;height:78px;flex:none}#oGame .cart div{height:auto;min-height:0;align-self:stretch}#oGame>span{display:grid;min-width:0;line-height:1.3}#oGame small{font-size:14px}#oGame b{font:400 24px/1.15 "Jersey 15",monospace}#oGame em{font-style:normal;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .shelf button:hover .cart{translate:0 -5px}.shelf button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 /* card */
 #card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;background:linear-gradient(120deg,var(--hd) 62%,var(--hd2) 62%);color:var(--hon);border-color:var(--trim);box-shadow:inset 0 0 0 3px #fff3;align-items:end;overflow:hidden}
@@ -198,9 +200,9 @@ dialog::backdrop{background:#000a}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#1b2238;color:#fff;border:3px solid #fff;border-radius:var(--r);padding:6px 10px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);min-height:52px;z-index:9}
 #toast button{background:#fff;color:#1b2238}
 #warn{background:var(--soft);padding:10px 0;font-size:15px}
-@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.rules h2{grid-column:1/-1}}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}#oRules{order:-1}.rules{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.rules .cap{grid-column:1/-1}}
 @media(max-width:820px){header .in{padding-block:0}
-nav{position:fixed;z-index:8;left:0;right:0;bottom:0;margin:0;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--hd);border-top:4px solid var(--trim);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav{position:fixed;z-index:8;left:0;right:0;bottom:0;margin:0;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--hd);border-top:4px solid var(--trim);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav a{flex-direction:column;gap:0;justify-content:center;padding:2px;font-size:15px}
 footer{padding-bottom:110px}#toast{bottom:92px}main{padding-top:14px}}
 @media(max-width:1000px){}
@@ -211,35 +213,50 @@ h1{font-size:28px}h2{font-size:28px}header .in{min-height:62px;flex-wrap:nowrap}
 .top{gap:10px}.top .f{flex-basis:100%;max-width:none}.top fieldset{width:100%}#oN{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto}#oN span{min-width:0;padding:4px 8px}
 #sky{background-size:auto max(312px,100%,33vw)}#sky.far{background-size:auto max(208px,100%,33vw)}#scene{height:200px;margin-inline:-16px;border-inline:0;border-radius:0}.gear{top:8px;right:8px;padding:1px 7px;font-size:16px;border-width:1px}#rule{left:6px;border-left-width:2px}#rule b{width:6px;border-top-width:2px}#rule span{left:8px;top:-8px;font-size:14px}#line .lgt{font-size:15px;top:calc(100% + 2px);min-width:0;padding:0 3px}.rf [data-act=finish]{white-space:nowrap;padding-inline:6px;gap:4px}#talk{padding:10px 30px 10px 12px;column-gap:10px}#talk p{font-size:15px}.acts button{flex:1;padding-inline:8px}#bAdd{flex-basis:100%;order:3}
 #party{gap:8px}.pm{grid-template-columns:minmax(0,1fr);padding:8px;text-align:center;justify-items:center;align-content:space-between;background-size:100% 76px}.pm .ty{justify-content:center}.pm .ops{width:100%}.pm .ops button{padding:4px 2px;flex-direction:column;gap:0;font-size:15px;line-height:1.2}.pm .ops .it{margin:-4px 0}.pmon .it{left:-36px;top:0}#fly{left:39%;top:6px}.pm:first-child{border-top-left-radius:26px}
-.filt{grid-template-columns:repeat(2,minmax(0,1fr))}#gens{gap:6px}.bd{font-size:12px}.rh .cart{display:none}.rh h3{font-size:27px}.rf{padding:12px}.rb button{flex:1}.rf>.rb{flex:1 1 100%}.rf>.rb{gap:6px}.bare .rf>.rb .it{display:none}.rf>.rb button{flex:1 1 auto;padding-inline:6px;white-space:nowrap}.rf>.rb button .it{margin-inline:-4px 0}.gm>.cart{display:none}.gm{grid-template-columns:minmax(0,1fr)}
+.filt{grid-template-columns:repeat(2,minmax(0,1fr))}#gens{gap:6px}.bd{font-size:12px}.rh .cart{display:none}.rh h3{font-size:27px}.rf{padding:12px}.rb button{flex:1}.rf>.rb{flex:1 1 100%}.rf>.rb{gap:6px}.bare .rf>.rb .it{display:none}.rf>.rb button{flex:1 1 auto;padding-inline:6px;white-space:nowrap}.rf>.rb button .it{margin-inline:-4px 0}
 .er{grid-template-columns:68px minmax(0,1fr) auto}.hl>div{grid-template-columns:minmax(0,1fr)}.hl .mons .s,.hl .mons .sf{zoom:.66}.hl .mons span{font-size:12px;letter-spacing:-.2px}.hl{max-height:none;overflow:visible;padding:0}.er .ops{grid-row:1}.er .lvs{grid-column:1/-1;grid-row:2;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.er .lvs input{width:100%}
 #card{grid-template-columns:minmax(0,1fr)}#card>.tr{position:absolute;right:16px;top:14px}#card{position:relative}#card dl{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+/* the PKHeX preview: PKHeX's own pages on the left, the box on the right */
+#pv .dh h2{flex:1 1 0;min-width:0}
+#pvB{grid-template-columns:minmax(0,1fr) 236px;align-items:start}.pvbox{order:2}.pvbox h3{text-align:center;font-size:18px;margin:0 0 6px}.pvbox>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:3px solid var(--frame);border-radius:var(--r);background:color-mix(in srgb,var(--sel) 16%,var(--pan))}
+.pvbox button{display:grid;justify-items:center;align-content:center;gap:0;padding:4px 0;min-height:84px;min-width:0}.pvbox button small{font-size:13px}.pvbox button[aria-pressed=true],.pvt button[aria-pressed=true]{background:var(--sel);color:var(--son)}
+.pved{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 0;border:3px solid var(--frame);border-radius:var(--r);overflow:hidden}.pvh{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:3px solid var(--frame)}.pvh h3{font-size:22px;margin:0}.pvh p{margin:0;font-size:14px}.pvh .yes::before{content:"✔ "}.pvh .no::before{content:"⚠ "}
+.pvt{display:grid;align-content:start}.pvt button{border-radius:0;border-width:0 3px 2px 0;min-height:46px;min-width:0;padding:4px 8px;font-size:15px}.pvp{padding:12px;min-height:482px}
+.pvf{margin:0;display:grid;gap:6px}.pvf>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}.pvf dt{text-align:right;font-size:14px}.pvf dd{margin:0;padding:4px 10px;min-height:32px;border:2px solid color-mix(in srgb,var(--frame) 45%,var(--pan));border-radius:4px;overflow-wrap:anywhere}
+.pvs .up,.pvs .dn{font-size:12px}.pvs td.mx{font-weight:700;background:color-mix(in srgb,var(--trim) 38%,var(--pan))}.pvr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}.pvr p{margin:0;flex:1 1 220px}
+.pvs{border-collapse:collapse;width:100%;margin-bottom:12px}.pvs th,.pvs td{padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}.pvs thead th{font-size:14px}.pvs tbody td{border:2px solid color-mix(in srgb,var(--frame) 45%,var(--pan))}
+.pvm{margin-bottom:14px}.pvm h4{display:flex;justify-content:space-between;margin:0 0 6px;padding-inline:10px;font-size:15px}.pvm p{display:flex;justify-content:space-between;margin:0 0 6px;padding:4px 10px;border:2px solid color-mix(in srgb,var(--frame) 45%,var(--pan));border-radius:4px}.pvn{grid-column:1/-1}#pvC,#pvE{margin:0}#pvC{flex:1 1 150px}#pvE:empty{display:none}#pvE{flex:1 1 100%}
+@media(max-width:700px){#pvB{grid-template-columns:minmax(0,1fr)}#pv .df .rb{flex:1 1 100%}#pv .df .rb button{padding-inline:8px}.pvbox{order:0}.pvbox h3{display:none}.pvbox>div{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px}.pvbox button{padding:0;min-height:64px;overflow:hidden}.pvbox button .s,.pvbox button .sf{zoom:.72}.pved{grid-template-columns:minmax(0,1fr)}.pvt{grid-template-columns:repeat(3,minmax(0,1fr))}.pvt button{border-width:0 2px 2px 0;min-height:44px}.pvf>div{grid-template-columns:104px minmax(0,1fr)}.pvp{min-height:0}#pv[open]{display:grid;grid-template-rows:auto 1fr auto;height:calc(100dvh - 16px)}#pvB{align-content:start}#pvC{flex-basis:100%}#pvS{flex:1}}
+@media(max-width:350px){.pvp{padding:10px 8px}.pvf>div{grid-template-columns:78px minmax(0,1fr);gap:8px}.pvf dt{font-size:13px}.pvt button{font-size:14px;padding-inline:2px}}
+@media(max-width:600px){.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.acts #bRoll,.acts #bAdd{grid-column:1/-1}.acts button{padding-inline:8px}.tc .rf>.rb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:350px){.rf>.rb button .it{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="in"><h1>Random team journal</h1><div class="lg" id="lgH" aria-hidden="true"></div><button id="bTheme" data-act="theme" data-it="town-map">Theme</button>
-<nav aria-label="Sections"><a href="#roll" data-it="poke">Roll</a><a href="#runs" data-it="journal">Runs</a><a href="#games" data-it="champion">Games</a><a href="#card-page" data-it="pass">Trainer</a></nav></div></header>
+<nav aria-label="Sections"><a href="#roll" data-it="poke">Roll</a><a href="#runs" data-it="journal">Runs</a><a href="#card-page" data-it="pass">Trainer</a></nav></div></header>
 <div id="warn" role="status" hidden><p class="in"></p></div>
 <main>
 <section data-v="roll"><div class="in">
  <div class="win top">
-  <label class="f">Game<select id="oGame"></select></label>
+  <button id="oGame" data-act="games" aria-haspopup="dialog"></button>
   <label class="f" id="oNameBox" hidden>Name of the game<input id="oName" maxlength="60" placeholder="e.g. Sacred Gold"></label>
+  <label class="f" id="oBaseBox" hidden>Built on, for the PKHeX file<select id="oBase"></select></label>
   <fieldset><legend>Team size</legend><div class="seg" id="oN"></div></fieldset>
  </div>
  <div><div id="scene"><div id="sky" aria-hidden="true"></div><div id="fly" aria-hidden="true"></div><div class="gear" id="gear"></div><div id="rule" aria-hidden="true"></div><div id="line"></div></div>
  <p class="cap" id="cap" style="margin-top:6px"></p></div>
  <button id="talk" aria-live="polite" aria-label="Next line"><span id="tkS"></span><p id="tkT">Sounds can be heard coming from inside. It will hatch soon!</p></button>
  <button id="gp" data-act="gen" hidden></button>
- <div class="acts"><button id="bRoll" class="go" disabled data-it="metronome">Roll team</button><button id="bStart" disabled data-it="bicycle">Start this run</button><button id="bAdd" hidden data-it="apricorn-box">Add one more</button></div>
+ <div class="acts"><button id="bRoll" class="go" disabled data-it="metronome">Roll team</button><button id="bStart" disabled data-it="bicycle">Start this run</button><button id="bPk" data-act="pkhex" disabled data-it="machine-part">File for PKHeX</button><button id="bAdd" hidden data-it="apricorn-box">Add one more</button></div>
  <div class="two"><div id="party"></div>
-  <div class="win rules"><h2 data-it="apricorn-box">Roll rules</h2>
+  <details class="win" id="oRules"><summary><h2 data-it="apricorn-box">Roll rules</h2><p id="ruleT"></p><span class="more"></span></summary><div class="rules">
    <label class="f">Pokémon come from<select id="oPool"></select></label>
    <label class="f">Evolution stage<select id="oStage"><option value="final">Fully evolved</option><option value="base">First stage</option><option value="any">Any stage</option></select></label>
-   <label class="chk"><input type="checkbox" id="oSpread"> <i data-it="town-map"></i> Spread across regions</label>
-   <label class="chk"><input type="checkbox" id="oLeg"> <i data-it="silver-wing"></i> Allow legendaries</label>
    <label class="chk"><input type="checkbox" id="oFresh"> <i data-it="repel"></i> <span id="freshT"></span></label>
-   <p class="cap" id="rollNote"></p></div></div>
+   <label class="chk"><input type="checkbox" id="oLeg"> <i data-it="silver-wing"></i> Allow legendaries</label>
+   <label class="chk"><input type="checkbox" id="oSpread"> <i data-it="town-map"></i> Spread across regions</label>
+   <button id="oDef" data-act="defrules" hidden>Back to the usual rules</button>
+   <p class="cap" id="rollNote">These changes last until you reload the page. A team never gets two variants of the same Pokémon. Tap a party icon to pick one yourself.</p></div></details></div>
  <div class="head"><h2 data-it="vs-recorder">Now playing</h2><div class="rb"><button data-act="load" data-it="vs-recorder">Read a save file</button><button data-act="old">Log an old run</button></div></div><div id="playing" class="list"></div>
 </div></section>
 <section data-v="runs" hidden><div class="in">
@@ -249,11 +266,10 @@ h1{font-size:28px}h2{font-size:28px}header .in{min-height:62px;flex-wrap:nowrap}
   <label class="f">Status<select id="fS"><option value="">All</option><option value="done">Beaten</option><option value="playing">Playing</option><option value="dropped">Dropped</option></select></label>
   <label class="f">Game<select id="fG"></select></label>
   <label class="f">Sort by<select id="fO"><option value="new">Newest</option><option value="small">Smallest team</option><option value="low">Lowest level, first win</option><option value="low2">Lowest level, rematch</option><option value="low3">Lowest level, strongest trainer</option></select></label>
- </div><div id="runList" class="list"></div></div></section>
-<section data-v="games" hidden><div class="in"><h2 data-it="champion"><span id="gamesH">Hall of Fame</span></h2><div id="gDone" class="list"></div><div><h2 data-it="mystery-egg">Not beaten yet</h2><p class="cap">Pick a cartridge to roll a team for it.</p></div><div id="gTodo" class="win"></div></div></section>
+ </div><div id="rec"></div><div id="runList" class="list"></div></div></section>
 <section data-v="card-page" hidden><div class="in"><div class="win" id="card"></div>
- <div class="win"><h2 data-it="unown-report">Play them all, one set of games at a time</h2><p class="cap" style="max-width:80ch">Play every Pokémon at least once in each set of games. Red, Blue and Yellow share one count. Remakes stand on their own, so a Charizard from FireRed is still new in Emerald. Logging a Pokémon also marks its earlier stages, if that game can hold them.</p><div id="gens"></div></div>
- <div class="win"><h2 data-it="poke"><span id="dexH"></span></h2><p class="cap" id="dexN"></p><div class="dexbar"><div class="seg" id="dS" role="group" aria-label="Show"></div><label class="chk"><input type="checkbox" id="dV"> Count variants separately</label></div><div id="dex"></div></div></div></section>
+ <div class="win"><h2 data-it="unown-report">Play them all, one set of games at a time</h2><p class="cap" style="max-width:80ch">Play every Pokémon at least once in each set of games. Each variant counts on its own, so Alolan Ninetales does not cover Ninetales. Red, Blue and Yellow share one count. Remakes stand on their own, so a Charizard from FireRed is still new in Emerald. Logging a Pokémon also marks its earlier stages, if that game can hold them.</p><div id="gens"></div></div>
+ <div class="win"><h2 data-it="poke"><span id="dexH"></span></h2><p class="cap" id="dexN"></p><div class="dexbar"><div class="seg" id="dS" role="group" aria-label="Show"></div></div><div id="dex"></div></div></div></section>
 </main>
 <footer><button id="alph" aria-label="Ruins of Alph inscription"><span></span></button><p id="alphT">An inscription from the Ruins of Alph. Tap it.</p></footer>
 <dialog id="ed" aria-labelledby="edH"><form id="edF"><div class="dh"><h2 id="edH"></h2><button type="button" data-act="cancel">Close</button></div><div class="db">
@@ -269,7 +285,9 @@ h1{font-size:28px}h2{font-size:28px}header .in{min-height:62px;flex-wrap:nowrap}
  <label class="f" id="imF">Save file from Red to Ultra Moon<input type="file" id="imI"></label>
  <p class="cap" id="imT">Choose the save, not the game file (.gb, .gba, .nds). Emulator saves (.sav, .dsv, .srm) work, and so do 3DS saves exported with Checkpoint or JKSM. The file is read on this page and is not uploaded. Switch saves and most ROM hacks can’t be read.</p>
  <p class="err" id="imE" role="alert"></p><div id="imB" class="ib"></div></div><div class="df" id="imD" hidden><button class="go" data-act="iuse">Fill in the run</button><span class="cap">You can check everything before saving.</span></div></dialog>
+<dialog id="pv" aria-labelledby="pvT"><div class="dh"><h2 id="pvT"></h2><button data-act="pvclose">Close</button></div><div class="db" id="pvB"></div><div class="df"><p class="cap" id="pvE" role="alert"></p><p class="cap" id="pvC" style="flex:1 1 300px"></p><div class="rb"><button id="pvF" data-act="pvpick" data-it="vs-recorder">Put them in my save</button><button class="go" id="pvS" data-act="pvsave" data-it="machine-part">Save the files</button></div><input type="file" id="pvI" hidden></div></dialog>
 <dialog id="pk" aria-labelledby="pkH"><div class="dh"><h2 id="pkH">Choose a Pokémon</h2><button data-act="pclose">Close</button><input id="pQ" type="search" placeholder="Name, number, type or region" aria-label="Search Pokémon"><label class="chk"><input type="checkbox" id="pIn" checked> Only Pokémon this game can hold</label></div><div class="db"><div id="pList"></div><p class="meta" id="pMore"></p></div></dialog>
+<dialog id="gs" aria-labelledby="gsH"><div class="dh"><h2 id="gsH">Pick a cartridge</h2><button data-act="gsclose">Close</button></div><div class="db" id="gsL"></div></dialog>
 <dialog id="th" aria-labelledby="thH"><div class="dh"><h2 id="thH">Choose a theme</h2><button data-act="tclose">Close</button></div><div class="db"><button id="thA" data-act="settheme" data-t="auto"></button><div id="thL"></div></div></dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <script src="themes.js"></script><script src="talk.js"></script><script src="milestones.js"></script><script src="badges.js"></script><script src="save.js"></script>
@@ -303,7 +321,7 @@ const ink=h=>lum(h)>.19?'#17181d':'#fff';
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]} ${MO[m[2]-1]||''} ${m[1]}`:''};
 const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/đ/gi,'d').toLowerCase();
-let ask=null,dtId='',X=null,sav=null,DEX=[],BY={},runs=[],loaded=false,db=null,offline=false,pick=null,dexGen='',dexShow='all',dexVar=false,jump=false,saving=false,said=[],sayAt=0,S;
+let ask=null,dtId='',X=null,sav=null,DEX=[],BY={},runs=[],loaded=false,db=null,offline=false,pick=null,dexGen='',dexShow='all',jump=false,saving=false,said=[],sayAt=0,S;
 
 /* ---------- sprites ---------- */
 const it=(n,st='')=>{const k=ART.items[n];return`<i class="it" style="--x:${k%10};--y:${k/10|0};${st}"></i>`};
@@ -340,26 +358,26 @@ const before=(e,g)=>{const l=[];let c=e;while(c=BY[c.o||c.p])if(holds(c,g))l.pus
 const caught=(e,g)=>before(e,g).pop()||e;
 // every entry a logged run counts as used
 const usedIn=r=>new Set(r.team.flatMap(m=>[m.i,...before(mon(m.i),gm(r.game)).map(e=>e.i)]));
-// The goal: within one set of games, play every species those games can hold. Same generation and same mechanics share a set;
+// The goal: within one set of games, play every Pokémon those games can hold, each variant on its own. Same generation and same mechanics share a set;
 // remakes and the Legends games stand on their own. A ROM hack only counts for itself.
 const SETS=['red blue yellow','gold silver crystal','ruby sapphire emerald','firered leafgreen','diamond pearl platinum','heartgold soulsilver','black white black2 white2','x y','omegaruby alphasapphire','sun moon ultrasun ultramoon','letsgopikachu letsgoeevee','sword shield','brilliantdiamond shiningpearl','legendsarceus','scarlet violet','legendsza'].map(l=>{const games=l.split(' ').map(i=>G[i]);return{id:games[0].id,gen:games[0].gen,games,name:games.map(g=>g.name).join(', ').replace('Pikachu, Let’s Go','Pikachu,')}});
 const SET=Object.fromEntries(SETS.flatMap(t=>t.games.map(g=>[g.id,t]))),setOf=r=>SET[r.game]?.id||'',scope=r=>setOf(r)||gkey(r);
-const goalC={},goal=n=>goalC[n]||=(()=>{const gs=SET[n].games,en=DEX.filter(e=>!e.c&&gs.some(g=>holds(e,g)));return{en,sp:[...new Map(en.map(e=>[e.n,e]).reverse()).values()].reverse()}})();
-// how many runs of that scope used each entry (en) and each species (sp)
-const played=k=>{const en={},sp={};for(const r of runs)if(scope(r)===k){const u=usedIn(r);u.forEach(i=>en[i]=(en[i]||0)+1);new Set([...u].map(i=>mon(i).n)).forEach(n=>sp[n]=(sp[n]||0)+1)}return{en,sp}};
-const mine=()=>scope({game:S.draft.game,gameName:S.draft.name}),tally=n=>{const u=played(n).sp;return goal(n).sp.filter(e=>u[e.n]).length};
+const goalC={},goal=n=>goalC[n]||=(()=>{const gs=SET[n].games;return DEX.filter(e=>!e.c&&gs.some(g=>holds(e,g)))})();
+// how many runs of that scope used each entry
+const played=k=>{const u={};for(const r of runs)if(scope(r)===k)usedIn(r).forEach(i=>u[i]=(u[i]||0)+1);return u};
+const mine=()=>scope({game:S.draft.game,gameName:S.draft.name}),tally=n=>{const u=played(n);return goal(n).filter(e=>u[e.i]).length};
 function candidates(skip,leg=S.draft.leg){
   const d=S.draft,all=pool(gm(d.game),d.pool),kin=new Set(all.map(e=>e.n)),grows=new Set(all.map(e=>e.p));
   const l=all.filter(e=>(leg||!e.l)&&!skip.has(e.r)&&(d.stage==='any'||(d.stage==='final'?!grows.has(e.i):!kin.has(BY[e.p||BY[e.o]?.p]?.n))));
   if(!d.fresh)return l;
-  const u=played(mine()),neu=l.filter(e=>!u.sp[e.n]);return neu.length?neu:l.filter(e=>!u.en[e.i]); // new species first, then variants not played yet
+  const u=played(mine());return l.filter(e=>!u[e.i]);
 }
 const rnd=n=>Math.floor(Math.random()*n),fams=t=>new Set(t.map(m=>mon(m.i).r));
 function draw1(team){ // one random Pokémon that fits next to this team
   let c=candidates(fams(team));if(!c.length)return null;
   if(S.draft.spread){const n={};team.forEach(m=>{const r=region(mon(m.i));n[r]=(n[r]||0)+1});const rs=[...new Set(c.map(region))],lo=Math.min(...rs.map(r=>n[r]||0)),l=rs.filter(r=>(n[r]||0)===lo),r=l[rnd(l.length)];c=c.filter(e=>region(e)===r)}
   const ns=[...new Set(c.map(e=>e.n))],n=ns[rnd(ns.length)];c=c.filter(e=>e.n===n); // species first, then its variant, so Rotom is no likelier than Snorlax
-  const m={i:c[rnd(c.length)].i};if(!rnd(8192))m.shiny=true;return m;
+  const m={i:c[rnd(c.length)].i};if(!S.draft.fresh&&played(mine())[m.i])m.again=1;if(!rnd(8192))m.shiny=true;return m;
 }
 function fill(n){const t=S.draft.team;while(t.length<n){const m=draw1(t);if(!m)return false;t.push(m)}return true}
 const sparkle=()=>{if(S.draft.team.some(m=>m.shiny&&!m.seen)){S.draft.team.forEach(m=>m.shiny&&(m.seen=1));toast('A shiny! That is a 1 in 8,192 roll.')}};
@@ -376,7 +394,7 @@ const tidy=()=>runs.forEach(r=>r.team.forEach(m=>{if(m.x?.i&&mon(m.x.i).r!==mon(
 function settle(){
   tidy();
   const d=S.draft;
-  S.early=false;if(d.fresh){const u=played(mine()).sp;d.team.forEach((m,k)=>{if(m.lock||m.again||!u[mon(m.i).n])return;const x=draw1(d.team.filter((_,j)=>j!==k));if(x)d.team[k]=x})}
+  S.early=false;if(d.fresh){const u=played(mine());d.team.forEach((m,k)=>{if(m.lock||m.again||!u[m.i])return;const x=draw1(d.team.filter((_,j)=>j!==k));if(x)d.team[k]=x})}
   if(S.view==='roll')drawRoll();
 }
 function reroll(k){const t=S.draft.team,m=draw1(t);S.short=!m;if(m)t[k]=m;drawRoll();sparkle()}
@@ -389,7 +407,7 @@ function applyTheme(){
   const T=theme(),key=T.id+!!DEX.length;if(key===themed)return;themed=key;
   const R=document.documentElement,g=gm(T.id);for(const[k,l,d]of Color.tokens(T))R.style.setProperty('--'+k,`light-dark(${l},${d})`);
   R.style.setProperty('--r',T.id==='other'||g.gen<3?'3px':g.gen===5?'5px':'11px');R.dataset.pat=T.pat;
-  $('lgH').innerHTML=DEX.length?fig(BY[T.art],false,Math.min(.95,66/box(BY[T.art])[1])):'';sceneKey='';paintScene();
+  $('lgH').innerHTML=DEX.length?fig(BY[T.art],false,Math.min(.95,$('lgH').clientHeight/box(BY[T.art])[1])):'';sceneKey='';paintScene();
 }
 const period=h=>h>=4&&h<10?'Morning':h>=10&&h<20?'Day':'Night'; // the Johto clock
 let sceneKey='';
@@ -460,9 +478,10 @@ const lvText=(r,k)=>{const v=teamLv(r,k);if(!v)return'';const all=runs.filter(x=
 const cart=g=>`<div class="cart ${shape(g)}" style="--c:${g.c}"><div>${spr(g.art)}</div></div>`;
 const bar=(n,t)=>`<span class="pg" aria-hidden="true"><i style="width:${n?Math.max(1,n/t*100):0}%"></i></span>`;
 let lastTeam='';
+const RULES={pool:'all',stage:'final',fresh:true,leg:true,spread:true};
 function drawRoll(all){
   const d=S.draft,g=gm(d.game);
-  applyTheme();$('oGame').value=d.game;$('oNameBox').hidden=d.game!=='other';if(document.activeElement!==$('oName'))$('oName').value=d.name;
+  applyTheme();$('oGame').innerHTML=`${cart(g)}<span><small>Game</small><b>${g.name}</b><em>Change cartridge</em></span>`;$('oNameBox').hidden=$('oBaseBox').hidden=d.game!=='other';$('oBase').value=d.base;if(document.activeElement!==$('oName'))$('oName').value=d.name;
   $('oStage').value=d.stage;$('oLeg').checked=d.leg;$('oFresh').checked=d.fresh;$('oSpread').checked=d.spread;
   const src=[g.id!=='other'&&['all',g.nat?`All regions, #1–${g.nat}`:'All regions, if in this game'],['any',g.id==='other'?'All regions, #1–1025':'All 1,025 species'],g.dex.length&&['reg','Regional dex only']].filter(Boolean);
   if(!src.some(s=>s[0]===d.pool))d.pool=src[0][0];
@@ -470,15 +489,18 @@ function drawRoll(all){
   document.querySelectorAll('[name=oN]').forEach(e=>e.checked=e.value===String(d.n));
   if(!DEX.length)return;
   const key=d.team.map(m=>m.i).join(),here=mine(),u=played(here);
-  keepFocus(()=>{$('party').innerHTML=d.team.map((m,k)=>{const e=mon(m.i),c=caught(e,g),[b,why]=kurt(e),n=esc(full(e));return`<div class="pm${m.lock?' lock':''}"><button class="pmon" id="m${k}" data-act="swap" data-k="${k}" aria-label="Choose another Pokémon instead of ${n}"><span title="${cap1(b)} Ball: ${why}">${it(b)}</span>${spr(m.i,m.shiny?'shiny':'')}</button><div><h3>${n}</h3>${chips(e,g.gen)}<small>${region(e)} · ${span(e)} · ${e.w/10} kg</small><small>${c!==e?`from ${esc(full(c))}`:''}</small>${u.sp[e.n]?`<small>${it('repel')}Already played</small>`:''}</div><div class="ops"><button id="l${k}" data-act="lock" data-k="${k}" aria-pressed="${!!m.lock}" title="Everstone: keep this one when rolling">${it('everstone')}Hold</button><button id="r${k}" data-act="re" data-k="${k}" ${m.lock?'disabled':''} title="Metronome: roll this slot again">${it('metronome')}Reroll</button></div></div>`}).join('');lineup(all||key!==lastTeam)});
+  keepFocus(()=>{$('party').innerHTML=d.team.map((m,k)=>{const e=mon(m.i),c=caught(e,g),[b,why]=kurt(e),n=esc(full(e));return`<div class="pm${m.lock?' lock':''}"><button class="pmon" id="m${k}" data-act="swap" data-k="${k}" aria-label="Choose another Pokémon instead of ${n}"><span title="${cap1(b)} Ball: ${why}">${it(b)}</span>${spr(m.i,m.shiny?'shiny':'')}</button><div><h3>${n}</h3>${chips(e,g.gen)}<small>${region(e)} · ${span(e)} · ${e.w/10} kg</small><small>${c!==e?`from ${esc(full(c))}`:''}</small>${u[m.i]?`<small>${it('repel')}Already played</small>`:''}</div><div class="ops"><button id="l${k}" data-act="lock" data-k="${k}" aria-pressed="${!!m.lock}" title="Everstone: keep this one when rolling">${it('everstone')}Hold</button><button id="r${k}" data-act="re" data-k="${k}" ${m.lock?'disabled':''} title="Metronome: roll this slot again">${it('metronome')}Reroll</button></div></div>`}).join('');lineup(all||key!==lastTeam)});
   if(all||key!==lastTeam||S.short)speak();lastTeam=key;
-  $('bRoll').disabled=false;$('bStart').disabled=!d.team.length||saving;$('bAdd').hidden=d.team.length>5;
-  $('freshT').textContent=SET[here]?`Skip Pokémon already played in ${SET[here].name}`:'Skip Pokémon already played in this game';
-  $('gp').hidden=!SET[here];if(!$('gp').hidden){const n=tally(here),t=goal(here).sp.length;$('gp').dataset.g=here;$('gp').innerHTML=`<b>${SET[here].name}</b><span>${n} of ${t}</span>${bar(n,t)}`}
-  const fit=candidates(new Set),kinds=new Set(fit.map(e=>e.n)).size,again=d.fresh&&fit.length&&u.sp[fit[0].n];$('rollNote').textContent=again?`Every species these rules allow is played. ${fit.length} variants are still new.`:`${kinds} ${d.fresh?'unplayed ':''}species fit these rules${fit.length>kinds?`, ${fit.length} counting variants`:''}. A team gets one variant of each. Tap a party icon to pick one yourself.`;
+  $('bRoll').disabled=false;$('bStart').disabled=!d.team.length||saving;$('bPk').disabled=!d.team.length;$('bAdd').hidden=d.team.length>5;
+  {const n=Object.keys(u).filter(i=>!mon(i).c).length;$('freshT').textContent=`Skip ${n?`the ${n===1?'one':n} `:''}Pokémon already played in ${SET[here]?SET[here].name:'this game'}`}
+  $('oDef').hidden=Object.keys(RULES).every(k=>d[k]===RULES[k]||k==='pool'&&g.id==='other');
+  $('gp').hidden=!SET[here];if(!$('gp').hidden){const n=tally(here),t=goal(here).length;$('gp').dataset.g=here;$('gp').innerHTML=`<b>${SET[here].name}</b><span>${n} of ${t}</span>${bar(n,t)}`}
+  const fit=candidates(new Set).length,from={all:g.nat?`from #1–${g.nat}`:'in this game',any:'from all 1,025 species',reg:'from the regional dex'}[d.pool];
+  $('ruleT').textContent=`${{final:'Fully evolved Pokémon',base:'First-stage Pokémon',any:'Pokémon of any stage'}[d.stage]} ${from}${d.fresh?` that you have not played in ${SET[here]?SET[here].name:'this game'} yet`:', played or not'}. ${d.leg?'Legendaries included':'No legendaries'}. ${fit.toLocaleString('en')} to pick from.`;
   stash();
 }
 const PHONE=matchMedia('(max-width:600px)'),MID=matchMedia('(max-width:1000px)');
+PHONE.addEventListener('change',()=>{themed='';if(S)applyTheme()}); // the header is lower on a phone, and its Pokémon with it
 for(const q of[PHONE,MID])q.addEventListener('change',()=>{if(DEX.length)draw()});
 // one plaque per checkpoint, in the details
 const lvs=(r,m)=>{if(r.status==='playing'&&m.x?.lv)return`<b class="lvp"><i class="l1"><small>Now</small>${m.x.lv}</i></b>`;const v=LK.filter(k=>m[k]&&lvOn(r,k));return v.length?`<b class="lvp">${v.map(k=>`<i class="${k}"><small>${k==='l1'?'First':lvName(r,k)}</small>${m[k]}</i>`).join('')}</b>`:''};
@@ -527,7 +549,7 @@ function runHtml(r,bare){
   const lv=LK.map(k=>lvText(r,k)).join('');
   const won=cleared(r).filter(m=>m.id!=='main').map(m=>`<span>${it(m.item)}${esc(m.label)}</span>`).join('');
   const head=`<div class="rh">${bare?'':cart(g)}<div>${done?`<p class="no">${it('champion')}Hall of Fame No. ${no}</p>`:''}${bare?'':`<h3>${esc(gname(r))}</h3>`}<p class="meta">${esc(meta)}</p></div></div>`;
-  return`<article class="run ${bare?'bare':'win'} ${done?'hof':r.status==='playing'?'tc':'dr'}${far?' far':''}" style="--p:${T.p};--t:${T.t};--on:${ink(T.p)};--bgi:url(bg/${T.scene}.png);--fx:${FOCUS[T.scene]??50}%"><div class="stg" data-act="detail" data-id="${esc(r.id)}">${head}${teamHtml(r)}</div><div class="rf"><div>${done?'':bdgHtml(r)}${lv?`<p class="feel won">${lv}</p>`:''}${won?`<p class="feel won">${won}</p>`:''}</div><div class="rb">${r.status==='playing'?`<button class="go" data-act="finish" data-id="${esc(r.id)}">${it('champion')}Beat it!</button>`:''}<button data-act="detail" data-id="${esc(r.id)}">${it('journal')}Details</button><button data-act="edit" data-id="${esc(r.id)}">Edit</button>${r.status==='playing'?'':`<button data-act="again" data-id="${esc(r.id)}">${it('vs-seeker')}Play again</button>`}</div></div></article>`;
+  return`<article class="run ${bare?'bare':'win'} ${done?'hof':r.status==='playing'?'tc':'dr'}${far?' far':''}" style="--p:${T.p};--t:${T.t};--on:${ink(T.p)};--bgi:url(bg/${T.scene}.png);--fx:${FOCUS[T.scene]??50}%"><div class="stg" data-act="detail" data-id="${esc(r.id)}">${head}${teamHtml(r)}</div><div class="rf"><div>${done?'':bdgHtml(r)}${lv?`<p class="feel won">${lv}</p>`:''}${won?`<p class="feel won">${won}</p>`:''}</div><div class="rb">${r.status==='playing'?`<button class="go" data-act="finish" data-id="${esc(r.id)}">${it('champion')}Beat it!</button>`:''}<button data-act="detail" data-id="${esc(r.id)}">${it('journal')}Details</button>${r.status==='playing'?`<button data-act="pkhex" data-id="${esc(r.id)}">${it('machine-part')}PKHeX</button>`:''}<button data-act="edit" data-id="${esc(r.id)}">Edit</button>${r.status==='playing'?'':`<button data-act="again" data-id="${esc(r.id)}">${it('vs-seeker')}Play again</button>`}</div></div></article>`;
 }
 const npc=(who,text,extra='')=>`<div class="win empty">${tr(who)}<p>${text}</p>${extra}</div>`;
 const wait=()=>loaded?'':`<div class="win empty"><img src="egg.png" width="68" height="56" alt="" style="image-rendering:pixelated"><p>What will hatch from this? Opening your journal…</p></div>`;
@@ -539,54 +561,52 @@ function drawRuns(){
   $('fG').innerHTML='<option value="">All games</option>'+[...keys].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
   $('fG').value=S.f.g;if($('fQ').value!==S.f.q)$('fQ').value=S.f.q;$('fS').value=S.f.s;$('fO').value=S.f.o;
   const q=plain(S.f.q).trim(),by={new:()=>0,small:(a,b)=>a.team.length-b.team.length,low:(a,b)=>(teamLv(a,'l1')?.top||999)-(teamLv(b,'l1')?.top||999),low2:(a,b)=>(teamLv(a,'l2')?.top||999)-(teamLv(b,'l2')?.top||999),low3:(a,b)=>(teamLv(a,'l3')?.top||999)-(teamLv(b,'l3')?.top||999)}[S.f.o];
-  const l=runs.filter(r=>(!S.f.s||r.status===S.f.s)&&(!S.f.g||gkey(r)===S.f.g)&&(S.f.n?setOf(r)===S.f.gen&&[...usedIn(r)].some(i=>S.f.id?i===S.f.id:mon(i).n===S.f.n):!q||plain([gname(r),...cleared(r).map(m=>m.label),...r.team.flatMap(m=>[full(mon(m.i)),region(mon(m.i)),...before(mon(m.i),gm(r.game)).map(full)])].join(' ')).includes(q))).sort((a,b)=>by(a,b)||newest(a,b));
+  const l=runs.filter(r=>(!S.f.s||r.status===S.f.s)&&(!S.f.g||gkey(r)===S.f.g)&&(S.f.id?setOf(r)===S.f.gen&&usedIn(r).has(S.f.id):!q||plain([gname(r),...cleared(r).map(m=>m.label),...r.team.flatMap(m=>[full(mon(m.i)),region(mon(m.i)),...before(mon(m.i),gm(r.game)).map(full)])].join(' ')).includes(q))).sort((a,b)=>by(a,b)||newest(a,b));
   $('runsH').textContent=l.length===runs.length?`${runs.length} ${runs.length===1?'run':'runs'}`:`${l.length} of ${runs.length} runs`;
+  const won=S.f.g?runs.filter(r=>r.status==='done'&&gkey(r)===S.f.g):[];$('rec').innerHTML=won.length?`<div class="win"><h3>${esc(gname(won[0]))}, beaten with ${won.length} ${won.length===1?'team':'teams'}</h3>${record(won)}</div>`:'';
   $('runList').innerHTML=wait()||l.map(r=>runHtml(r)).join('')||(runs.length?npc('fisherman','Not even a nibble. No run matches these filters.'):npc('oak','Your journal is empty. Roll a new team, or log the games you already beat over the years.','<button class="go" data-act="old">Log your first run</button>'));
 }
 const record=l=>{const t=LK.map(k=>{const v=lowest(l,k);return v&&`Lowest ${k==='l1'?'first win':k==='l2'?'rematch':`against ${esc(foe(l[0]))}`}: Lv. ${v.top} with ${v.n} Pokémon`}).filter(Boolean);return t.length?`<p class="feel won">${t.map(x=>`<span>${it('rainbow-wing')}${x}</span>`).join('')}</p>`:''};
-function drawGames(){
-  const by=new Map;runs.filter(r=>r.status==='done').forEach(r=>by.set(gkey(r),[...by.get(gkey(r))||[],r]));
-  const order=k=>{const i=GAMES.findIndex(g=>g.id===k);return i<0?99:i},main=GAMES.filter(g=>g.id!=='other'),n=main.filter(g=>by.has(g.id)).length;
-  $('gamesH').textContent=`Hall of Fame: ${n} of ${main.length} games${by.size>n?`, plus ${by.size-n} other${by.size-n>1?'s':''}`:''}`;
-  $('gDone').innerHTML=wait()||[...by].sort((a,b)=>order(a[0])-order(b[0])).map(([,l])=>`<section class="gm win">${cart(gm(l[0].game))}<div><h3>${esc(gname(l[0]))}</h3><p class="meta">Beaten with ${l.length} ${l.length===1?'team':'teams'}</p>${record(l)}${l.sort(newest).map(r=>runHtml(r,true)).join('')}</div></section>`).join('')||npc('lance','This is where we honor the Pokémon that carried you through. Beat a game and its team is recorded here forever.');
-  $('gTodo').innerHTML=GENS.map(x=>{const l=main.filter(g=>g.gen===x&&!by.has(g.id));return l.length?`<h3>Generation ${x}</h3><div class="shelf">${l.map(g=>`<button data-act="game" data-g="${g.id}">${cart(g)}<span>${g.name}</span></button>`).join('')}</div>`:''}).join('');
+// the shelf the game for a roll is picked from
+function drawShelf(){
+  const c=S.draft.game,b=g=>`<button id="g-${g.id}" data-act="game" data-g="${g.id}" aria-pressed="${g.id===c}">${cart(g)}<span>${g.name}</span></button>`;
+  $('gsL').innerHTML=GENS.map(x=>`<h3>Generation ${x}</h3><div class="shelf">${GAMES.filter(g=>g.gen===x&&g.id!=='other').map(b).join('')}</div>`).join('')+`<h3>Anything else</h3><div class="shelf">${b(G.other)}</div>`;
 }
 function drawCard(){
   if(!DEX.length)return;
   const done=runs.filter(r=>r.status==='done');
   const cnt={};runs.forEach(r=>{usedIn(r).forEach(i=>cnt[i]=(cnt[i]||0)+1);});
-  const base=DEX.filter(e=>!e.c),got1=base.filter(e=>cnt[e.i]),used=new Set(got1.map(e=>e.n)).size;
+  const base=DEX.filter(e=>!e.c),got1=base.filter(e=>cnt[e.i]),used=got1.length;
   if(!dexGen)dexGen=setOf(S.draft)||'red';
-  const main=GAMES.filter(g=>g.id!=='other');
   const by={};for(const r of done)(by[gkey(r)]||=[]).push(r);
   const gl=Object.values(by).map(l=>[new Set(l.flatMap(r=>cleared(r).map(m=>m.id))).size,miles(l[0]).length]),add=k=>gl.reduce((n,q)=>n+q[k],0),playing=runs.filter(r=>r.status==='playing').sort(newest)[0],latest=done.slice().sort(newest)[0];
   const low=k=>{const v=lowest(done,k);if(!v)return['None yet',k==='l1'?'levels of a first win':'levels of a League rematch'];const r=done.find(x=>{const q=teamLv(x,k);return q&&q.top===v.top&&q.avg===v.avg&&q.n===v.n});return[`Lv. ${v.top}`,`${esc(gname(r))}, ${v.n} Pokémon`]};
-  const near=SETS.map(q=>[q,tally(q.id),goal(q.id).sp.length]).sort((x,y)=>y[1]/y[2]-x[1]/x[2])[0],mons=runs.flatMap(r=>r.team.map(m=>types(mon(m.i),gm(r.game).gen))),tc={};mons.flat().forEach(t=>tc[t]=(tc[t]||0)+1);const mx=Math.max(0,...Object.values(tc)),tt1=Object.keys(tc).filter(t=>tc[t]===mx);
+  const near=SETS.map(q=>[q,tally(q.id),goal(q.id).length]).sort((x,y)=>y[1]/y[2]-x[1]/x[2])[0],mons=runs.flatMap(r=>r.team.map(m=>types(mon(m.i),gm(r.game).gen))),tc={};mons.flat().forEach(t=>tc[t]=(tc[t]||0)+1);const mx=Math.max(0,...Object.values(tc)),tt1=Object.keys(tc).filter(t=>tc[t]===mx);
   const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   $('card').innerHTML=`<div><h2>Trainer card</h2><p>${playing?`Now playing ${esc(gname(playing))}${badges(playing)?`, ${badges(playing).n} of ${badges(playing).of} ${badges(playing).what}`:''}.`:latest?`Latest Hall of Fame entry: ${esc(gname(latest))}${latest.finished?`, ${day(latest.finished)}`:''}.`:'No game beaten yet. Your first win fills this card.'}</p><dl>${[
-    ['Games beaten',`${main.filter(g=>by[g.id]).length} of ${main.length}`,`with ${plural(done.length,'team')}`],['Lowest first win',...low('l1')],['Lowest rematch',...low('l2')],
-    ['Goals cleared',done.length?`${add(0)} of ${add(1)}`:'0','in the games you beat'],['Species played',used,near[1]?`closest set: ${near[0].name}, ${near[1]} of ${near[2]}`:'earlier stages count too'],['Most used type',mx?tt1.slice(0,2).map(cap1).join(', '):'None yet',mx?`${mx} of ${mons.length} Pokémon${tt1.length>2?`, tied with ${tt1.length-2} more`:tt1.length>1?' each':''}`:'from every team you log']
+    ['Winning teams',done.length,playing?`${plural(runs.filter(r=>r.status==='playing').length,'run')} in progress`:'no run in progress'],['Lowest first win',...low('l1')],['Lowest rematch',...low('l2')],
+    ['Goals cleared',done.length?`${add(0)} of ${add(1)}`:'0','in the games you beat'],['Pokémon played',used,near[1]?`closest set: ${near[0].name}, ${near[1]} of ${near[2]}`:'earlier stages count too'],['Most used type',mx?tt1.slice(0,2).map(cap1).join(', '):'None yet',mx?`${mx} of ${mons.length} Pokémon${tt1.length>2?`, tied with ${tt1.length-2} more`:tt1.length>1?' each':''}`:'from every team you log']
   ].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('')}</dl></div>${tr(hero(),innerWidth<=600?1:3)}`;
-  $('gens').innerHTML=SETS.map(q=>{const a=tally(q.id),t=goal(q.id).sp.length;return`<button id="set-${q.id}" data-act="gen" data-g="${q.id}" aria-pressed="${q.id===dexGen}"><b>${q.name}</b><span>${a===t?it('champion'):''}${a} of ${t}</span><small>Generation ${q.gen}</small>${bar(a,t)}</button>`}).join('');
-  const go=goal(dexGen),l=dexVar?go.en:go.sp,u=played(dexGen),c=e=>dexVar?u.en[e.i]:u.sp[e.n],nm=e=>esc(dexVar?full(e):e.name),n=l.filter(c).length,last=[0,151,251,386,493,649,721,809,905,1025][SET[dexGen].gen],out=last-go.sp.length;
-  $('dexH').textContent=`${SET[dexGen].name}: ${n===l.length?`all ${n} played!`:`${n} of ${l.length} ${dexVar?'variants ':''}played`}`;
-  $('dexN').textContent=`${out>0?`These games can hold ${go.sp.length} of the ${last} species of their time, so only those count. `:''}Tap a played Pokémon to see its runs, or an unplayed one to roll a team around it.`;
-  $('dS').innerHTML=seg('dSh',[['all','All'],['miss','Unplayed'],['got','Played']],dexShow);$('dV').checked=dexVar;
-  $('dex').innerHTML=[...new Set(l.map(region))].map(R=>{const m=l.filter(e=>region(e)===R),w=m.filter(e=>dexShow==='all'||!c(e)===(dexShow==='miss'));return w.length?`<h3>${R}: ${m.filter(c).length} of ${m.length}</h3><div class="dex">${w.map(e=>c(e)?`<button data-act="find" data-i="${e.i}">${spr(e.i)}<span>${nm(e)}<br>${c(e)} ${c(e)===1?'run':'runs'}</span></button>`:`<button class="un1" data-act="hunt" data-i="${e.i}" title="Roll a team with ${nm(e)}">${spr(e.i,'off')}<span>${nm(e)}</span></button>`).join('')}</div>`:''}).join('')||'<p class="meta" style="margin-top:16px">Nothing here yet.</p>';
+  $('gens').innerHTML=SETS.map(q=>{const a=tally(q.id),t=goal(q.id).length;return`<button id="set-${q.id}" data-act="gen" data-g="${q.id}" aria-pressed="${q.id===dexGen}"><b>${q.name}</b><span>${a===t?it('champion'):''}${a} of ${t}</span><small>Generation ${q.gen}</small>${bar(a,t)}</button>`}).join('');
+  const go=goal(dexGen),u=played(dexGen),c=e=>u[e.i],nm=e=>esc(full(e)),n=go.filter(c).length,sp=new Set(go.map(e=>e.n)).size,last=[0,151,251,386,493,649,721,809,905,1025][SET[dexGen].gen],out=last-sp;
+  $('dexH').textContent=`${SET[dexGen].name}: ${n===go.length?`all ${n} played!`:`${n} of ${go.length} played`}`;
+  $('dexN').textContent=`${out>0?`These games can hold ${sp} of the ${last} species of their time, so only those count. `:''}${go.length>sp?`Each variant counts on its own: ${sp} species, ${go.length} in all. `:''}Tap a played Pokémon to see its runs, or an unplayed one to roll a team around it.`;
+  $('dS').innerHTML=seg('dSh',[['all','All'],['miss','Unplayed'],['got','Played']],dexShow);
+  $('dex').innerHTML=[...new Set(go.map(region))].map(R=>{const m=go.filter(e=>region(e)===R),w=m.filter(e=>dexShow==='all'||!c(e)===(dexShow==='miss'));return w.length?`<h3>${R}: ${m.filter(c).length} of ${m.length}</h3><div class="dex">${w.map(e=>c(e)?`<button data-act="find" data-i="${e.i}">${spr(e.i)}<span>${nm(e)}<br>${c(e)} ${c(e)===1?'run':'runs'}</span></button>`:`<button class="un1" data-act="hunt" data-i="${e.i}" title="Roll a team with ${nm(e)}">${spr(e.i,'off')}<span>${nm(e)}</span></button>`).join('')}</div>`:''}).join('')||'<p class="meta" style="margin-top:16px">Nothing here yet.</p>';
 }
 const prefs=()=>{try{localStorage.setItem('look',JSON.stringify({theme:S.theme,heroes:S.heroes}))}catch{}};
 function drawThemes(){
   $('thA').setAttribute('aria-pressed',S.theme==='auto');$('thA').innerHTML=`${it('vs-recorder')}<span><strong>Match the game I’m rolling for</strong><br>Now: ${gm(S.draft.game).name}</span>`;
   $('thL').innerHTML=GAMES.map(g=>`<button id="t-${g.id}" data-act="settheme" data-t="${g.id}" aria-pressed="${S.theme===g.id}">${cart(g)}<span>${g.id==='other'?'Glitch City':g.name}</span></button>`).join('');
 }
-const VIEWS=['roll','runs','games','card-page'];
-const draw=()=>{S.view==='games'?drawGames():S.view==='card-page'?drawCard():drawRuns();standAll()};
+const VIEWS=['roll','runs','card-page'];
+const draw=()=>{S.view==='card-page'?drawCard():drawRuns();standAll()};
 function go(){
   const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'roll';
   document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==S.view);
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   draw();if(jump){jump=false;$('gens').parentNode.scrollIntoView()}
-  if(S.view==='roll'){gear();if(DEX.length)S.draft.team.length||S.short?lineup():roll()}
+  if(S.view==='roll'){gear();if(DEX.length){if(loaded)settle();S.draft.team.length||S.short?lineup():roll()}}
 }
 const nav=v=>{if(location.hash==='#'+v)go();else location.hash=v;scrollTo(0,0)};
 const stash=()=>{try{localStorage.setItem('draft',JSON.stringify(S.draft))}catch{}};
@@ -821,6 +841,136 @@ async function comment(id,quiet){
   noting='';show();
 }
 
+/* ---------- files for PKHeX ---------- */
+// pk/<game>.json holds ready files made with PKHeX itself (see pkhex/): every Pokémon as its first stage, at Lv. 1 with that game’s Lv. 1 moves, no nickname, male unless only a female reaches the last stage, met at Lv. 1 where the story first offers it (see pkhex/route.py). So few are legal.
+// x the file ending; t rolled Pokémon -> file, when they differ; b the bytes most files share, m what differs: [offset low, offset high, length, bytes...]; i the preview: numbers into the texts s, in the order of PV; a the rolled ones whose better attack is Sp. Atk (see pkhex/build.py); n the Nature each rolled one gets; k how many perfect IVs a legal one needs, or in Gen 1 and 2 the lowest Attack DV of a male
+let dl;const PK={},raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pkOf=id=>PK[id]??=fetch(`pk/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete PK[id];throw e});
+const PV='species form nick exp lv nature item ability gender friend pid shiny game loc ball date metlv eggloc eggdate fateful base iv ev stat hp char moves relearn ot tid sid otg ec ribbons size how bad tera gmax'.split(' ');
+const pkInfo=(p,i)=>{const l=p.i[p.t[i]||i];return l&&Object.fromEntries(PV.map((k,j)=>[k,p.s[l[j]]]))};
+const pkRoot=(p,i)=>{let k=p.t[i]||i;while(k&&!BY[k])k=k.slice(0,-1);return k}; // file names add what the Pokémon was picked for: 361w, 4i660
+const pkFile=(p,i)=>{i=p.t[i]||i;if(!p.m[i]&&p.m[i]!=='')return null;const b=raw(p.b),d=raw(p.m[i]);for(let k=0;k<d.length;k+=3+d[k+2])b.set(d.subarray(k+3,k+3+d[k+2]),d[k]|d[k+1]<<8);return b};
+// IVs are rolled here, every time a file is made: Speed and the better attack at the maximum, 151 or more of 186 in all, which PKHeX shows as four stars.
+// Gen 1 and 2 count to 15 and share numbers (HP follows from the others, one Special), so there 2 × DV + 1 stands for an IV: 73 or more of 90.
+const PF={pk3:[72,80],pk4:[56,136],pk5:[56,136],pk6:[116,232],pk7:[116,232],pb7:[116,232],pk8:[140,328],pb8:[140,328],pk9:[140,328],pa9:[140,328],pa8:[148,360]},HPT='Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Water Grass Electric Psychic Ice Dragon Dark'.split(' '),NAT='Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty Serious Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky'.split(' '),
+  CHR=['It takes plenty of siestas!','It likes to thrash about!','It’s capable of taking hits!','It’s alert to sounds!','It’s mischievous!','It’s somewhat vain!'];
+function rollIVs(spa,old,need=0){ // HP, Atk, Def, SpA, SpD, Spe
+  const max=old?15:31,rnd=n=>Math.floor(Math.random()*n);
+  for(;;){
+    // what is lost comes mostly off the attack this build does not use; HP, Def and SpD stay at 20 or more
+    const v=Array.from({length:6},()=>rnd(max+1));if(!old)for(const k of[0,2,4])v[k]=20+rnd(12);v[5]=v[spa?3:1]=max;
+    if(old){v[2]=9+rnd(7);v[4]=v[3];v[0]=(v[1]&1)<<3|(v[2]&1)<<2|2|v[3]&1;if(v[1]<need)continue}
+    else for(let k=need-v.filter(x=>x===31).length;k>0;){const j=rnd(5);if(v[j]!==31){v[j]=31;k--}}
+    if(v.reduce((a,b)=>a+(old?2*b+1:b),0)>=151)return v;
+  }
+}
+function putIVs(q,iv){ // into the bytes and the preview
+  const{b,v,x}=q,D=new DataView(b.buffer),base=v.base.split('/').map(Number),old=x==='pk1'||x==='pk2',[h,a,d,s,t,e]=iv,[lo,end]=PF[x]||[];let st;v.iv=iv.join('/');
+  if(old){
+    const o=x==='pk1'?30:24;b[o]=a<<4|d;b[o+1]=e<<4|s;st=base.map((n,k)=>Math.floor((n+iv[k])*2/100)+(k?5:11));
+    const at=x==='pk1'?[4,37,39,41,43,45]:[37,39,41,43,45,47,49];(x==='pk1'?[0,0,1,2,5,3]:[0,0,1,2,5,3,4]).forEach((k,j)=>D.setUint16(at[j],st[k]));
+    if(v.hp)v.hp=HPT[(a&3)<<2|d&3];v.shiny='No';if(v.species==='Unown')v.form=String.fromCharCode(65+Math.floor(((a>>1&3)<<6|(d>>1&3)<<4|(e>>1&3)<<2|s>>1&3)/10));
+  }else{
+    D.setUint32(lo,((D.getUint32(lo,true)&0xC0000000)|h|a<<5|d<<10|e<<15|s<<20|t<<25)>>>0,true);
+    const n=NAT.indexOf(v.nature),ord=[1,2,5,3,4],up=ord[Math.floor(n/5)],dn=ord[n%5],amp=(y,k)=>up===dn?y:k===up?Math.floor(y*110/100):k===dn?Math.floor(y*90/100):y,ev=v.ev.split('/').map(Number);
+    st=base.map((y,k)=>{
+      if(x==='pa8'){const m=[0,2,3,4,7,8,9,14,15,16,25][Math.min(10,ev[k]+(iv[k]>30?3:iv[k]>25?2:iv[k]>19?1:0))],g=Math.round((Math.sqrt(y)*m+1)/2.5);return(k?amp(Math.floor(1.02*y/1.5),k):Math.floor(1.01*y+1))+g}
+      const r=2*y+iv[k]+(x==='pb7'?0:Math.floor(ev[k]/4));if(!k)return y===1?1:Math.floor((r+100)/100)+10+(x==='pb7'?ev[0]:0);
+      return x==='pb7'?Math.floor(amp(Math.floor(r/100)+5,k)*(1+Math.floor(v.friend/255*10)/100))+ev[k]:amp(Math.floor(r/100)+5,k)});
+    if(v.hp)v.hp=HPT[Math.floor(((h&1)+(a&1)*2+(d&1)*4+(e&1)*8+(s&1)*16+(t&1)*32)*15/63)];
+    if(v.char){const l=[h,a,d,e,s,t],m=Math.max(...l);let k=parseInt(v.ec||v.pid,16)%6;while(l[k]!==m)k=(k+1)%6;v.char=CHR[k]}
+    if(x==='pb7'){[0,0,1,2,5,3,4].forEach((k,j)=>D.setUint16(240+j*2,st[k],true));D.setUint16(254,Math.floor(st.reduce((y,z)=>y+z)*6/100),true)} // this format keeps the stats and CP too
+    if(lo>116)D.setUint16(lo-2,st[0],true); // current HP
+    let c=0;for(let k=x==='pk3'?32:8;k<end;k+=2)c+=D.getUint16(k,true);D.setUint16(x==='pk3'?28:6,c&65535,true);
+  }
+  v.stat=st.join('/');
+}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+function zip(files){ // [[name, bytes]], stored without compression
+  const enc=new TextEncoder,out=[],dir=[];let at=0;const le=(...v)=>{const b=[];for(const[x,n]of v)for(let k=0;k<n;k++)b.push(x>>>k*8&255);return new Uint8Array(b)},n=new Date,t=n.getHours()<<11|n.getMinutes()<<5|n.getSeconds()>>1,d=n.getFullYear()-1980<<9|n.getMonth()+1<<5|n.getDate();
+  for(const[name,b]of files){const f=enc.encode(name),c=(b.reduce((c,x)=>c>>>8^CRC[(c^x)&255],-1)^-1)>>>0,h=[[20,2],[0x800,2],[0,2],[t,2],[d,2],[c,4],[b.length,4],[b.length,4],[f.length,2],[0,2]];
+    out.push(le([0x04034b50,4],...h),f,b);dir.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[at,4]),f);at+=30+f.length+b.length}
+  const size=dir.reduce((a,b)=>a+b.length,0);return new Blob([...out,...dir,le([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[at,4],[0,2])],{type:'application/zip'});
+}
+let pv=null;
+// a file that goes straight into a save belongs to that save's player, so it always obeys
+function setOwner(q,{me,name}){
+  const{b,v,x}=q,D=new DataView(b.buffer),old=x==='pk1'||x==='pk2',id=me.id;
+  if(old){D.setUint16(x==='pk1'?15:9,id);b.set(me.raw,x==='pk1'?47:51);if(x==='pk2'&&v.otg)b[33]=b[33]&127|me.g<<7}
+  else if(x==='pk3'){D.setUint32(4,id,true);b.set(me.raw,20);b[71]=b[71]&127|me.g<<7}
+  else{const g3=x==='pk6'||x==='pk7',at=g3?0xdd:0x84,p=g3?24:0;D.setUint32(12,id,true);if(g3){b.fill(0,0x78,0x94);b.fill(0,0xa2,0xaa)}b.set(me.raw,g3?0xb0:0x68);b[at]=b[at]&127|me.g<<7;
+    if(x!=='pk4'){let k=D.getUint32(p,true);const y=(k>>>16^k&65535^id>>>16^id&65535)>>>0;if(y<(g3?16:8)){k=(k^0x10000000)>>>0;D.setUint32(p,k,true);v.pid=k.toString(16).toUpperCase().padStart(8,'0')}}}
+  v.ot=name;v.tid=String(x==='pk7'?id%1e6:id&65535).padStart(x==='pk7'?6:5,'0');if(!old)v.sid=String(x==='pk7'?Math.floor(id/1e6):id>>>16).padStart(x==='pk7'?4:5,'0');if(v.otg)v.otg=me.g?'Female':'Male';
+  if(x==='pk3'||x==='pk4')setNature(q,NAT.indexOf(v.nature)); // the number that decides being shiny depends on the owner
+  putIVs(q,v.iv.split('/').map(Number));
+}
+const setNature=(q,n)=>{ // Gen 3 and 4 keep it in the PID: another one with the same gender, ability and Wurmple branch, not shiny
+  const{b,v,x}=q,D=new DataView(b.buffer);if(!(n>=0))return;v.nature=NAT[n];
+  if(x==='pk3'||x==='pk4'){const p=D.getUint32(0,true),at=x==='pk3'?4:12,id=D.getUint16(at,true)^D.getUint16(at+2,true),l=[];
+    for(let k=0;k<256;k++){const z=((p&0xFFFF00FF)|k<<8)>>>0;if(z%25===n&&(k&3)===(p>>8&3)&&(id^z>>>16^z&65535)>=8)l.push(z)}
+    const z=l[Math.floor(Math.random()*l.length)];D.setUint32(0,z,true);v.pid=z.toString(16).toUpperCase().padStart(8,'0')}
+  else if(x==='pk5')b[65]=n;else if(x==='pk6'||x==='pk7'||x==='pb7')b[28]=n;else b[32]=b[33]=n};
+const newIVs=q=>putIVs(q,rollIVs(q.spa,q.x==='pk1'||q.x==='pk2',q.need));
+async function openPk(team,game){
+  const g=G[game==='other'||!G[game]?S.draft.base:game];pv={g,k:0,tab:'Main',l:[],out:[]};
+  $('pvE').textContent='';$('pvT').textContent=`PKHeX: ${g.name}`;$('pvB').innerHTML='<p class="cap">Loading…</p>';$('pvS').disabled=true;$('pv').showModal();
+  try{const p=await pkOf(g.id);if(pv?.g!==g)return;for(const m of team){const b=pkFile(p,m.i);if(b){const q={i:m.i,r:pkRoot(p,m.i),b,x:p.x,v:pkInfo(p,m.i),spa:p.a.includes(m.i),need:p.k[p.t[m.i]||m.i]};setNature(q,p.n[m.i]);newIVs(q);pv.l.push(q)}else pv.out.push(full(mon(m.i)))}drawPk()}
+  catch{$('pvB').innerHTML='';$('pvE').textContent='The Pokémon data failed to load. Close this and try again.'}
+}
+const PVT=['Main','Met','Stats','Moves','Cosmetic','OT/Misc'];
+function pvTab(v,g,q){
+  const f=(l,x)=>x?`<div><dt>${l}</dt><dd>${esc(x)}</dd></div>`:'',dl=(...x)=>`<dl class="pvf">${x.join('')}</dl>`,old=g.gen<3,mv=(t,x)=>x?`<div class="pvm"><h4>${t}<span>PP</span></h4>${x.split('/').map(q=>{const[n,pp]=q.split(':');return`<p><span>${esc(n)}</span><b>${pp}</b></p>`}).join('')}</div>`:'';
+  switch(pv.tab){
+    case'Main':return dl(f('PID',v.pid),f('Species',v.species),f('Nickname',v.nick),f('EXP',v.exp),f('Level',v.lv),f('Nature',v.nature),f('Form',v.form),f('Held Item',old&&g.gen<2?'':v.item||'(None)'),f('Ability',v.ability),f('Gender',v.gender==='None'?'Genderless':v.gender),f('Friendship',v.friend),f('Language','English'));
+    case'Met':return dl(f('Origin Game',v.game||g.name),f('Met Location',v.loc),f('Obtained',v.how),f('Ball',v.ball),f('Met Date',day(v.date)),f('Met Level',v.metlv),f('Egg Location',v.eggloc),f('Egg Date',day(v.eggdate)),f('Fateful Encounter',old?'':v.fateful));
+    case'Stats':{const n=g.gen===1?['HP','Atk','Def','SpC','','Spe']:['HP','Atk','Def','SpA','SpD','Spe'],c=[v.base,v.iv,v.ev,v.stat].map(x=>x.split('/').map(Number)),na=NAT.indexOf(v.nature),ord=[1,2,5,3,4],up=ord[Math.floor(na/5)],dn=ord[na%5],nat=j=>na<0||up===dn?'':j===up?'<span class="up" title="Raised by its Nature"> ▲</span>':j===dn?'<span class="dn" title="Lowered by its Nature"> ▼</span>':'',sum=k=>c[k].reduce((a,b,j)=>n[j]?a+b:a,0);
+      return`<table class="pvs"><thead><tr><th></th><th>Base</th><th>${old?'DVs':'IVs'}</th><th>${old?'Stat Exp':g.vg===19?'AVs':g.id==='legendsarceus'?'GVs':'EVs'}</th><th>Stats</th></tr></thead><tbody>${n.map((l,j)=>l&&`<tr><th>${l}${nat(j)}</th>${c.map((x,z)=>`<td${z===1&&x[j]===(old?15:31)?' class="mx"':''}>${x[j]}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Total</th><td>${sum(0)}</td><td>${c[1].reduce((a,b)=>a+b)}</td><td>${sum(2)}</td><td></td></tr></tfoot></table><div class="pvr"><p>${old?`This generation counts to 15, 90 in all${g.gen===1?' with Special twice':''}. ${c[1].reduce((a,b)=>a+b)} is as good as ${c[1].reduce((a,b)=>a+2*b+1,0)} of 186 later on.`:`${sum(1)} of 186, four stars in PKHeX.`}</p><button data-act="pviv" id="pviv">Roll new ${old?'DVs':'IVs'}</button></div>${dl(f('Nature',v.nature),f('Built for',`${q.spa?g.gen===1?'Special':'Sp. Atk':'Attack'}, as ${full(mon(q.i))}`),f('Hidden Power Type',v.hp),f('Characteristic',v.char),f('Tera Type',v.tera),f('Gigantamax',v.gmax))}`}
+    case'Moves':return mv('Current Moves',v.moves)+mv('Relearn Moves',v.relearn);
+    case'Cosmetic':return dl(f('Shiny',v.shiny),f('Height, Weight',v.size&&v.size.replace('/',', ')+' (scale 0 to 255)'),f('Ribbons',v.ribbons||(old?'':'(None)')));
+    default:return dl(f('OT',v.ot),f('TID',v.tid),f('SID',v.sid),f('OT Gender',v.otg),f('Encryption Constant',v.ec));
+  }
+}
+// PKHeX fills a party one file at a time (a dropped folder always goes to a box), and it has no party tab for the Let's Go games
+const boxed=g=>g.id.startsWith('letsgo');
+function drawPk(){
+  const{l,g,k,tab,out}=pv,q=l[k];$('pvS').disabled=!l.length;$('pvF').hidden=!l.length||g.gen>7||boxed(g);$('pvF').lastChild.textContent=pv.save?'Another save':'Put them in my save';$('pvS').lastChild.textContent=pv.save?'Save the copy':'Save the files';$('pvC').textContent=pv.save?pv.save.text:boxed(g)?'Unzip the file and drop the folder on a box in PKHeX. It has no Party tab for Let’s Go, so move the team into your party from the Pokémon Box in the game.':`Unzip the file and open the Party tab in PKHeX. Drop ${l.length>1?'the files on the slots one at a time, 1 to '+l.length:'the file on slot 1'}. A slot that is taken gets replaced, so move that Pokémon to a box first if you want to keep it.${g.gen<8?' Or choose “Put them in my save” and skip PKHeX.':''}`;
+  const left=out.length?`<p class="cap pvn">${esc(out.join(' and '))} can’t exist in ${g.name}, so ${out.length>1?'they are':'it is'} left out.</p>`:'';
+  if(!q){$('pvB').innerHTML=left;return}
+  const v=q.v,to=mon(q.i),same=q.r===q.i;
+  keepFocus(()=>{$('pvB').innerHTML=`<div class="pvbox"><h3>${boxed(g)?'Box':'Party'}</h3><div>${l.map((x,j)=>`<button id="pvk${j}" data-act="pvk" data-k="${j}" aria-pressed="${j===k}" aria-label="${esc(x.v.species)}, level ${x.v.lv}">${spr(x.r)}<small>Lv. ${x.v.lv}</small></button>`).join('')}</div></div>
+  <div class="pved"><div class="pvh">${spr(q.r)}<div><h3>${esc(full(mon(q.r)))}</h3><p>${same?'Doesn’t come from an earlier stage':`First stage of ${esc(full(to))}`}</p><p class="${v.bad?'no':'yes'}">${v.bad?'Not legal in PKHeX, but it still loads':'Legal in PKHeX'}</p></div></div>
+  <div class="pvt" role="group" aria-label="Pages">${PVT.map((t,j)=>`<button id="pvt${j}" data-act="pvtab" data-t="${t}" aria-pressed="${t===tab}">${t}</button>`).join('')}</div><div class="pvp">${pvTab(v,g,q)}</div></div>${left}`});
+}
+const PVERR={mail:'A Pokémon in your party holds Mail, and Mail is lost in a box. Take it off in the game, save, and try again.',full:'There is no room in your boxes for the Pokémon you have with you. Free some space in the game, save, and try again.',damaged:'Part of this save doesn’t match its own checksum, so nothing was changed. Start the game, save again, and use that file.',sign:'This browser can’t sign a Sun and Moon save. Use “Save the files” instead.'};
+const party=()=>pv.l.map(q=>({b:q.b,st:q.v.stat.split('/').map(Number),lv:+q.v.lv}));
+// read back what was written: the team, in order, at its level, and nobody lost
+async function intoSave(r){
+  const{bytes,box}=await r.write(party()),a=readSave(bytes,X.gr),want=pv.l.map(q=>mon(q.r).n+'/'+q.v.lv).join();
+  if(a.party.map(m=>m.n+'/'+m.lv).join()!==want||a.all.length!==r.all.length+pv.l.length)throw Error('damaged');return{bytes,box};
+}
+$('pvI').onchange=async e=>{
+  const f=e.target.files[0],p=pv;e.target.value='';$('pvE').textContent='';if(!f||!p)return;
+  try{
+    if(/\.(nds|dsi|gba|gbc?|sgb|3ds|cia|cci|cxi|zip|7z|rar)$/i.test(f.name))throw Error('rom');if(f.size>6e6)throw Error('size');
+    const[b]=await Promise.all([f.arrayBuffer(),details().catch(()=>{throw Error('details')})]),r=readSave(new Uint8Array(b),X.gr);if(pv!==p)return;
+    if(!r.games.includes(p.g.id)){$('pvE').textContent=`This save is from ${r.games.map(i=>G[i].name).join(' or ')}, but the team is for ${p.g.name}.`;return}
+    p.l.forEach(q=>setOwner(q,r));const{box}=await intoSave(r),n=r.me.n,crowd=box.map(x=>`Box ${x}`).join(' and ');
+    p.save={r,file:f.name,text:`${r.name||'This player'}’s save: ${n?`${n===1?`${r.party[0]?full(mon(r.party[0].i)):'the Egg'} moves`:`the ${n} Pokémon you carry move`} to ${crowd} and the new team takes ${n===1?'its':'their'} place`:'the new team becomes your party'}. You get a changed copy in a zip. Your own file stays as it is.`};drawPk();
+  }catch(x){$('pvE').textContent=PVERR[x.message]||SAVERR[x.message]||(x.message==='details'?'The Pokédex failed to load. Try again.':'This file could not be read.')}
+};
+async function savePk(){
+  const{g,l}=pv,name=s=>plain(s).replace(/[^a-z0-9 -]/g,'').replace(/(^|[ -])[a-z]/g,c=>c.toUpperCase()),to=pv.save,filename=`${name(g.name)} ${to?'save with team':'team'}.zip`,no='Files can’t be saved from this view. Open the page in a browser.';
+  $('pvE').textContent='';$('pvS').disabled=true;
+  try{
+    const data=zip(to?[[to.file,(await intoSave(to.r)).bytes]]:l.map((q,k)=>[`${k+1} ${name(full(mon(q.r)))}.${q.x}`,q.b]));
+    if(dl)await dl.save({filename,data});
+    else if(window.claude?.use)throw{code:'unavailable'};
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+    $('pv').close();toast(to?'Saved. Unzip it and put the file where the old save was.':boxed(g)?'Saved. Unzip it, then drop the folder on a box in PKHeX.':'Saved. Unzip it, then drop each file on its slot in PKHeX’s Party tab.','OK',()=>{});
+  }catch(e){if(e?.code!=='declined')$('pvE').textContent=PVERR[e?.message]||(e?.code==='rate_limited'?'A save is already waiting for your answer.':no)}
+  $('pvS').disabled=false;
+}
+
 /* ---------- save files ---------- */
 const SAVERR={rom:'That file is the game itself, not your progress. Choose the save next to it: same name, ending in .sav, .dsv or .srm. If it’s zipped, unzip it first.',size:'This file’s size doesn’t match any save from Red to Ultra Moon. Choose the save itself (.sav), not a save state or a ROM.',switch:'This looks like a Switch save. Those can’t be read here, so log the run by hand.',hack:'This looks like a ROM hack or a damaged save. Its Pokémon data doesn’t follow the original game, so nothing was read.',unknown:'No Pokémon save was found in this file. Japanese and Korean Game Boy games and most ROM hacks can’t be read.'};
 function openLoad(id=''){sav={to:id};$('imI').value='';$('imE').textContent='';$('imB').innerHTML='';$('imD').hidden=true;$('im').showModal()}
@@ -883,12 +1033,12 @@ function useSave(){
 }
 
 /* ---------- Pokémon picker ---------- */
-function openPick(cb,game,team){pick={cb,g:gm(game),u:S.edit?{}:played(mine()).sp,team:team.map(m=>mon(m.i))};$('pQ').value='';drawPick();$('pk').showModal();$('pQ').focus()}
+function openPick(cb,game,team){pick={cb,g:gm(game),u:S.edit?{}:played(mine()),team:team.map(m=>mon(m.i))};$('pQ').value='';drawPick();$('pk').showModal();$('pQ').focus()}
 function drawPick(){
   const q=plain($('pQ').value).trim(),g=pick.g;let l=$('pIn').checked?DEX.filter(e=>holds(e,g)):DEX;
   l=l.filter(e=>!pick.team.some(t=>t.n===e.n&&t.i!==e.i)); // one variant per species on a team
   if(q)l=l.filter(e=>plain(full(e)).includes(q)||String(e.n)===q||types(e,g.gen).includes(q)||plain(region(e))===q);
-  $('pList').innerHTML=l.slice(0,90).map(e=>`<button data-act="pick" data-i="${e.i}">${spr(e.i)}<span>${esc(full(e))}</span>${pick.u[e.n]?'<small>played</small>':''}</button>`).join('');
+  $('pList').innerHTML=l.slice(0,90).map(e=>`<button data-act="pick" data-i="${e.i}">${spr(e.i)}<span>${esc(full(e))}</span>${pick.u[e.i]?'<small>played</small>':''}</button>`).join('');
   $('pMore').textContent=l.length>90?`${l.length-90} more. Type to narrow it down.`:l.length?'':'Nothing found. Try turning off “Only Pokémon this game can hold”. A team takes one variant of each species.';
 }
 $('pQ').oninput=drawPick;$('pIn').onchange=drawPick;
@@ -905,8 +1055,9 @@ const ACT={
   edit(_,b){const r=find(b);if(r)openEd(r)},
   finish(_,b){const r=find(b);if(r){openEd({...r,status:'done',finished:today()});S.edit.dirty=true}},
   again(_,b){const r=find(b);if(!r)return;Object.assign(S.draft,{game:gm(r.game).id,name:r.gameName||'',n:String(Math.min(6,r.team.length||1)),team:r.team.map(m=>({i:m.i,again:1}))});S.short=false;nav('roll');drawRoll(true)},
-  game(_,b){nav('roll');setGame(b.dataset.g)},
-  find(_,b){const e=mon(b.dataset.i);S.f={q:`${dexVar?full(e):e.name} in ${SET[dexGen].name}`,n:e.n,gen:dexGen,id:dexVar?e.i:'',s:'',g:'',o:'new'};nav('runs')},
+  pkhex(_,b){const r=find(b);openPk(r?r.team:S.draft.team,r?r.game:S.draft.game)},pvk(k){pv.k=k;drawPk()},pvtab(_,b){pv.tab=b.dataset.t;drawPk()},pviv(){newIVs(pv.l[pv.k]);drawPk()},defrules(){Object.assign(S.draft,RULES);roll()},pvsave(){savePk()},pvpick(){$('pvI').click()},pvclose(){$('pv').close()},
+  games(){drawShelf();$('gs').showModal();const b=$('g-'+S.draft.game);b?.focus();b?.scrollIntoView({block:'center'})},gsclose(){$('gs').close()},game(_,b){$('gs').close();if(b.dataset.g!==S.draft.game)setGame(b.dataset.g)},
+  find(_,b){const e=mon(b.dataset.i);S.f={q:`${full(e)} in ${SET[dexGen].name}`,id:e.i,gen:dexGen,s:'',g:'',o:'new'};nav('runs')},
   gen(_,b){const away=S.view!=='card-page';dexGen=b.dataset.g;if(away){jump=true;nav('card-page')}else keepFocus(drawCard)},
   hunt(_,b){const d=S.draft,e=mon(b.dataset.i),ok=g=>SET[g.id]?.id===dexGen&&holds(e,g);if(!ok(gm(d.game)))d.game=GAMES.find(ok).id;if(d.pool!=='any')d.pool='all';d.team=[{i:e.i,lock:true}];S.short=false;nav('roll');roll()},
   cancel:closeEd,detail(_,b){const r=find(b);if(r)openDetail(r.id)},dclose(){$('dt').close()},
@@ -920,7 +1071,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&DEX.length)ACT[b.dataset.act](+b.dataset.k,b)});
 function setGame(id){const d=S.draft;if(d.game==='other')d.pool='all';d.game=id;d.team=[];S.short=false;if(DEX.length){if(d.pool!=='any'&&d.pool!=='reg')d.pool='all';drawRoll();roll()}else drawRoll()}
-$('oGame').onchange=e=>setGame(e.target.value);
+$('oBase').onchange=e=>{S.draft.base=e.target.value;stash()};
 $('oName').oninput=e=>{S.draft.name=e.target.value;stash()};
 $('oN').onchange=e=>{const d=S.draft;d.n=e.target.value;if(!DEX.length)return;if(d.n==='?')return roll();
   while(d.team.length>+d.n){let k=d.team.length-1;while(k>=0&&d.team[k].lock)k--;d.team.splice(k<0?d.team.length-1:k,1)}
@@ -930,8 +1081,8 @@ for(const[id,k]of[['oLeg','leg'],['oFresh','fresh'],['oSpread','spread']])$(id).
 $('bRoll').onclick=()=>{const b=$('bRoll');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');roll()};
 $('bAdd').onclick=()=>{const d=S.draft;S.short=!fill(d.team.length+1);if(d.n!=='?')d.n=String(d.team.length);drawRoll();sparkle()};
 $('bStart').onclick=()=>{if(S.draft.game==='other'&&!S.draft.name.trim()){$('oName').focus();return toast('Name the game before you start.')}start()};
-for(const[id,k]of[['fQ','q'],['fS','s'],['fG','g'],['fO','o']])$(id).addEventListener('input',e=>{S.f[k]=e.target.value;if(k==='q')delete S.f.n;drawRuns();standAll()});
-$('dS').onchange=e=>{dexShow=e.target.value;keepFocus(drawCard)};$('dV').onchange=e=>{dexVar=e.target.checked;drawCard()};
+for(const[id,k]of[['fQ','q'],['fS','s'],['fG','g'],['fO','o']])$(id).addEventListener('input',e=>{S.f[k]=e.target.value;if(k==='q')delete S.f.id;drawRuns();standAll()});
+$('dS').onchange=e=>{dexShow=e.target.value;keepFocus(drawCard)};
 let al=rnd(4);const alph=()=>$('alph').firstChild.innerHTML=[...TALK.alph[al][0]].map(c=>`<i class="un" style="--x:${c.charCodeAt(0)-65}"></i>`).join('');
 $('alph').onclick=()=>{if($('alphT').dataset.on){al=(al+1)%4;alph()}$('alphT').dataset.on=1;$('alphT').textContent=TALK.alph[al][1]};
 addEventListener('hashchange',go);
@@ -942,6 +1093,7 @@ setInterval(gear,20000);
 /* ---------- start ---------- */
 async function connect(){
   const t=setTimeout(()=>warn('Can’t reach your saved journal yet. Still trying.'),10000);
+  window.claude?.use?.('downloads').then(s=>{dl=s||null},()=>{});
   window.claude?.use?.('sample').then(s=>{ask=s||null;if(dtId&&$('dt').open)drawDetail()},()=>{});
   try{db=await window.claude?.use?.('db')||null}catch{db=null}
   if(!db){clearTimeout(t);offline=loaded=true;warn('The journal can’t be saved here. Anything you add is lost when the page reloads.');draw();return}
@@ -951,16 +1103,13 @@ async function connect(){
     loaded=true;runs=s.docs.map(d=>clean({...d.data(),id:d.id}));if(DEX.length){settle();draw();if(dtId&&$('dt').open)drawDetail()}
   },()=>{clearTimeout(t);loaded=true;warn('Lost the connection to your saved journal. Reload the page.');draw()});
 }
-async function boot(h){
+async function boot(h){ // the rules always start from RULES: neither the saved draft nor one carried over from an open page may replace them
   let d,look;try{d=JSON.parse(localStorage.getItem('draft'));look=JSON.parse(localStorage.getItem('look'))}catch{}
-  if(d&&!(d.v>=2))d.pool='all';
-  if(d&&!(d.v>=3))d.stage='final';
-  if(d&&!(d.v>=5))d.fresh=true;
-  S={view:'roll',edit:null,short:false,theme:THEMES[look?.theme]?look.theme:'auto',heroes:look?.heroes||{},f:{q:'',s:'',g:'',o:'new',...h?.f},draft:{game:'heartgold',name:'',n:'?',stage:'final',pool:'all',leg:false,fresh:true,spread:true,team:[],...d,...h?.draft,v:5}};
+  S={view:'roll',edit:null,short:false,theme:THEMES[look?.theme]?look.theme:'auto',heroes:look?.heroes||{},f:{q:'',s:'',g:'',o:'new',...h?.f},draft:{game:'heartgold',name:'',n:'?',base:'firered',team:[],...d,...h?.draft,...RULES,v:7}};
   if(!G[S.draft.game])S.draft.game='heartgold';
   window.claude?.hot?.snapshot(()=>({draft:S.draft,edit:S.edit,f:S.f}));
   $('tkS').innerHTML='<img src="egg.png" width="68" height="56" alt="" style="image-rendering:pixelated">';
-  $('oGame').innerHTML=gameOpts(S.draft.game);$('oN').innerHTML=seg('oN',[1,2,3,4,5,6,'?'].map(v=>[v,v==='?'?'Random':v]),S.draft.n);
+  $('oBase').innerHTML=GAMES.filter(g=>g.id!=='other').map(g=>`<option value="${g.id}">${g.name}</option>`).join('');$('oN').innerHTML=seg('oN',[1,2,3,4,5,6,'?'].map(v=>[v,v==='?'?'Random':v]),S.draft.n);
   alph();
   drawRoll();go();connect();
   try{const r=await fetch('dex.json');if(!r.ok)throw 0;const j=await r.json();BY=Object.fromEntries(j.map(e=>[e.i,e]));DEX=j;tidy()}

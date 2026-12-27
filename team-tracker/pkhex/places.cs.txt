@@ -1,0 +1,18 @@
+using System.Text.Json;using PKHeX.Core;
+var V=new Dictionary<string,GameVersion>{["red"]=GameVersion.RD,["blue"]=GameVersion.GN,["yellow"]=GameVersion.YW,["gold"]=GameVersion.GD,["silver"]=GameVersion.SI,["crystal"]=GameVersion.C,["ruby"]=GameVersion.R,["sapphire"]=GameVersion.S,["emerald"]=GameVersion.E,["firered"]=GameVersion.FR,["leafgreen"]=GameVersion.LG,["diamond"]=GameVersion.D,["pearl"]=GameVersion.P,["platinum"]=GameVersion.Pt,["heartgold"]=GameVersion.HG,["soulsilver"]=GameVersion.SS,["black"]=GameVersion.B,["white"]=GameVersion.W,["black2"]=GameVersion.B2,["white2"]=GameVersion.W2,["x"]=GameVersion.X,["y"]=GameVersion.Y,["omegaruby"]=GameVersion.OR,["alphasapphire"]=GameVersion.AS,["sun"]=GameVersion.SN,["moon"]=GameVersion.MN,["ultrasun"]=GameVersion.US,["ultramoon"]=GameVersion.UM,["letsgopikachu"]=GameVersion.GP,["letsgoeevee"]=GameVersion.GE,["sword"]=GameVersion.SW,["shield"]=GameVersion.SH,["brilliantdiamond"]=GameVersion.BD,["shiningpearl"]=GameVersion.SP,["legendsarceus"]=GameVersion.PLA,["scarlet"]=GameVersion.SL,["violet"]=GameVersion.VL,["legendsza"]=GameVersion.ZA};
+var input=JsonSerializer.Deserialize<Dictionary<string,JsonElement[][]>>(File.ReadAllText(args[0]));Directory.CreateDirectory(args[1]);var str=GameInfo.GetStrings("en");
+Parallel.ForEach(input.Where(g=>g.Key!="other"&&V.ContainsKey(g.Key)),g=>{var ver=V[g.Key];var tr=new SimpleTrainerInfo(ver);var t=GameData.GetPersonal(ver);var res=new SortedDictionary<string,object>();var types=new HashSet<string>();
+ // every species of each rolled line
+ foreach(var sp in g.Value.SelectMany(e=>new[]{e[1].GetInt32(),e[5].GetInt32()}).Distinct().Order()){
+  var l=new HashSet<string>();
+  for(byte f=0;f<Math.Max((byte)1,t[(ushort)sp,0].FormCount);f++){if(!t.IsPresentInGame((ushort)sp,f))continue;
+   var pk=EntityBlank.GetBlank(tr);pk.Species=(ushort)sp;pk.Form=f;pk.CurrentLevel=100;var pi=pk.PersonalInfo;
+   foreach(byte gd in pi.IsDualGender?new byte[]{0,1}:new[]{pi.FixedGender()}){pk.Gender=gd;
+   try{foreach(var x in EncounterMovesetGenerator.GenerateEncounters(pk,tr,Array.Empty<ushort>(),new[]{ver})){if(x.Species!=sp||x is MysteryGift)continue;if(x.Version!=ver&&!x.Version.Contains(ver))continue;
+    var ty=x.GetType();string kind=string.Join(',',new[]{"Type","SlotType","Method","GroundTile","Weather","Area"}.Select(n=>ty.GetProperty(n)).Where(p=>p!=null&&!p.PropertyType.IsArray).Select(p=>{try{return p.GetValue(x)?.ToString();}catch{return "";}}).Where(s=>s!=""&&s!=null&&!s.Contains("PKHeX")));
+    int loc=x is ILocation lo?lo.Location:0;types.Add(ty.Name+":"+kind);
+    var fl=FormConverter.GetFormList((ushort)sp,str.types,str.forms,GameInfo.GenderSymbolASCII,ver.Context);string fn=x.Form<fl.Length?fl[x.Form]:"";string rg=new[]{"Alola","Galar","Hisui","Paldea"}.FirstOrDefault(q=>fn.Contains(q))?.ToLowerInvariant()??(sp==128&&ver.Generation==9&&x.Form>0?"paldea":"");l.Add($"{ty.Name}|{kind}|{loc}|{x.LevelMin}|{rg}|{(loc==0?"":GameInfo.GetLocationName(false,(ushort)loc,pk.Format,ver.Generation,ver))}");}}catch(Exception e){l.Add("ERR "+e.Message);}}}
+  if(l.Count>0)res[sp.ToString()]=l;}
+ var blank=EntityBlank.GetBlank(tr);var names=new SortedDictionary<int,string>();if(ver.Generation>1)for(int i=0;i<65536;i++){if(i>700&&i<2000||i>3100&&i<30000||i>30100&&i<40000||i>40100&&i<60000||i>60100&&i<65535)continue;string n="";try{n=GameInfo.GetLocationName(false,(ushort)i,blank.Format,ver.Generation,ver);}catch{}if(!string.IsNullOrWhiteSpace(n))names[i]=n;}
+ File.WriteAllText($"{args[1]}/{g.Key}.names",JsonSerializer.Serialize(names));
+ File.WriteAllText($"{args[1]}/{g.Key}.json",JsonSerializer.Serialize(res));Console.WriteLine($"{g.Key} species {res.Count} kinds: {string.Join(' ',types.Order())}");});

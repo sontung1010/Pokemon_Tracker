@@ -1,8 +1,11 @@
-// Reads a save file from Generation 1 to 7 and returns what the journal can log. Nothing leaves the page.
+// Reads a save file from Generation 1 to 7 and returns what the journal can log. It can also write a new party into a copy of it. Nothing leaves the page.
 // readSave(bytes, growth rates, (a, b) => are species a and b one family) -> {gen, games:[ids, likeliest first], name, hof:[{date, count, team:[member]}], lost, ms:[milestone ids], party:[member], all:[member]}
 //   badges: one bit per badge or grand trial, in game order (Kanto after Johto); not: goals the save proves are NOT cleared yet; clear: main game beaten; after:'boss': the game made this save right after the win over its strongest trainer
 // member = {i: entry id, n: species, lv, pid, x?: {lv, mv, it, ab, slot, na, g, iv, ev, ml, mt, eg}}   x = the full details shown on the run page
 //   ml: level it was met at, mt: place (number in details.json loc of this generation), eg: 1 if hatched; none of them when it came from an older game
+// The result also has me = {raw: name as the game stores it, id, g: 1 for a girl, n: Pokémon and Eggs in the party} and write(team) -> {bytes, box}: a copy of the whole file where team
+//   ([{b: the PKHeX file's bytes, st: [HP, Atk, Def, SpA, SpD, Spe], lv}]) is the party and the old party sits in free box slots (box: their numbers, 0 for "the current box").
+//   write() refuses (throws "damaged", "mail", "full", "sign") rather than guess: every checksum it is about to renew must be right beforehand.
 // Layouts: pret disassemblies (Gen 1-4), PKHeX (Gen 3-7). Gen 5's Hall of Fame block was worked out from a real save.
 const readSave=(()=>{
 const T1='00707320231564225002676c66585e1d1f686f833b97825a485c7b78097f7200003a5f16104f404b71437a6a6b182f36604c007e007d526d0038563280000000533095000000543c7c9290918434620000002526191a000093948c8d747500001b1c8a8b2728858887864229172e3d3e0d0e0f00553933315700000a0b0c440037612a968f8100005900635b0065246e3569005d3f41111279010349007677000000004d4e1314211e4a898e005100000407050806000000002b2c2d454647',T3=[252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,290,291,292,276,277,285,286,327,278,279,283,284,320,321,300,301,352,343,344,299,324,302,339,340,370,341,342,349,350,318,319,328,329,330,296,297,309,310,322,323,363,364,365,331,332,361,362,337,338,298,325,326,311,312,303,307,308,333,334,360,355,356,315,287,288,289,316,317,357,293,294,295,366,367,368,359,353,354,336,335,369,304,305,306,351,313,314,345,346,347,348,280,281,282,371,372,373,374,375,376,377,378,379,382,383,384,380,381,385,386,358];
@@ -29,7 +32,24 @@ const sum16=(b,from,to)=>{let s=0;for(let i=from;i<to;i+=2)s+=u16(b,i);return s&
 const IV=v=>{const a=[0,5,10,15,20,25].map(s=>v>>>s&31);return[a[0],a[1],a[2],a[4],a[5],a[3]]},EV=(b,o)=>[b[o],b[o+1],b[o+2],b[o+4],b[o+5],b[o+3]]; // saved as HP Atk Def Spe SpA SpD
 const mv=l=>l.filter(Boolean),bit=(b,o,n)=>!!(b[o+(n>>3)]>>(n&7)&1);
 const met=(x,lv,loc,egg)=>{if(loc||lv){x.mt=loc;if(egg)x.eg=1;else x.ml=lv}};
+const w16=(b,o,v)=>{b[o]=v&255;b[o+1]=v>>>8&255},w32=(b,o,v)=>{w16(b,o,v&0xffff);w16(b,o+2,v>>>16)},ORD=[0,1,2,5,3,4]; // stats go in as HP Atk Def Spe SpA SpD
+const shuffle=(b,from,size,k)=>{const o=ORDER[k%24],c=b.slice(from,from+size*4);o.forEach((blk,at)=>b.set(c.subarray(blk*size,blk*size+size),from+at*size))};
+// old party into free slots: slots() yields [box, offset], free(offset) says if one is empty
+const deposit=(n,slots,free,put)=>{const box=[];let k=0;for(const[x,o]of slots){if(k===n)break;if(!free(o))continue;put(k++,o);if(!box.includes(x))box.push(x)}if(k<n)fail('full');return box};
 /* ---------- Generation 1 and 2 ---------- */
+// party and boxes are lists here: count, species, 0xff, then all Pokémon, all trainer names, all nicknames
+function write12(c,gen,P,boxes,team,mail){
+  const S=gen===1?44:48,B=gen===1?33:32,n=c[P],old=[];
+  for(let k=0;k<n;k++){const m=c.slice(P+8+k*S,P+8+k*S+S);if(mail(m[1]))fail('mail');if(gen===1)m[3]=m[0x21];old.push([c[P+1+k],m,c.slice(P+8+6*S+k*11,P+19+6*S+k*11),c.slice(P+74+6*S+k*11,P+85+6*S+k*11)])}
+  const box=[];
+  for(const[x,o]of boxes){if(c[o]>20||c[o+1+c[o]]!==0xff)continue;
+    while(old.length&&c[o]<20){const[s,m,t,nk]=old.shift(),k=c[o]++;c[o+1+k]=s;c[o+2+k]=0xff;c.set(m.subarray(0,B),o+22+k*B);c.set(t,o+22+20*B+k*11);c.set(nk,o+242+20*B+k*11);if(!box.includes(x))box.push(x)}
+  }
+  if(old.length)fail('full');
+  c.fill(0,P,P+140+6*S);c[P]=team.length;c[P+1+team.length]=0xff;
+  team.forEach(({b},k)=>{c[P+1+k]=b[1];c.set(b.subarray(3,3+S),P+8+k*S);c.set(b.subarray(3+S,14+S),P+8+6*S+k*11);c.set(b.subarray(14+S,25+S),P+74+6*S+k*11)});
+  return box;
+}
 const TXT=c=>c>=0x80&&c<0x9a?String.fromCharCode(c-63):c>=0xa0&&c<0xba?String.fromCharCode(c-63):c>=0xf6?String(c-0xf6):({0x7f:' ',0xe8:'.',0xe3:'-',0xba:'é',0xef:'♂',0xf5:'♀'})[c]||'';
 const str=(b,o,n)=>{let s='';for(let i=0;i<n&&b[o+i]!==0x50;i++)s+=TXT(b[o+i]);return s};
 const dvs=v=>{const a=v>>>12,d=v>>>8&15,s=v>>>4&15,c=v&15;return[(a&1)<<3|(d&1)<<2|(s&1)<<1|c&1,a,d,c,c,s]};
@@ -54,7 +74,12 @@ function gen1(b){
   const all=[...party,...list12(b,0x30c0,20,1)||[]],cur=b[0x284c]&127;for(let k=0;k<12;k++)if(k!==cur)all.push(...list12(b,(k<6?0x4000:0x6000)+k%6*0x462,20,1)||[]);
   const yellow=b[0x271c]>0||b[0x29c3]===0x54; // Pikachu's friendship, or the starter
   const n=b[0x284e],hof=hof12(b,0x598,Math.min(n,50),96,1)||[];
-  return{gen:1,games:yellow?['yellow']:['red','blue'],name:str(b,0x2598,10),hof,lost:n>50,party,all,ms:n>1?['e4']:[],not:n===1?['e4']:[],badges:b[0x2602],clear:n>0};
+  return{gen:1,games:yellow?['yellow']:['red','blue'],name:str(b,0x2598,10),hof,lost:n>50,party,all,ms:n>1?['e4']:[],not:n===1?['e4']:[],badges:b[0x2602],clear:n>0,me:{raw:b.slice(0x2598,0x25a3),id:be(b,0x2605,2),g:0,n:b[0x2f2c]},put(c,team){
+    const neg=(a,z)=>{let t=255;for(let i=a;i<z;i++)t=t-c[i]&255;return t},now=c[0x284c]&127,at=k=>(k<6?0x4000:0x6000)+k%6*0x462,l=[[now+1,0x30c0]];
+    if(c[0x284c]&128)for(let k=0;k<12;k++)if(k!==now)l.push([k+1,at(k)]); // the other boxes are only there once a box was changed
+    const box=write12(c,1,0x2f2c,l,team,()=>false);c[0x3523]=neg(0x2598,0x3523);
+    for(const x of box)if(x!==now+1){const k=x-1,z=k<6?0x4000:0x6000;c[z+0x1a4d+k%6]=neg(at(k),at(k)+0x462);c[z+0x1a4c]=neg(z,z+0x1a4c)}
+    return box}};
 }
 function gen2(b){
   const sum=(a,z)=>{let s=0;for(let i=a;i<=z;i++)s+=b[i];return s&0xffff};
@@ -66,7 +91,14 @@ function gen2(b){
   // Red hides when beaten and comes back with the next Hall of Fame, so "hidden after a League win" means beaten
   const F=crystal?0x2600:0x261f,B=crystal?0x23e5:0x23e4,clear=bit(b,F,68),wins=hof.at(-1)?.count||0,ms=[];
   if(b[B+1]===255)ms.push('kanto');if(clear&&bit(b,F,1890))ms.push('boss');if(wins>1)ms.push('e4');
-  return{gen:2,games:crystal?['crystal']:['gold','silver'],name:str(b,0x200b,10),hof,lost:hof.length>0&&hof[0].count>1,party,all,ms,not:wins>1?[]:['e4'],badges:u16(b,B),clear};
+  return{gen:2,games:crystal?['crystal']:['gold','silver'],name:str(b,0x200b,10),hof,lost:hof.length>0&&hof[0].count>1,party,all,ms,not:wins>1?[]:['e4'],badges:u16(b,B),clear,me:{raw:b.slice(0x200b,0x2016),id:be(b,0x2009,2),g:crystal?b[0x3e3d]&1:0,n:b[crystal?0x2865:0x288a]},put(c,team){
+    // the numbered boxes are what the game loads; the copy of the current one is refreshed below
+    const at=k=>(k<7?0x4000:0x6000)+k%7*0x450,l=Array.from({length:14},(_,k)=>(cur+k)%14).map(k=>[k+1,at(k)]);
+    // the game keeps a second copy for emergencies; where it matched the first one, it goes along
+    const twin=crystal?[[0x2009,0x2b83,0x1209]]:[[0x2009,0x222f,0x15c7],[0x222f,0x23d9,0x3d96],[0x23d9,0x2856,0xc6b],[0x2856,0x288a,0x7e39],[0x288a,0x2d69,0x10e8]],same=twin.every(([a,z,t])=>{for(let i=a;i<z;i++)if(c[i]!==c[t+i-a])return false;return true});
+    const box=write12(c,2,crystal?0x2865:0x288a,l,team,i=>i===0x9e||i>0xb4&&i<0xbe);if(box.includes(cur+1))c.copyWithin(crystal?0x2d10:0x2d6c,at(cur),at(cur)+0x44e);let t=0;const end=crystal?0x2b83:0x2d69;for(let i=0x2009;i<end;i++)t+=c[i];w16(c,crystal?0x2d0d:0x2d69,t);
+    if(same){for(const[a,z,q]of twin)c.copyWithin(q,a,z);w16(c,crystal?0x1f0d:0x7e6d,t)}
+    return box}};
 }
 /* ---------- Generation 3 ---------- */
 function mon3(r,off,party){
@@ -101,7 +133,16 @@ function gen3(b){
   const bg={rs:0x807,e:0x867,frlg:0x820}[kind];let badges=0;for(let k=0;k<8;k++)if(flag(bg+k))badges|=1<<k;
   const T=c=>c>=0xbb&&c<=0xd4?String.fromCharCode(c-122):c>=0xd5&&c<=0xee?String.fromCharCode(c-116):c>=0xa1&&c<=0xaa?String(c-0xa1):({0:' ',0xad:'.',0xae:'-',0xb5:'♂',0xb6:'♀',0x1b:'é'})[c]||'';
   let name='';for(let i=0;i<7&&sm[i]!==255;i++)name+=T(sm[i]);
-  return{gen:3,games,name,hof,lost:hof.length===50,party,all,ms,not,badges,clear:flag({rs:0x804,e:0x864,frlg:0x82c}[kind])};
+  return{gen:3,games,name,hof,lost:hof.length===50,party,all,ms,not,badges,clear:flag({rs:0x804,e:0x864,frlg:0x82c}[kind]),me:{raw:sm.slice(0,7),id,g:sm[8]&1,n},put(out,team){
+    const L=lg.slice(),Q=pc.slice();
+    const add=(k,z)=>{let t=0;for(let i=0;i<z;i+=4)t=t+u32(out,c.s[k]+i)>>>0;return(t>>>16)+(t&0xffff)&0xffff},LEN=[[0x890,0xf24,0xf2c],[0xf80],[0xf80],[0xf80],[0xc40,0xee8,0xf08],...Array(8).fill([0xf80]),[0x7d0]],used=LEN.map((l,k)=>l.find(z=>add(k,z)===u16(out,c.s[k]+0xff6)));
+    for(let k=0;k<n;k++){const q=L.slice(P+4+k*100,P+84+k*100),key=(u32(q,0)^u32(q,4))>>>0;for(let i=32;i<80;i++)q[i]^=key>>>(i%4*8)&255;unshuffle(q,32,12,u32(q,0)%24);const it=u16(q,34);if(it>120&&it<133)fail('mail')}
+    const now=Q[0]%14,box=deposit(n,function*(){for(let x=0;x<14;x++)for(let k=0;k<30;k++)yield[(now+x)%14+1,4+((now+x)%14*30+k)*80]}(),o=>Q.subarray(o,o+80).every(v=>!v)||!u32(Q,o)&&!u32(Q,o+4),(k,o)=>Q.set(L.subarray(P+4+k*100,P+84+k*100),o));
+    L.fill(0,P+4,P+604);w32(L,P,team.length);
+    team.forEach(({b,st,lv},k)=>{const q=new Uint8Array(100),pid=u32(b,0);q.set(b.subarray(0,80));w16(q,28,sum16(q,32,80));shuffle(q,32,12,pid%24);const key=(pid^u32(q,4))>>>0;for(let i=32;i<80;i++)q[i]^=key>>>(i%4*8)&255;
+      q[84]=lv;q[85]=255;w16(q,86,st[0]);ORD.forEach((j,z)=>w16(q,88+z*2,st[j]));L.set(q,P+4+k*100)});
+    for(let k=1;k<14;k++){out.set(k<5?L.subarray((k-1)*0xf80,k*0xf80):Q.subarray((k-5)*0xf80,(k-4)*0xf80),c.s[k]);w16(out,c.s[k]+0xff6,add(k,used[k]))}
+    return box}};
 }
 /* ---------- Generation 4 and 5 ---------- */
 function mon45(r,off,gen,party){
@@ -111,6 +152,15 @@ function mon45(r,off,gen,party){
   const f=b[0x40],lv=party?b[0x8c]:level(s,u32(b,0x10)),x={lv,mv:mv([0,2,4,6].map(k=>u16(b,0x28+k))),ab:b[0x15],na:gen===5?b[0x41]:pid%25,iv:IV(iv),ev:EV(b,0x18),g:f&4?0:f&2?2:1};if(u16(b,0xa))x.it=u16(b,0xa);
   const ver=b[0x5f],egg=gen===4&&u16(b,0x44)||u16(b,0x7e);if(gen===4?ver>6&&ver<13&&ver!==9:ver>19&&ver<24)met(x,b[0x84]&127,gen===4&&u16(b,0x46)||u16(b,0x80),egg&&egg!==0xffff&&!(b[0x84]&127)|(egg>=2000&&gen===4&&egg<2003)|(gen===5&&egg===60002));
   return{i:entry(s,f>>3),n:s,lv,pid,ver:b[0x5f],tid:u32(b,0xc),x,st:party?[0x90,0x92,0x94,0x98,0x9a,0x96].map(k=>u16(b,k)):null};
+}
+// one Pokémon as the game stores it, from PKHeX's bytes; no team member: an empty slot
+const shut45=(t,gen)=>{const q=new Uint8Array(gen===4?236:220);if(t){const{b,st,lv}=t;q.set(b.subarray(0,136));w16(q,6,sum16(q,8,136));q[0x8c]=lv;w16(q,0x8e,st[0]);ORD.forEach((j,z)=>w16(q,0x90+z*2,st[j]))}
+  const pid=u32(q,0);shuffle(q,8,32,(pid>>>13&31)%24);crypt(q,8,136,u16(q,6));crypt(q,136,q.length,pid);return q};
+const open45=(c,o)=>{const q=c.slice(o,o+136);if(!u32(q,0)&&!u16(q,6))return[0,0];crypt(q,8,136,u16(q,6));unshuffle(q,8,32,(u32(q,0)>>>13&31)%24);return[u16(q,8),u16(q,10)]};
+function party45(c,gen,P,team,slots){
+  const Z=gen===4?236:220,n=c[P-4],old=[];for(let k=0;k<n;k++){const it=open45(c,P+k*Z)[1];if(it>136&&it<149)fail('mail');old.push(c.slice(P+k*Z,P+k*Z+136))}
+  const box=deposit(n,slots,o=>!open45(c,o)[0],(k,o)=>c.set(old[k],o));
+  for(let k=0;k<6;k++)c.set(shut45(team[k],gen),P+k*Z);c[P-4]=team.length;return box;
 }
 const u16str=(b,o,n)=>{let s='';for(let i=0;i<n;i++){const c=u16(b,o+i*2);if(c===0xffff||!c)break;s+=String.fromCharCode(c)}return s};
 const g4char=c=>c>=0x12b&&c<=0x144?String.fromCharCode(c-0x12b+65):c>=0x145&&c<=0x15e?String.fromCharCode(c-0x145+97):c>=0x121&&c<=0x12a?String(c-0x121):c===0x1de?' ':'';
@@ -141,7 +191,10 @@ function gen4(b){
     // HeartGold and SoulSilver save by themselves after Red as after the League, but only the League goes into the Hall of Fame. Flag 0x966 stays on until that save is continued
     const end=h.hof.at(-1)?.team||[],after=id==='hgss'&&ms.includes('boss')&&bit(b,F,0x966)&&!(party.length===end.length&&party.every((m,k)=>m.pid===end[k].pid&&m.lv===end[k].lv));
     let name='';for(let i=0;i<8;i++){const c=u16(b,base+tr+i*2);if(c===0xffff)break;name+=g4char(c)}
-    return{gen:4,games,name,...h,party,all,ms,not,...(after&&{after:'boss'}),badges:b[base+tr+0x1a]|(id==='hgss'?b[base+tr+0x1f]<<8:0),clear:wins>0};
+    return{gen:4,games,name,...h,party,all,ms,not,...(after&&{after:'boss'}),badges:b[base+tr+0x1a]|(id==='hgss'?b[base+tr+0x1f]<<8:0),clear:wins>0,me:{raw:b.slice(base+tr,base+tr+16),id:tid,g:b[base+tr+0x18]&1,n},put(c,team){
+      const foot=id==='hgss'?0x10:0x14,S0=half+st,chk=[[base,size],[S0,sz]];for(const[o,z]of chk)if(crc(c,o,o+z-foot)!==u16(c,o+z-2))fail('damaged');
+      const box=party45(c,4,base+P,team,function*(){for(let x=0;x<18;x++)for(let k=0;k<30;k++)yield[x+1,S0+(id==='hgss'?x*0x1000:4+x*0xff0)+k*136]}());
+      for(const[o,z]of chk)w16(c,o+z-2,crc(c,o,o+z-foot));return box}};
   }
   return null;
 }
@@ -152,9 +205,29 @@ function gen5(b){
   const all=[...party];for(let x=0;x<24;x++)for(let k=0;k<30;k++){const m=mon45(b,0x400+x*0x1000+k*136,5);if(m)all.push(m)}
   const two=v[0].endsWith('2'),H=two?0x74000:0x7c800,h=u32(b,H+0x1554)<15?ring(b,H,15,649):{hof:[],lost:false};
   const clear=bit(b,two?0x1ff00+0x35e:0x20100+0x27c,2400),wins=h.hof.at(-1)?.count||0;
-  return{gen:5,games:v,name:u16str(b,0x19404,7),...h,party,all,ms:wins>1?['e4']:[],not:wins>1?[]:['e4'],badges:b[(two?0x21100:0x21200)+4],clear};
+  return{gen:5,games:v,name:u16str(b,0x19404,7),...h,party,all,ms:wins>1?['e4']:[],not:wins>1?[]:['e4'],badges:b[(two?0x21100:0x21200)+4],clear,me:{raw:b.slice(0x19404,0x19414),id:u32(b,0x19414),g:b[0x19421]&1,n},put(c,team){
+    // every block has a checksum behind it and once more in a table, which has one of its own
+    const M=two?0x25f00:0x23f00,tz=two?0x94:0x8c,te=M+(two?0xa2:0x9a),bl=k=>k===26?[0x18e00,0x534]:[0x400+(k-1)*0x1000,0xff0],good=k=>{const[o,z]=bl(k),v=crc(c,o,o+z);return v===u16(c,o+z+2)&&v===u16(c,M+k*2)},renew=k=>{const[o,z]=bl(k),v=crc(c,o,o+z);w16(c,o+z+2,v);w16(c,M+k*2,v)};
+    if(!good(26)||crc(c,M,M+tz)!==u16(c,te))fail('damaged');
+    const box=party45(c,5,0x18e08,team,function*(){for(let x=0;x<24;x++)if(good(x+1))for(let k=0;k<30;k++)yield[x+1,0x400+x*0x1000+k*136]}());
+    for(const k of[26,...box])renew(k);w16(c,te,crc(c,M,M+tz));return box}};
 }
 /* ---------- Generation 6 and 7 ---------- */
+function crc7(b,a,z){let c=0xffff;for(let i=a;i<z;i++){c^=b[i];for(let k=0;k<8;k++)c=c&1?c>>>1^0xa001:c>>>1}return~c&0xffff}
+// Sun to Ultra Moon also sign the list of checksums and refuse a save where the signature is wrong. As PKHeX does it: hash, AES, RSA
+const HEX=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),DER='307c300d06092a864886f70d0101010500036b003068026100b61e192091f90a8f76a6eaaa9a3ce58c863f39ae253f037816f5975854e07a9a456601e7c94c29759fe155c064eddfa111443f81ef1a428cf6cd32f9dac9d48e94cfb3f690120e8e6b9111addaf11e7c96208c37c0143ff2bf3d7e831141a9730203010001',EXP7='00775455668fff3cba3026c2d0b26b8085895958341157aeb03b6b0495ee57803e2186eb6cb2eb62a71df18a3c9c6579077670961b3a6102dabe5a194ab58c3250aed597fc78978a326db1d7b28dcccb2a3e014edbd397ad33b8f28cd525054251';
+async function sign(c){
+  const su=globalThis.crypto?.subtle;if(!su)fail('sign');const us=c.length===0x6cc00,T=c.length-0x200,at=(us?0x6c000:0x6ba00)+0x100,d=new Uint8Array(0x80),sha=async(n,x)=>new Uint8Array(await su.digest(n,x));
+  d.set(await sha('SHA-256',c.slice(T,T+(us?0x150:0x140))));d.set((await sha('SHA-1',d.slice(0,0x78))).subarray(0,8),0x78);
+  const key=await su.importKey('raw',(await sha('SHA-1',new Uint8Array([...HEX(DER),...d.subarray(0,0x20)]))).slice(0,16),'AES-CBC',false,['encrypt']),aes=async x=>new Uint8Array(await su.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,x)).slice(0,16),xor=(x,y)=>x.map((v,i)=>v^y[i]);
+  const s=Array.from({length:6},(_,k)=>d.slice(0x20+k*16,0x30+k*16));let t=new Uint8Array(16);
+  for(let k=0;k<6;k++)t=s[k]=await aes(xor(s[k],t));
+  t=xor(t,s[0]);const sub=t.map((v,i)=>v<<1|(t[i+1]||0)>>>7);if(t[0]&128)sub[15]^=0x87;for(let k=0;k<6;k++)s[k]=xor(s[k],sub);
+  t=new Uint8Array(16);for(let k=5;k>=0;k--){const e=s[k];s[k]=xor(await aes(e),t);t=e}
+  const big=x=>BigInt('0x'+[...x].map(v=>v.toString(16).padStart(2,'0')).join('')),raw=new Uint8Array(96);s.forEach((x,k)=>raw.set(x,k*16));raw[0]&=127;
+  let m=big(raw),e=BigInt('0x'+EXP7),o=1n;const N=big(HEX(DER).slice(0x18,0x79));for(;e;e>>=1n){if(e&1n)o=o*m%N;m=m*m%N}
+  d.set(HEX(o.toString(16).padStart(192,'0')),0x20);c.set(d,at);
+}
 function mon67(r,off,party,lo){ // lo: first game of the save's generation
   const b=r.slice(off,off+(party?260:232)),ec=u32(b,0);if(!ec&&!u16(b,6))return null;const chk=u16(b,6);
   crypt(b,8,232,ec);if(party)crypt(b,232,260,ec);unshuffle(b,8,56,(ec>>>13&31)%24);if(sum16(b,8,232)!==chk)return false;
@@ -180,7 +253,16 @@ function gen67(b){
     if(wins<2)not.push('e4');else if(!ao)ms.push('e4')}
   else{const us=ver>31,F=n=>bit(b,(us?0x1e00:0x1c00)+0x7d0,n);clear=F(us?4060:3100);badges=u32(b,(us?0x4400:0x4000)+8)>>>5&15; // stamps for the four grand trials
     (us?[3392,3393,3394,3395,3437,3441,3445,3453,3454,3455,3513,3514,3515,3516,3680,3683]:[2432,2433,2434,2435,2436,2477,2481,2485,2493,2494,2495,2553,2554,2555,2556,2557]).some(F)?ms.push('e4'):F(185)||not.push('e4')}
-  return{gen,games:[g],name:u16str(b,me+(gen===6?0x48:0x38),12),hof,lost,party,all,ms,not,badges,clear};
+  const nm=me+(gen===6?0x48:0x38);
+  return{gen,games:[g],name:u16str(b,nm,12),hof,lost,party,all,ms,not,badges,clear,me:{raw:b.slice(nm,nm+26),id:u32(b,me),g:b[me+5]&1,n},async put(c,team){
+    const T=c.length-0x200,blocks=[];if(u32(c,T+0x10)!==0x42454546)fail('damaged');for(let o=0,e=T+0x14;e<c.length&&o<T;e+=8){const z=u32(c,e);if(!z)break;blocks.push([o,z,e+6]);o+=z+0x1ff&~0x1ff}
+    const sum=gen===6?crc:crc7,mine=[P,B].map(p=>blocks.find(([o,z])=>p>=o&&p<o+z));if(mine.some(q=>!q||sum(c,q[0],q[0]+q[1])!==u16(c,q[2])))fail('damaged');
+    const species=o=>{const q=c.slice(o,o+232);if(!u32(q,0)&&!u16(q,6))return 0;crypt(q,8,232,u32(q,0));unshuffle(q,8,56,(u32(q,0)>>>13&31)%24);return u16(q,8)};
+    const old=[];for(let k=0;k<n;k++)old.push(c.slice(P+k*260,P+k*260+232));
+    const box=deposit(n,function*(){for(let k=0;k<boxes*30;k++)yield[(k/30|0)+1,B+k*232]}(),o=>!species(o),(k,o)=>c.set(old[k],o));
+    for(let k=0;k<6;k++){const q=new Uint8Array(260),t=team[k];if(t){q.set(t.b.subarray(0,232));w16(q,6,sum16(q,8,232));q[0xec]=t.lv;w16(q,0xf0,t.st[0]);ORD.forEach((j,z)=>w16(q,0xf2+z*2,t.st[j]))}
+      const ec=u32(q,0);shuffle(q,8,56,(ec>>>13&31)%24);crypt(q,8,232,ec);crypt(q,232,260,ec);c.set(q,P+k*260)}
+    c[P+0x618]=team.length;for(const q of mine)w16(c,q[2],sum(c,q[0],q[0]+q[1]));if(gen===7)await sign(c);return box}};
 }
 /* ---------- entry ---------- */
 return(bytes,growth,kin=()=>true)=>{
@@ -199,6 +281,7 @@ return(bytes,growth,kin=()=>true)=>{
     if(c){m.x=c.x;m.now=c.i;if(c.i.includes('-')&&c.n===m.n)m.i=c.i;if(m.pid===-1)m.pid=c.pid}
     else if(m.mv?.length)m.x={mv:m.mv,...(m.it&&{it:m.it})};
   }
+  const put=r.put;delete r.put;r.write=async team=>{const c=b.slice(),box=await put(c,team),out=bytes.slice();out.set(c);return{bytes:out,box}};
   return r;
 };
 })();
