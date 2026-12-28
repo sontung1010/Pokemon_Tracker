@@ -1,7 +1,7 @@
 """Build the in-process libmgba binding (cffi).
 
-Compiles `game/_mgba_native` against the libmgba that ../setup.sh builds
-(in ../mgba). Run once to (re)generate the extension:
+Compiles `game/_mgba_native` against the libmgba that ../setup/setup.sh builds
+(in ../setup/mgba). Run once to (re)generate the extension:
 
     python -m game._mgba_build
 
@@ -16,7 +16,7 @@ import os
 import cffi
 
 # Override with MGBA_PREFIX if libmgba lives elsewhere.
-PREFIX = os.environ.get("MGBA_PREFIX") or os.path.abspath(os.path.join(os.path.dirname(__file__), "../../mgba"))
+PREFIX = os.environ.get("MGBA_PREFIX") or os.path.abspath(os.path.join(os.path.dirname(__file__), "../../setup/mgba"))
 INCLUDE = os.path.join(PREFIX, "include")
 LIBDIR = os.path.join(PREFIX, "lib")
 

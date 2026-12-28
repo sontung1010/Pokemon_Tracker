@@ -21,11 +21,11 @@ deterministic). This is the only backend.
 
 | Component | Location | Notes |
 |-----------|----------|-------|
-| libmgba | `../mgba` (0.10.5, built by `../setup.sh`; override with `MGBA_PREFIX`) | Provides the core + headers the binding builds against |
+| libmgba | `../setup/mgba` (0.10.5, built by `../setup/setup.sh`; override with `MGBA_PREFIX`) | Provides the core + headers the binding builds against |
 | Binding source | `game/_mgba_build.py` | cffi builder → `game/_mgba_native*.so` (gitignored) |
 | Native client | `game/mgba_core.py` (`NativeMGBAClient`) | The emulator client: reads/writes memory, steps frames, presses buttons |
 | LeafGreen ROM | `ROM_PATH` in `.env`, normally in `../roms/` | **US v1.1**, 16 MB. The ROM addresses in the code are those of v1.1 |
-| LLM | `MODEL_NAME` + `LLM_BASE_URL`/`LLM_API_KEY` in `.env` — a tool-capable model | Ollama on port 11434, started by `../start-model.sh`; any OpenAI-compatible endpoint works |
+| LLM | `MODEL_NAME` + `LLM_BASE_URL`/`LLM_API_KEY` in `.env` — a tool-capable model | Ollama on port 11434, started by `../setup/start-model.sh`; any OpenAI-compatible endpoint works |
 
 Build the binding once (or after upgrading libmgba):
 ```sh
@@ -63,7 +63,7 @@ The framebuffer is 32-bit color, laid out `[R,G,B,pad]` (RGBX) per pixel.
 Pokemon_LeafGreen.gba
         │
    ┌───────────────────────────────────────────────────────┐
-   │  libmgba (../mgba)   ──cffi──►  game/_mgba_native.so  │   in-process,
+   │  libmgba (../setup/mgba)   ──cffi──►  game/_mgba_native.so  │   in-process,
    │                                 game/mgba_core.py     │   ~50× realtime
    └───────────────────────────────────────────────────────┘
         │
@@ -296,11 +296,11 @@ heals — printed at the end of a run (`events.stats_line()`), stored in the eva
 
 **Two steps:**
 ```
-1. The model: ../start-model.sh (Ollama)
+1. The model: ../setup/start-model.sh (Ollama)
 2. source .venv/bin/activate && python main.py        (../play.sh does both, and opens the window)
 ```
 main.py loads the ROM (`ROM_PATH`) in-process. No GUI, no Lua, no HTTP.
-First time only: `../setup.sh`.
+First time only: `../setup/setup.sh`.
 
 Run controls (env vars): `START_FROM_SAVE=<path.sav>` boots from a
 battery save and drives to "Continue" (real gameplay instead of the new-game

@@ -17,7 +17,7 @@ import os
 
 import cffi
 
-PREFIX = os.environ.get("MGBA_PREFIX") or os.path.abspath(os.path.join(os.path.dirname(__file__), "../../mgba"))
+PREFIX = os.environ.get("MGBA_PREFIX") or os.path.abspath(os.path.join(os.path.dirname(__file__), "../../setup/mgba"))
 INCLUDE = os.path.join(PREFIX, "include")
 LIBDIR = os.path.join(PREFIX, "lib")
 

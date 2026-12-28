@@ -5,7 +5,7 @@ Một agent AI tự chơi Pokémon LeafGreen bằng đội hình của bạn, th
 ## Chạy
 
 ```sh
-./setup.sh                  # một lần đầu trên máy mới: mGBA, thư viện Python, Ollama, model
+./setup/setup.sh            # một lần đầu trên máy mới: mGBA, thư viện Python, Ollama, model
 ./play.sh doi-cua-toi.sav   # chơi từ file save (file gốc không bao giờ bị sửa, agent chơi trên bản sao)
 ./play.sh new               # ván mới
 ./play.sh resume            # chơi tiếp chỗ đang dở
@@ -25,7 +25,7 @@ Game chỉ chạy khi bạn đã bấm **Tiếp tục** và cửa sổ đang m�
 | `player/logs/` | Dữ liệu từng lượt chơi (xem phần dưới) |
 | `dashboard/` | Cửa sổ xem game, đội hình và nhật ký |
 | `roms/`, `saves/` | Chép ROM và file save của bạn vào đây. GitHub chỉ giữ thư mục rỗng |
-| `models/`, `ollama/`, `mgba/` | Do `setup.sh` tạo ra, không đưa lên GitHub |
+| `setup/` | Cài đặt và khởi động model. `setup.sh` tạo ra `models/`, `ollama/`, `mgba/` ở trong này; GitHub không giữ ba thư mục đó |
 
 ROM phải là **LeafGreen bản US v1.1**.
 

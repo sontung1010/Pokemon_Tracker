@@ -1,4 +1,4 @@
-# Chỉ những gì tải lại được, có bản quyền, hoặc riêng của máy này mới bị bỏ qua. ./setup.sh dựng lại phần còn thiếu.
+# Chỉ những gì tải lại được, có bản quyền, hoặc riêng của máy này mới bị bỏ qua. setup/setup.sh dựng lại phần còn thiếu.
 
 # Thư mục giữ lại, file bên trong thì không
 /roms/*
@@ -8,10 +8,10 @@
 !/saves/.gitkeep
 !/player/saves/.gitkeep
 
-# Tải hoặc build lại bằng setup.sh
-/mgba/
-/ollama/
-/models/
+# Tải hoặc build lại bằng setup/setup.sh
+/setup/mgba/
+/setup/ollama/
+/setup/models/
 /train*.jsonl
 /player/.venv/
 /player/game/_mgba_native*

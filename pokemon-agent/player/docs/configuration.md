@@ -8,7 +8,7 @@ Booleans accept `true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off` (any case). A va
 
 | Variable | Default | Description |
 |---|---|---|
-| `ROM_PATH` | — | Path to your LeafGreen `.gba` (**US v1.1**, `AGB-BPGE`). `../setup.sh` fills it in with the ROM it finds in `../roms/`. |
+| `ROM_PATH` | — | Path to your LeafGreen `.gba` (**US v1.1**, `AGB-BPGE`). `../setup/setup.sh` fills it in with the ROM it finds in `../roms/`. |
 | `START_NEW_GAME` | off | Boot to the title screen with no save; the model starts the game itself with `quest('new_game')`. Takes precedence over the two below. |
 | `START_FROM_SAVE` | — | A battery `.sav` to load and "Continue" into. |
 | `SAVE_IN_PLACE` | on | `python main.py` writes in-game saves (`save_game`) through to `START_FROM_SAVE`. Off = boot from a throw-away copy, the file is never touched. Evals, tests and scripted runs always use a copy. |
@@ -97,7 +97,7 @@ See [models](models.md) for how to choose and size a model.
 
 | Variable | Used by | Description |
 |---|---|---|
-| `MGBA_PREFIX` | `python -m game._mgba_build` | libmgba install prefix (default `../mgba`). |
+| `MGBA_PREFIX` | `python -m game._mgba_build` | libmgba install prefix (default `../setup/mgba`). |
 | `LIVE_DIR` | live tests, `tools/live_suite.py` | Where the live-test fixtures live (default `saves/live/`). |
 | `EVAL_START_SAVE` | `python -m evals` | The `.sav` the eval scenarios boot from. |
 | `RUN_NAV_EVALS` | `tests/test_nav_scenarios.py` | `1` to enable the LLM-free navigation scenarios (they boot a real emulator). |

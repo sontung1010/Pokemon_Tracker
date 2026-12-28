@@ -19,7 +19,7 @@ try:
 except ImportError as e:  # pragma: no cover
     raise ImportError(
         "game._mgba_native is not built. Run:  python -m game._mgba_build\n"
-        "(or run ../setup.sh, which builds libmgba too)"
+        "(or run ../setup/setup.sh, which builds libmgba too)"
     ) from e
 
 # GBA key bit positions (from libmgba's enum GBAKey).

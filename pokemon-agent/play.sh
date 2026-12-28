@@ -29,8 +29,8 @@ case "${1:-}" in
      export START_FROM_SAVE="$here/saves/$name"; echo "Playing on a copy: $START_FROM_SAVE" ;;
 esac
 up() { curl -sf http://127.0.0.1:11434/api/version >/dev/null; }
-up || { echo "Starting the model..."; nohup setsid "$here/start-model.sh" > "$here/ollama/serve.log" 2>&1 < /dev/null & for _ in $(seq 30); do up && break; sleep 1; done; }
-up || { echo "The model did not start: see $here/ollama/serve.log"; exit 1; }
+up || { echo "Starting the model..."; nohup setsid "$here/setup/start-model.sh" > "$here/setup/ollama/serve.log" 2>&1 < /dev/null & for _ in $(seq 30); do up && break; sleep 1; done; }
+up || { echo "The model did not start: see $here/setup/ollama/serve.log"; exit 1; }
 # After the computer has slept, the NVIDIA driver may refuse CUDA: the model then runs on the CPU, many times slower
 if command -v nvidia-smi >/dev/null && ! python3 -c 'import ctypes, sys; sys.exit(ctypes.CDLL("libcuda.so.1").cuInit(0) != 0)' 2>/dev/null; then
   echo "Card đồ họa chưa dùng được (thường do máy vừa ngủ dậy), agent sẽ rất chậm. Sửa: sudo rmmod nvidia_uvm && sudo modprobe nvidia_uvm, rồi khởi động lại model (hoặc khởi động lại máy)."

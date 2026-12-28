@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Dựng mọi thứ không có trên GitHub: mGBA, thư viện Python, Ollama, model, file .env.
-# ./setup.sh   chạy lại bao nhiêu lần cũng được: phần nào có rồi thì bỏ qua.
+# setup/setup.sh   chạy lại bao nhiêu lần cũng được: phần nào có rồi thì bỏ qua.
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")"; here="$PWD"
+cd "$(dirname "$(readlink -f "$0")")"; here="$PWD"; root="$(dirname "$here")"
 MGBA=0.10.5
 OLLAMA=0.40.26
 MODEL=mimo-v2.6:9b
@@ -22,14 +22,14 @@ if [ ! -e mgba/lib/libmgba.so ]; then
   cmake --install "$tmp/build" >> "$tmp/log"
 fi
 
-if [ ! -x player/.venv/bin/python ]; then
+if [ ! -x "$root/player/.venv/bin/python" ]; then
   echo "== Thư viện Python"
-  uv venv -q --python 3.12 player/.venv
-  uv pip install -q --python player/.venv/bin/python -r player/requirements.txt -r player/requirements-test.txt
+  uv venv -q --python 3.12 "$root/player/.venv"
+  uv pip install -q --python "$root/player/.venv/bin/python" -r "$root/player/requirements.txt" -r "$root/player/requirements-test.txt"
 fi
-if ! ls player/game/_mgba_native*.so >/dev/null 2>&1; then
+if ! ls "$root"/player/game/_mgba_native*.so >/dev/null 2>&1; then
   echo "== Cầu nối Python với mGBA"
-  (cd player; .venv/bin/python -m game._mgba_build >/dev/null)
+  (cd "$root/player"; .venv/bin/python -m game._mgba_build >/dev/null)
 fi
 
 if [ ! -x ollama/bin/ollama ]; then
@@ -44,9 +44,9 @@ if [ ! -e "models/blobs/sha256-$MODEL_SHA" ]; then
   [ -e "models/blobs/sha256-$MODEL_SHA" ] || echo "Lưu ý: $MODEL trên mạng đã đổi, không còn đúng bản từng dùng ở đây."
 fi
 
-if [ ! -e player/.env ]; then
-  rom="$(find roms -name '*.gba' | head -1)"
-  sed "s#^ROM_PATH=.*#ROM_PATH=\"${rom:+$here/$rom}\"#" player/.env.example > player/.env
+if [ ! -e "$root/player/.env" ]; then
+  rom="$(find "$root/roms" -name '*.gba' | head -1)"
+  sed "s#^ROM_PATH=.*#ROM_PATH=\"$rom\"#" "$root/player/.env.example" > "$root/player/.env"
   [ -n "$rom" ] || echo "Chép ROM LeafGreen (US, v1.1) vào roms/ rồi ghi đường dẫn vào ROM_PATH trong player/.env."
 fi
 echo "Xong. Chạy: ./play.sh <file .sav>  hoặc  ./play.sh new"

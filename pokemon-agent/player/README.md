@@ -63,7 +63,7 @@ That makes runs fast (~50× real time, headless), reproducible (deterministic fr
 
 ## Quickstart
 
-[`../setup.sh`](../setup.sh) builds libmgba and the bindings, makes `.venv`, fetches the model and writes `.env`; [`../play.sh`](../play.sh) starts the agent and its window. By hand, from this folder:
+[`../setup/setup.sh`](../setup/setup.sh) builds libmgba and the bindings, makes `.venv`, fetches the model and writes `.env`; [`../play.sh`](../play.sh) starts the agent and its window. By hand, from this folder:
 
 ```sh
 source .venv/bin/activate
