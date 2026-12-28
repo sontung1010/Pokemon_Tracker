@@ -1,0 +1,57 @@
+{
+  "session_count": 2,
+  "badges_earned": 0,
+  "gyms_beaten": [],
+  "pokemon_caught": 5,
+  "towns_visited": [
+    "Pallet Town",
+    "Viridian City"
+  ],
+  "milestones": [
+    "starter_chosen",
+    "national_dex",
+    "delivered_oaks_parcel"
+  ],
+  "starter": null,
+  "gym_fought": [
+    1422
+  ],
+  "run_mode": "hall_of_fame",
+  "nuzlocke_id": "",
+  "total_battles": 27,
+  "battles_won": 21,
+  "battles_lost": 0,
+  "battles_fled": 1,
+  "battles_caught": 5,
+  "beat_losses": {},
+  "main_team": [
+    576934628,
+    1780079603,
+    99160240,
+    3166725053,
+    3887567213,
+    120489178
+  ],
+  "helper_wanted": "",
+  "boss_levels": [],
+  "hof_before_rematch": null,
+  "league_losses": 0,
+  "league_ending": false,
+  "saved_badges": 0,
+  "saved_battles": 26,
+  "gym_losses": {},
+  "hidden_taken": [],
+  "pc_visited": [
+    "3,1",
+    "3,2"
+  ],
+  "model_milestones": [
+    "delivered_oaks_parcel"
+  ],
+  "partner_species": [],
+  "dex_owned": 5,
+  "achievements": 5,
+  "achievement_points": 9,
+  "ra_latched": [],
+  "shop_broke_at": null
+}

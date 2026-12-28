@@ -1,0 +1,205 @@
+"""The player's own rules. ../rules.md goes into every prompt; the switches below are enforced in code (set them in .env).
+
+LOCK_TEAM=true      no swapping, and no catching but for DEX_CATCH. If the save has no National Pokédex, catching opens again after the first Hall of Fame (the Sevii story asks for 60 species): catches go to the PC.
+DEX_CATCH=true      with a locked team, new species may still be caught until 50 are owned: Oak's aides pay with the Amulet Coin (40) and the Exp. Share (50). They stay in the PC.
+BATTLE_ITEMS=false  no Bag item during a battle.
+LEVEL_CAP=true      nobody trains past the next boss's ace, and no advice to train before a boss has been lost to.
+NO_PACING=true      no walking up and down in grass for experience, until the same boss has been lost to twice.
+POST_GAME=true      the run goes on after the first Hall of Fame until the Elite Four and Blue are beaten again with their stronger teams."""
+import os
+from pathlib import Path
+
+PATH = Path(os.environ.get("RULES_FILE") or Path(__file__).resolve().parents[2] / "rules.md")
+LESSONS = PATH.with_name("experience.md")            # what the player taught or a run learned: also the text for later training
+LOCKED = "The player has locked the team: no swapping, and nothing to catch here. Go on with the Pokémon you have."
+DEX_GOAL = 50                                       # species caught for the last aide's gift, the Exp. Share
+_main: set = set()                                  # the player's six, by personality value (journal: main_team)
+_losses = 0                                         # times the next boss was lost to (set by block())
+_wanted = ""                                       # the HM move a helper is still to be caught for
+_caught = 0                                         # set by block()
+NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
+CHAMPION_ACE, REMATCH_ACE = 63, 75                  # Blue's best Pokémon, first time and rematch (read from the ROM)
+FLAG_NETWORK_MACHINE = 0x844                        # the last Sevii Islands step: the League's stronger teams are open
+_cleared = False                                    # set by block() from the journal, for the callers that have no journal at hand
+
+
+def _on(name: str, default: str = "") -> bool:
+    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
+def team_locked() -> bool:
+    return _on("LOCK_TEAM") and not _cleared
+
+
+def dex_catch() -> bool:
+    """May a locked team still catch NEW species (for the aides' gifts)? They go to the PC because the party is full."""
+    return _on("DEX_CATCH") and _caught < DEX_GOAL
+
+
+def no_pacing() -> bool:
+    """No grind() in the grass: the player fights what turns up on the way. Two losses to the same boss open it as the last resort."""
+    return _on("NO_PACING") and _losses < 2
+
+
+def legendary(species: int) -> bool:
+    from knowledge.one_shot import LEGENDS, ROAMERS
+    return species in LEGENDS or species in ROAMERS
+
+
+def always_catch(foe) -> bool:
+    """Shiny and legendary Pokémon are caught whatever the other rules say; they go to the PC."""
+    return bool(getattr(foe, "is_shiny", False)) or legendary(foe.species_id)
+
+
+def gym_run(ltm, party) -> bool:
+    """Close to the cap: go straight to the boss, round the trainers (knowledge.cap_plan)."""
+    from knowledge.cap_plan import gym_run as ready
+    return ready([p.level for p in party if not is_helper(p)], cap(ltm)[0])
+
+
+def swaps_locked() -> bool:
+    return _on("LOCK_TEAM")
+
+
+def no_battle_items() -> bool:
+    return not _on("BATTLE_ITEMS", "true")
+
+
+def is_helper(mon) -> bool:
+    """Is this party member not one of the player's six (an HM helper)?"""
+    return bool(_main) and getattr(mon, "personality", None) not in _main
+
+
+def helper_wanted(species: int) -> bool:
+    """Is a helper still missing, and could this wild species be it?"""
+    if not _wanted:
+        return False
+    from knowledge.hm_policy import learns
+    return learns(species, _wanted)
+
+
+def level_rule() -> bool:
+    return _on("LEVEL_CAP")
+
+
+def cap(ltm) -> tuple[int, str]:
+    """(level cap, whose ace it is) for the journal's progress."""
+    from knowledge.leafgreen_data import GYMS
+    from knowledge.readiness import GYM_ACE_LEVEL
+    data = getattr(ltm, "data", None) or {}
+    beaten = set(data.get("gyms_beaten", []))
+    if "hall_of_fame" in data.get("milestones", []):
+        return REMATCH_ACE, "Champion Blue (rematch)"
+    nxt = next((g["leader"] for g in GYMS if g["leader"] not in beaten), None)
+    return (GYM_ACE_LEVEL[nxt], nxt) if nxt else (CHAMPION_ACE, "Champion Blue")
+
+
+def capped_wild(ltm, level: int, tried_to_flee: bool) -> str:
+    """Why the active Pokémon may not fight on in a WILD battle ('' = it may): it is at the cap already."""
+    if not level_rule() or tried_to_flee:
+        return ""
+    top, who = cap(ltm)
+    if level < top:
+        return ""
+    return f"LEVEL CAP: your active Pokémon is L{level} and the cap is L{top} ({who}'s ace). Call flee_battle(), or switch_pokemon to a teammate under L{top}."
+
+
+def capped_candy(ltm, mon) -> str:
+    """Why `mon` may not eat a Rare Candy ('' = it may)."""
+    top, who = cap(ltm)
+    return f"LEVEL CAP: {mon.species_name} is L{mon.level}, the cap is L{top} ({who}'s ace). No Rare Candy." if level_rule() and mon.level >= top else ""
+
+
+def goal(rt):
+    """Goal predicate for POST_GAME: the League beaten again after the Network Machine (its trainers then use their stronger teams)."""
+    def done(_state, ltm) -> bool:
+        try:
+            from game.constants import Addr
+            if not rt.reader.read_flag(FLAG_NETWORK_MACHINE):
+                return False
+            n = rt.reader.read_game_stat(Addr.GAME_STAT_ENTERED_HOF)
+            if n is None:
+                return False
+            if ltm.data.get("hof_before_rematch") is None:
+                ltm.data["hof_before_rematch"] = n
+            return n > ltm.data["hof_before_rematch"]
+        except Exception:
+            return False
+    return done
+
+
+def training(ltm, party) -> list:
+    """The party in training order for the next boss (best first); [] when the level rule is off."""
+    if not level_rule() or ltm is None or not party:
+        return []
+    from knowledge.training_order import order
+    top, who = cap(ltm)
+    party = [p for p in party if not is_helper(p)]
+    return order(party, who, min(top, 100))
+
+
+def _training_line(ltm, party) -> str:
+    from knowledge.training_order import trainee
+    top, who = cap(ltm)
+    ranked = training(ltm, party)
+    if not ranked:
+        return ""
+    names = " > ".join(f"{p.species_name} L{p.level}" for p in ranked)
+    line = f"- TRAINING ORDER for {who} (computed, best first; you may change it): {names}."
+    now = trainee(ranked, top)
+    if not now:
+        return line + " All are at the cap: go and fight."
+    if no_pacing():
+        return line + (f" To train: reorder_party(first='{now.species_name}'), then travel on and fight what you meet. Too weak to win: switch on turn 1, both gain.")
+    return line + f" To train: grind(pokemon='{now.species_name}', level={min(top - 1, now.level + 4)})."
+
+
+def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
+    """The rules section, read again for every decision, so an edit counts at once. Lines that start with # are notes for the player."""
+    global _cleared, _caught, _losses, _main, _wanted
+    if caught is not None:
+        _caught = caught
+    if ltm is not None:
+        if swaps_locked() and not ltm.data.get("main_team") and len(party) == 6:
+            ltm.data["main_team"] = [p.personality for p in party]
+        _main, _wanted = set(ltm.data.get("main_team") or []), ltm.data.get("helper_wanted") or ""
+        done = ltm.data.get("milestones") or []
+        _cleared = "hall_of_fame" in done and "national_dex" not in done      # only the National Pokédex asks for more species
+    try:
+        lines = [ln.rstrip() for ln in PATH.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    except OSError:
+        lines = []
+    now = []
+    if level_rule() and ltm is not None:
+        top, who = cap(ltm)
+        full = [p.species_name for p in party if p.level >= top]
+        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of wild battles." if full else " Everyone is under it."))
+        _losses = ltm.data.get("league_losses", 0) if who.startswith("Champion") else (ltm.data.get("boss_losses") or {}).get(who, 0)
+        if line := _training_line(ltm, party):
+            now.append(line)
+        if gym_run(ltm, party):
+            now.append(f"- NEAR THE CAP: go straight to {who} now. Travel walks round trainers by itself; flee wild battles. The trainers are fought after the badge.")
+        if (note := ltm.data.get("cap_note")) and note[0] == top:
+            now.append(note[1])
+    if team_locked():
+        now.append(f"- {_caught} of {DEX_GOAL} species caught (Amulet Coin at 40, Exp. Share at 50). Only when a NEW species meets you on your way: weaken it, catch() it, it goes to the PC. "
+                   "Never travel or wait for one." if dex_catch() else "- " + LOCKED)
+    if boost:
+        now.append(boost)
+    if swaps_locked() and (mates := [p.species_name for p in party if is_helper(p)]):
+        now.append(f"- HM HELPER in the team: {', '.join(mates)}. It never fights. One of the main six waits in the PC: hm_helper() swaps them back as soon as the HM is not needed, and before every boss.")
+    if _wanted:
+        now.append(f"- HM HELPER WANTED for {_wanted}: when you meet a wild Pokémon that the game says is worth a ball for it, catch it.")
+    if no_battle_items():
+        now.append("- Items in battle are switched off (a Poké Ball at a NEW wild species is the one exception). Ignore any advice to use one there.")
+    if step:
+        now.append(f"- NEXT STORY STEP: call quest('{step}'). It walks there and tells you what to do. Healthy team and nothing urgent: call it. Do not walk in and out of buildings.")
+    if not lines and not now:
+        return ""
+    try:
+        learned = [ln.rstrip() for ln in LESSONS.read_text(encoding="utf-8").splitlines() if ln.startswith("- ")]
+    except OSError:
+        learned = []
+    if learned:
+        now.append("\n## EXPERIENCE from earlier play: use it when it fits the fight\n" + "\n".join(learned))
+    return "\n\n## THE PLAYER'S RULES: they outrank everything above. Follow every one, every turn\n" + "\n".join(lines + now) + "\n"

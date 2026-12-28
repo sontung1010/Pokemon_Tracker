@@ -1,0 +1,13 @@
+openai>=3.74.1
+rich>=15.0.0
+python-dotenv>=1.2.4
+
+# Emulator: builds the in-process libmgba
+# binding. Requires Homebrew libmgba at build time: brew install mgba
+# setuptools is needed by cffi to compile the extension on Python 3.12+.
+cffi>=2.1.1
+setuptools>=84.2.1
+
+# Live viewer window (SHOW_WINDOW=true). Optional — only needed
+# if you want to watch the agent play.
+pygame>=2.6.1

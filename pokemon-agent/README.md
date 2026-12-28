@@ -1,0 +1,54 @@
+# pokemon-agent
+
+Một agent AI tự chơi Pokémon LeafGreen bằng đội hình của bạn, theo luật của bạn, còn bạn ngồi xem. Model chạy ngay trên máy, không tốn phí.
+
+## Chạy
+
+```sh
+./setup.sh                  # một lần đầu trên máy mới: mGBA, thư viện Python, Ollama, model
+./play.sh doi-cua-toi.sav   # chơi từ file save (file gốc không bao giờ bị sửa, agent chơi trên bản sao)
+./play.sh new               # ván mới
+./play.sh resume            # chơi tiếp chỗ đang dở
+./play.sh window            # chỉ mở lại cửa sổ
+```
+
+Game chỉ chạy khi bạn đã bấm **Tiếp tục** và cửa sổ đang mở.
+
+## Thư mục
+
+| | |
+|---|---|
+| `rules.md` | **Luật** cho agent. Đọc lại trước mỗi quyết định, sửa là có tác dụng ngay |
+| `experience.md` | **Kinh nghiệm** chơi, dùng cho mọi lượt và để train sau này |
+| `player/` | Agent: vòng quyết định, kỹ năng, kiến thức game, giả lập. Tài liệu kỹ thuật ở [player/README.md](player/README.md) |
+| `player/.env` | Công tắc: model, khóa đội, trần level… Bản mẫu là `player/.env.example` |
+| `player/logs/` | Dữ liệu từng lượt chơi (xem phần dưới) |
+| `dashboard/` | Cửa sổ xem game, đội hình và nhật ký |
+| `roms/`, `saves/` | Chép ROM và file save của bạn vào đây. GitHub chỉ giữ thư mục rỗng |
+| `models/`, `ollama/`, `mgba/` | Do `setup.sh` tạo ra, không đưa lên GitHub |
+
+ROM phải là **LeafGreen bản US v1.1**.
+
+## Model
+
+`mimo-v2.6:9b` (MiMo-V2.6-Distill-Qwen-9B, giấy phép MIT, bản nén Q4_K_M) chạy bằng Ollama 0.40.26. File nặng 5,6 GB nên không để trên GitHub được. `setup.sh` ghi mã hash của đúng bản đang dùng và link tới bản gốc đầy đủ, là bản cần khi train.
+
+## Dữ liệu để train
+
+Mỗi lượt chơi nằm trong `player/logs/runs/<thời gian>/`:
+
+- `decisions.jsonl`: từng quyết định, nguyên văn: prompt, công cụ được đưa ra, toàn bộ suy nghĩ và câu trả lời.
+- `run.jsonl`: chuyện gì xảy ra sau đó: kết quả từng lệnh, trận đấu, huy hiệu.
+- `meta.json`: model, cài đặt và kết quả chung.
+
+Nhật ký trận đấu theo từng save nằm trong `player/logs/journals/`. Gộp mọi quyết định thành file để train:
+
+```sh
+cd player && .venv/bin/python -m tools.export_training ../train.jsonl
+```
+
+Các lượt trước ngày 2026-12-28 chỉ có `run.jsonl`: suy nghĩ bị cắt ở 1.500 ký tự và không có prompt.
+
+## Nguồn gốc
+
+`player/` phát triển từ [agent-indigo](https://github.com/haggyroth/agent-indigo) của haggyroth (commit 6b1e4d1, giấy phép MIT). Ghi chú bản quyền gốc giữ trong [player/LICENSE](player/LICENSE).
