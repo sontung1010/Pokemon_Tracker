@@ -112,6 +112,41 @@ def test_trainer_battle_with_nobody_left_uses_a_move_not_flee():
     assert calls == [("move", "Growl")]
 
 
+def _stuck_client(f, last_turn):
+    """A client in a battle that ends after `last_turn` automatic turns."""
+    c = _client(f, [])
+    c.turns = 0
+    c._in_battle = lambda: c.turns < last_turn
+    c._battle_truly_over = lambda: not c._in_battle()
+    c._after_battle = lambda: ""
+    c._party_needs_heal = lambda: False
+
+    def fight(turns):
+        c.turns += turns
+    c._auto_fight = fight
+    return c
+
+
+def test_heal_in_a_battle_nobody_can_win_plays_it_to_its_end():
+    f = _F(["Leer", "Scratch"], [28, 0], trainer=True)
+    f.read_party = lambda: [mon(322, 8, f.names, f.pp), mon(27, 4, ["Scratch"], [35], hp=0)]
+    c = _stuck_client(f, 53)
+    out = c._heal_in_battle()
+    assert c.turns == 53 and "53 turns" in out and "You lost it" in out
+    c = _stuck_client(f, 500)
+    assert "still on: call use_move again" in c._play_out_stalemate() and c.turns == 80
+
+
+def test_a_battle_that_can_be_won_is_left_to_the_model():
+    f = _F(["Leer", "Scratch"], [28, 3], trainer=True)
+    f.read_party = lambda: [mon(322, 8, f.names, f.pp)]
+    c = _stuck_client(f, 53)
+    assert c._play_out_stalemate() == "" and c.turns == 0
+    assert "win it with use_move" in c._heal_in_battle()
+    f.pp, f.trainer = [28, 0], False                      # wild: running is the way out
+    assert c._play_out_stalemate() == "" and "flee_battle()" in c._heal_in_battle()
+
+
 def test_repeated_status_move_gets_a_warning():
     c = AgentClient.__new__(AgentClient)
     assert c._status_streak_note("Growl") == ""

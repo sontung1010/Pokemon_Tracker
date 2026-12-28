@@ -206,7 +206,7 @@ def battle_summary(move_names: list[str],
         if has_pp and not usable_attack:
             lines.append("⚠ NO ATTACKING MOVE WITH PP — status moves deal no damage and repeating one never "
                          "wins. " + (backup_hint or "switch_pokemon to a teammate that can attack, "
-                                     "flee_battle() if wild, and heal() afterwards (restores PP)."))
+                                     "flee_battle() if wild, and heal() afterwards (restores PP). A trainer battle nobody can win any more: use_move plays it to its end."))
         elif usable_attack and pp_list and sum(
                 pp_list[i] for i, n in enumerate(move_names)
                 if n and n not in STATUS_MOVES and i < len(pp_list) and i != disabled_slot) <= 3:

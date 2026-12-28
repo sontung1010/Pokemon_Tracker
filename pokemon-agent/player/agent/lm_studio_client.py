@@ -728,7 +728,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "close_menus":
                 return self._close_menus()
             case "heal":
-                return self._heal()
+                return self._heal_in_battle() if self._in_battle() else self._heal()
             case "shop":
                 if args.get("sell"):
                     return self._sell(str(args.get("item", "") or ""), int(args.get("quantity", 1) or 1))
@@ -756,7 +756,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "challenge_leader":
                 return self._challenge_leader()
             case "use_move":
-                return self._use_move(args["move"], guard=True)
+                return self._play_out_stalemate() or self._use_move(args["move"], guard=True)
             case "flee_battle":
                 return self._flee_battle()
             case "catch":

@@ -397,6 +397,37 @@ class BattleMixin:
         usable = [(MOVE_POWER.get(n, 0), n) for n, q in zip(names, pp) if n and q > 0]
         return self._use_move(max(usable)[1])
 
+    def _stalemate(self) -> bool:
+        """A trainer battle, so no running, in which nobody still standing has a damaging move with PP."""
+        from game.constants import Addr
+        from knowledge.party import can_attack
+        return (self._in_battle() and bool(self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER)
+                and not any(can_battle(p) and can_attack(p) for p in self.reader.read_party()))
+
+    def _play_out_stalemate(self) -> str:
+        """'' unless the battle is a stalemate. Then play it on without the model: it ends in Struggle or a loss, and a loss heals the party. A watched run stood in Brock's gym with
+        Sableye (Scratch out of PP) against a Geodude whose Tackle cannot touch it, and called heal() some thirty times."""
+        if not self._stalemate():
+            return ""
+        turns = 0
+        while turns < 80 and self._stalemate():
+            self._auto_fight(turns=1)
+            turns += 1
+            self._paced += 1                                 # neither side's HP moves for dozens of turns: that is how it goes, not a stuck tool
+        told = f"Nobody in the party had an attack with PP left, so the battle was played on for {turns} turns without you. "
+        if self._in_battle() and not self._battle_truly_over():
+            return told + "It is still on: call use_move again."
+        return told + (self._after_battle() or ("It is over. Call heal() next." if self._party_needs_heal()
+                                                else "You lost it, and the party is healed. Get stronger before you challenge them again."))
+
+    def _heal_in_battle(self) -> str:
+        """heal() called in a battle: no Center can be reached from here, and a trip that is "interrupted" by the battle already on only invites the same call again."""
+        from game.constants import Addr
+        if played := self._play_out_stalemate():
+            return played
+        out = "win it with use_move / switch_pokemon" if self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER else "flee_battle() or win it"
+        return f"You are in a battle, and heal() does nothing until it is over: {out} first."
+
     def _battle_trapped(self) -> bool:
         """Is the ACTIVE battler held (Wrap/Bind/Fire Spin/Clamp/Whirlpool for 2-5 turns, or Mean Look / Spider
         Web / Block until it leaves)? Then neither Run nor a voluntary switch is allowed."""
@@ -1924,7 +1955,7 @@ class BattleMixin:
         return (f"Automatic fighting stopped: accuracy is badly lowered for {who}, so its moves keep missing. switch_pokemon restores it"
                 + (", or flee_battle()." if wild else "."))
 
-    def _auto_fight(self) -> None:
+    def _auto_fight(self, turns: int = 24) -> None:
         """Fight the current battle with the best damaging move each turn — to the end, unless it has to be handed back (_hand_back_reason)."""
         from game.constants import Addr
         from game.state import GameContext
@@ -1938,7 +1969,7 @@ class BattleMixin:
         if foe and self._wild_shiny():
             return                             # a SHINY: same — it must be caught, never knocked out (a watched run ice-beamed one)
         potions_used: list = []
-        for _ in range(24):
+        for _ in range(turns):
             if self._send_next_mon():          # lead fainted: the game forces a replacement
                 continue
             if self.reader.detect_context() == GameContext.IN_BATTLE \
