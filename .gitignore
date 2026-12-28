@@ -1,0 +1,74 @@
+# Luật cho cả repo, gom về một file: phần chung, pokemon-agent, team-tracker.
+
+# Riêng của máy này: trình soạn thảo, hệ điều hành
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Khóa và cấu hình riêng (file mẫu .env.example vẫn được giữ)
+.env
+.env.*
+!.env.example
+
+# Python và file sinh ra khi chạy
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.log
+
+# ROM và file save: không bao giờ push, dù nằm ở thư mục nào
+*.gb
+*.gbc
+*.gba
+*.nds
+*.3ds
+*.cia
+*.nsp
+*.xci
+*.sav
+*.srm
+*.dsv
+*.ss[0-9]
+
+# ---- pokemon-agent: chỉ bỏ qua những gì tải lại được, có bản quyền, hoặc riêng của máy này ----
+
+# Thư mục giữ lại, file bên trong thì không
+/pokemon-agent/roms/*
+/pokemon-agent/saves/*
+/pokemon-agent/player/saves/*
+!/pokemon-agent/roms/.gitkeep
+!/pokemon-agent/saves/.gitkeep
+!/pokemon-agent/player/saves/.gitkeep
+
+# Tải hoặc build lại bằng pokemon-agent/setup/setup.sh
+/pokemon-agent/setup/mgba/
+/pokemon-agent/setup/ollama/
+/pokemon-agent/setup/ollama.part/
+/pokemon-agent/setup/models/
+/pokemon-agent/train*.jsonl
+/pokemon-agent/player/game/_mgba_native*
+/pokemon-agent/player/game/_mgba_link.c
+/pokemon-agent/player/game/_mgba_link*.o
+/pokemon-agent/player/game/_mgba_link*.so
+
+# Từ mỗi lượt chơi chỉ giữ dữ liệu để train: quyết định, kết quả, nhật ký. Không giữ checkpoint và ảnh chụp.
+/pokemon-agent/player/logs/*
+!/pokemon-agent/player/logs/.gitkeep
+!/pokemon-agent/player/logs/runs/
+!/pokemon-agent/player/logs/journals/
+/pokemon-agent/player/logs/runs/*/*
+/pokemon-agent/player/logs/journals/*/*
+!/pokemon-agent/player/logs/runs/*/run.jsonl
+!/pokemon-agent/player/logs/runs/*/decisions.jsonl
+!/pokemon-agent/player/logs/runs/*/meta.json
+!/pokemon-agent/player/logs/journals/*/progress.json
+!/pokemon-agent/player/logs/journals/*/battles.jsonl
+
+# ---- team-tracker: file build của công cụ PKHeX ----
+/team-tracker/pkhex/**/bin/
+/team-tracker/pkhex/**/obj/
