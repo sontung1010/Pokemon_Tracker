@@ -1,16 +1,16 @@
 """RetroAchievements progress, evaluated locally (pure; #358). Pokémon Agent is not an RA client — nothing here unlocks anything on the website; this is the agent's own tracking of the LeafGreen set
-(knowledge/ra_set.py) against the checks of knowledge/ra_map.py, read from the game's own flags, badges, bag and Pokédex.
+(knowledge/data/ra_set.py) against the checks of knowledge/data/ra_map.py, read from the game's own flags, badges, bag and Pokédex.
 
 States per achievement: 'yes' (every check holds), 'probably' (they hold but the check is only necessary — see ra_map.PARTIAL), 'no', or 'unknown' (no check yet — ra_map.MANUAL)."""
-from knowledge.ra_map import CHECKS, MANUAL, PARTIAL
-from knowledge.ra_set import ACHIEVEMENTS
+from knowledge.data.ra_map import CHECKS, MANUAL, PARTIAL
+from knowledge.data.ra_set import ACHIEVEMENTS
 
 # The game keeps no lasting trace of these two: Berry Forest's berries grow back, and Lady Selphy asks for the next Pokémon.
 TRANSIENT = (541972, 541983)
 
 
 def evaluate(check) -> dict:
-    """{achievement id: 'yes' | 'probably' | 'no' | 'unknown'}. `check(spec) -> bool` answers one spec of knowledge/ra_map.py (every spec of an achievement must hold)."""
+    """{achievement id: 'yes' | 'probably' | 'no' | 'unknown'}. `check(spec) -> bool` answers one spec of knowledge/data/ra_map.py (every spec of an achievement must hold)."""
     out = {}
     for aid, *_ in ACHIEVEMENTS:
         if aid in MANUAL or aid not in CHECKS:

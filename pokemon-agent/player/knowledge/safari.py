@@ -1,8 +1,8 @@
-"""The Safari Zone's grass encounters, by species (pure; read from knowledge/wild_locations.py, generated from the decomp — #362).
+"""The Safari Zone's grass encounters, by species (pure; read from knowledge/data/wild_locations.py, generated from the decomp — #362).
 
 Four areas (Center / East / North / West = maps (1,63)-(1,66)); a visit is ¥500 for 30 Safari Balls and about 600 steps. Only the GRASS rows matter to a hunt (the water ones need a rod / Surf and
 the Safari has its own battle menu: ball / bait / rock / run)."""
-from knowledge.wild_locations import MAP_LABELS, WILD_LOCATIONS
+from knowledge.data.wild_locations import MAP_LABELS, WILD_LOCATIONS
 
 SAFARI_MAPS = (63, 64, 65, 66)            # map ids in group 1
 

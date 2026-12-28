@@ -86,6 +86,6 @@ def test_effective_heals_count_by_strength_only_for_the_late_beats():
 
 def test_a_potion_is_never_replaced_by_a_revive_at_a_mart_that_lacks_potions():
     from agent.skills.overworld import OverworldMixin
-    from knowledge.shop_stock import ITEM_LABELS
+    from knowledge.data.shop_stock import ITEM_LABELS
     for sub in OverworldMixin._SHOP_SUBSTITUTES[13]:
         assert "Potion" in ITEM_LABELS[sub], ITEM_LABELS[sub]

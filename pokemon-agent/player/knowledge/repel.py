@@ -1,8 +1,8 @@
 """When a Repel is the right call (pure). Repel keeps off every wild Pokémon whose level is at or below the lead's, for 100 / 200 /
 250 steps (Repel / Super / Max). Since go_to hands each wild encounter to the model, a Repel is the cheap answer to routes full of
 Pokémon that are no use: too weak to train on, nothing worth catching, and a party that just wants to get somewhere."""
-from knowledge.encounters import LAND_LEVELS
-from knowledge.wild_locations import WILD_LOCATIONS
+from knowledge.data.encounters import LAND_LEVELS
+from knowledge.data.wild_locations import WILD_LOCATIONS
 
 VAR_REPEL_STEP_COUNT = 0x4020
 REPEL_IDS = (86, 83, 84)               # Repel, Super Repel, Max Repel (cheapest first)

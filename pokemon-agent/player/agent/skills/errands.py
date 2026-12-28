@@ -25,7 +25,7 @@ ROUTE2_EAST_BUILDING, ROUTE16_HOUSE = (15, 2), (25, 0)
 FLAG_GOT_HM05, FLAG_GOT_HM02 = 0x23B, 0x238
 CERULEAN, SAFFRON_DOJO, ROUTE4_CENTER = (3, 3), (14, 2), (16, 0)
 FLAG_GOT_TM28, FLAG_GOT_HITMON, FLAG_BOUGHT_MAGIKARP = 0x23F, 0x278, 0x249
-FLAG_COPYCAT_MIMIC, POKE_DOLL, FLAG_HIDE_SAFFRON_ROCKETS = 0x2CD, 80, 0x03E                                  # the Mimic tutor's one-time flag (knowledge.tutors) / ITEM_POKE_DOLL
+FLAG_COPYCAT_MIMIC, POKE_DOLL, FLAG_HIDE_SAFFRON_ROCKETS = 0x2CD, 80, 0x03E                                  # the Mimic tutor's one-time flag (knowledge.data.tutors) / ITEM_POKE_DOLL
 FLAG_BEAT_KOICHI = 0x500 + 317                                          # TRAINER_BLACK_BELT_KOICHI's trainer flag
 TM28_ITEM = 316                                                         # TM01 = 289
 MAGIKARP_PRICE = 500

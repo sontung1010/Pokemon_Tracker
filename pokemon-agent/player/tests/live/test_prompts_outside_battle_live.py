@@ -6,7 +6,7 @@ import pytest
 from game.constants import Addr
 from game.state import GameContext
 from knowledge.growth import exp_for_level
-from knowledge.growth_data import GROWTH_RATE
+from knowledge.data.growth_data import GROWTH_RATE
 
 WING_ATTACK, FLAMETHROWER = 17, 53
 RARE_CANDY, TEA = 68, 369
@@ -65,7 +65,7 @@ def test_an_evolution_keeps_four_better_moves(live):
 @pytest.mark.parametrize("text_speed", [0, 1, 2])                              # slow, mid (where it went wrong), fast
 def test_the_coin_clerk_sells_what_was_asked_for(live, text_speed):
     """100 coins were asked for, 200 bought and "bought 0 so far" reported: the clerk's list opened between two presses of the check for it, so A bought from it unseen."""
-    from knowledge.game_corner_data import COIN_CASE, GAME_CORNER
+    from knowledge.data.game_corner_data import COIN_CASE, GAME_CORNER
     live.load("celadon_gym_door")
     live.give_key_item(COIN_CASE[0])
     live.set_flag(COIN_CASE[1])
@@ -81,7 +81,7 @@ def test_the_coin_clerk_sells_what_was_asked_for(live, text_speed):
 
 
 def test_the_coin_clerk_sells_a_big_and_a_small_lot(live):
-    from knowledge.game_corner_data import COIN_CASE
+    from knowledge.data.game_corner_data import COIN_CASE
     live.load("celadon_gym_door")
     live.give_key_item(COIN_CASE[0])
     live.set_flag(COIN_CASE[1])

@@ -3,13 +3,13 @@ with the evolution and level-up moves it can have by then. A suggestion for the 
 from functools import lru_cache
 
 from game.constants import MOVE_NAMES
-from knowledge.base_stats import BASE_STATS
-from knowledge.gym_teams import TRAINER_TEAMS
+from knowledge.data.base_stats import BASE_STATS
+from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.leafgreen_data import GEN3_CATEGORY, MOVE_TYPE
-from knowledge.levelup_learnsets import LEVEL_UP
+from knowledge.data.levelup_learnsets import LEVEL_UP
 from knowledge.move_semantics import move_score
-from knowledge.rom_extra import EVOLUTIONS
-from knowledge.species_data import SPECIES_DATA
+from knowledge.data.rom_extra import EVOLUTIONS
+from knowledge.data.species_data import SPECIES_DATA
 
 LEAGUE = ("Lorelei", "Bruno", "Agatha", "Lance")
 NEAR = 1                                                    # this many levels under the cap counts as trained: go on with the next one

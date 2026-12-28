@@ -1,4 +1,4 @@
-"""What moves actually DO in battle (pure; data from the generated knowledge.move_effects).
+"""What moves actually DO in battle (pure; data from the generated knowledge.data.move_effects).
 
 The old ranker was power × STAB × type. That picks Dream Eater (100) against an awake foe, Fissure never lands,
 Hyper Beam every turn, Focus Punch into a hit... This module turns the decomp's per-move `effect` + accuracy into
@@ -7,7 +7,7 @@ Hyper Beam every turn, Focus Punch into a hit... This module turns the decomp's 
   * role_tag(...)        one terse sentence per move for the observation (what it is for, when it fails);
   * catch_setup_hint(..) which of your moves set up a catch (False Swipe, sleep, paralysis, Mean Look).
 """
-from knowledge.move_effects import MOVE_FX
+from knowledge.data.move_effects import MOVE_FX
 
 # effect -> kind -------------------------------------------------------------------------------------------
 _KIND: dict[str, str] = {}

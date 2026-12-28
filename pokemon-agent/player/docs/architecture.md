@@ -25,7 +25,7 @@ Pokémon Agent is a loop of **observe → decide → act**, with a strict split 
 
 1. **Read state** — `LeafGreenReader.read_state()` decodes memory into a `GameState` (party, badges, map, position, context) and a `StateDiff` against the last tick.
 2. **Build the observation** — one compact text block (plus an optional screenshot): context, location, the party, what changed, and — depending on the situation — a battle brief, shopping/readiness notes, area guidance, loop warnings.
-3. **Ask the model** — the system prompt (rebuilt from long-term memory) plus recent history go to any OpenAI-compatible endpoint with the tool schemas that fit the screen. The model may chain up to six tool calls before control returns to the loop.
+3. **Ask the model** — the system prompt (rebuilt from long-term memory) plus recent history go to any OpenAI-compatible endpoint with the tool schemas that fit the screen. The model may chain up to six tool calls before control returns to the loop. What changes from step to step (the status, the rules in numbers) is sent after the newest observation, not in the system prompt, and old history is dropped in large pieces: the start of the prompt stays the same, so a local server reads only the new part (`knowledge/system_prompt.py` `split_live`).
 4. **Execute tools** — each tool is a skill (below). Results come back as short text the model can act on.
 5. **Bookkeeping** — events, battle records, badge/milestone progress, blackout handling, checkpoints, the run log, goal and budget checks.
 
@@ -66,7 +66,7 @@ The full list, generated from `agent/tools.py`, is in [tools.md](tools.md).
 
 ## The knowledge layer
 
-`knowledge/` is pure data and string construction — no I/O. A large part is **generated from the [pokefirered](https://github.com/pret/pokefirered) decompilation** by the scripts in `tools/gen_*.py`, so it describes *this* game rather than a half-remembered version: the map graph with every warp, wild encounters, shop stock, learnsets, TM/HM compatibility, gym and trainer teams, puzzle tiles, boulder layouts, escape routes. The hand-written parts are the judgement calls: catch policy, team composition, readiness checks for each gym and the League, type matchups and immunities (including foe abilities such as Levitate), the system prompt.
+`knowledge/` is pure data and string construction — no I/O. A large part is **generated from the [pokefirered](https://github.com/pret/pokefirered) decompilation** by the scripts in `tools/gen/`, and lives in `knowledge/data/`, so it describes *this* game rather than a half-remembered version: the map graph with every warp, wild encounters, shop stock, learnsets, TM/HM compatibility, gym and trainer teams, puzzle tiles, boulder layouts, escape routes. The hand-written parts are the judgement calls: catch policy, team composition, readiness checks for each gym and the League, type matchups and immunities (including foe abilities such as Levitate), the system prompt.
 
 The observation uses this layer to tell the model what matters *now*: the foe's types and ability, each of its moves annotated with effectiveness / STAB / "NO EFFECT", which teammate matches up best, the next gym's recommended level and what the team lacks, which Pokémon a trainer is about to send out, what to buy before the League.
 

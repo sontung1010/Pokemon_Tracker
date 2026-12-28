@@ -6,7 +6,7 @@ confirmation, then CONFIRM by the numbers that must have changed (coins, the bag
 from game.state import GameContext
 
 from knowledge.game_corner import MAX_COINS, MAX_SLOT_LOSS, SPIN_BET, lots_for, prize_plan
-from knowledge.game_corner_data import COIN_CASE, COIN_CLERK, COIN_LOTS, GAME_CORNER, PRIZE_ROOM
+from knowledge.data.game_corner_data import COIN_CASE, COIN_CLERK, COIN_LOTS, GAME_CORNER, PRIZE_ROOM
 from knowledge.shopping import approach_options
 
 
@@ -269,7 +269,7 @@ class GameCornerMixin:
     def _sit_at_slot_machine(self) -> str | None:
         """Walk to a working machine, say YES to 'want to play?' and wait for the slot screen. None when seated, else why not."""
         from game.constants import Addr
-        from knowledge.game_corner_data import SLOT_MACHINES
+        from knowledge.data.game_corner_data import SLOT_MACHINES
         usable = [(x, y) for x, y, name in SLOT_MACHINES if not name.startswith("Unusable")]
         px, py = self.reader.read_player_pos()
         for machine in sorted(usable, key=lambda m: abs(m[0] - px) + abs(m[1] - py)):

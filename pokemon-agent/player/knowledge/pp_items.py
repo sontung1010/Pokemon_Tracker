@@ -2,7 +2,7 @@
 
 Ether / Max Ether restore ONE move (the game opens a move-select screen after the Pokémon is chosen); Elixir / Max Elixir restore every move of one Pokémon. Neither is sold in a Kanto Mart —
 they are only found — so a run that picks one up has to use it where it matters: the Elite Four's sealed rooms, where "Thunder has no PP left" ends a fight."""
-from knowledge.move_data import MOVE_DATA
+from knowledge.data.move_data import MOVE_DATA
 
 ETHER, MAX_ETHER, ELIXIR, MAX_ELIXIR = 34, 35, 36, 37
 ONE_MOVE = frozenset({ETHER, MAX_ETHER})

@@ -38,6 +38,17 @@ def split_think(text: str) -> tuple[str, str]:
     return "\n".join(t for t in thoughts if t), text.strip()
 
 
+def drop_live(messages: list[dict], head: str) -> list[dict]:
+    """The messages without the status block (from the heading `head` on) that was sent with older observations: only the newest one counts."""
+    def cut(content):
+        if isinstance(content, str):
+            return content.partition("\n\n" + head)[0]
+        if isinstance(content, list):
+            return [{**c, "text": cut(c["text"])} if c.get("type") == "text" else c for c in content]
+        return content
+    return [{**m, "content": cut(m["content"])} if m.get("role") == "user" else m for m in messages]
+
+
 def trim_messages(messages: list[dict], max_history: int) -> list[dict]:
     """Trim history to ~max_history messages after the system prompt.
 

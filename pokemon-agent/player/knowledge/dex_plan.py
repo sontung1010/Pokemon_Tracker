@@ -1,15 +1,15 @@
 """Pokédex completion plan (pure; no I/O): which Kanto species are missing and where each one comes from.
 
-Sources, in the order they are worth chasing: WILD (knowledge.wild_locations: the easiest spot), EVOLUTION (the pre-evolution is already caught — level, stone, trade), an IN-GAME TRADE
+Sources, in the order they are worth chasing: WILD (knowledge.data.wild_locations: the easiest spot), EVOLUTION (the pre-evolution is already caught — level, stone, trade), an IN-GAME TRADE
 (the NPC's wanted species is owned), then the one-off sources — gifts, fossils, Game Corner prizes, static legends — curated below (each line verified against a `givemon` /
 `setvar VAR_TEMP_1, SPECIES_*` in the decomp). Nothing here reads the game: pass the set of owned species ids (read_dex_owned_ids)."""
 from game.constants import SPECIES_NAMES
-from knowledge.dex_sources import EVOLVES_FROM, TRADES
-from knowledge.national_sources import NATIONAL_EVOLUTIONS, NATIONAL_WILD
+from knowledge.data.dex_sources import EVOLVES_FROM, TRADES
+from knowledge.data.national_sources import NATIONAL_EVOLUTIONS, NATIONAL_WILD
 from knowledge.places import place_name
-from knowledge.obtainable import CEILING, DOJO, EEVEE, EEVEELUTIONS, NO_TRADE, ONE_PER_SAVE_LINES
+from knowledge.data.obtainable import CEILING, DOJO, EEVEE, EEVEELUTIONS, NO_TRADE, ONE_PER_SAVE_LINES
 from knowledge.partner_stock import ONE_PER_SAVE, STOCK
-from knowledge.wild_locations import WILD_LOCATIONS
+from knowledge.data.wild_locations import WILD_LOCATIONS
 
 KANTO = 151
 # species id -> (source, quest key that does it or "")
@@ -198,7 +198,7 @@ def national_targets(owned, limit: int = 4) -> list:
 
 
 def trade_free_count(owned, delivered=()) -> int:
-    """How many of the `owned` national numbers count for "Gotta Catch 'em All": species this cartridge can register without trading with another game (knowledge.obtainable),
+    """How many of the `owned` national numbers count for "Gotta Catch 'em All": species this cartridge can register without trading with another game (knowledge.data.obtainable),
     one line per one-per-save choice. `delivered` is what link_trade brought in (the dex does not record that): a partner's Hitmon or Eevee does not add a second one."""
     got = set(owned) & NO_TRADE
     for lines in ONE_PER_SAVE_LINES:

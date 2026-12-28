@@ -77,5 +77,5 @@ def test_an_unreadable_foe_is_the_last_good_one_with_the_hp_of_now_and_never_a_n
 
 
 def test_every_pokemon_that_can_be_met_has_a_name():
-    from knowledge.wild_locations import WILD_LOCATIONS
+    from knowledge.data.wild_locations import WILD_LOCATIONS
     assert len(WILD_LOCATIONS) > 50 and [n for n in {*range(1, 252), *WILD_LOCATIONS} if not SPECIES_NAMES.get(n)] == []

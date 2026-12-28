@@ -1,6 +1,6 @@
 """Pokémon Mansion routing from the decomp data: one global statue switch, four floors (no emulator)."""
 from knowledge import mansion_route as mr
-from knowledge.mansion_data import FLOORS
+from knowledge.data.mansion_data import FLOORS
 
 
 def test_every_floor_has_a_grid_a_statue_and_press_overrides():

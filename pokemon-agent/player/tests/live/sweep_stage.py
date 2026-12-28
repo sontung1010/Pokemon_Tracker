@@ -7,7 +7,7 @@ import json
 
 from game.state import GameContext
 from knowledge import sweeps
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.fly_spots import FLY_SPOTS
 
 TEAM_MOVES = ((57, 15, 70, 148), (19, 57, 17, 15), (94, 85, 127, 53), (34, 89, 70, 249), (57, 58, 85, 89), (53, 89, 34, 249))     # Surf / Cut / Strength / Flash / Fly … across the party

@@ -5,7 +5,7 @@ import pytest
 
 from game.constants import SPECIES_NAMES, Addr
 from knowledge import completion, dex_plan, gates, objectives, one_shot
-from knowledge.national_sources import NATIONAL_EVOLUTIONS, NATIONAL_WILD
+from knowledge.data.national_sources import NATIONAL_EVOLUTIONS, NATIONAL_WILD
 from knowledge.navigation import MAP_NAMES
 
 # ── choosing a ball ──────────────────────────────────────────────────────────────────────────────

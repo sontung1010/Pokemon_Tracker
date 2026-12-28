@@ -134,21 +134,21 @@ FREE_SOURCES: dict[int, str] = {
 
 def item_label(item_id: int) -> str:
     """'TM28 Dig' for a TM/HM, else the shop's display name ('Super Repel'), else the game's own ('PP Up')."""
-    from knowledge.shop_stock import ITEM_LABELS
+    from knowledge.data.shop_stock import ITEM_LABELS
     from knowledge.tmhm import TMHM
     if item_id in TMHM:
         label, move, _ = TMHM[item_id]
         return f"{label} {move}"
     if name := ITEM_LABELS.get(item_id) or ITEM_NAMES.get(item_id):
         return name
-    from knowledge.item_names_data import GAME_ITEM_NAMES                   # PP Up, Leftovers …: things no clerk sells
+    from knowledge.data.item_names_data import GAME_ITEM_NAMES                   # PP Up, Leftovers …: things no clerk sells
     from knowledge.selling import TREASURE                                  # Nugget, Pearl …: only ever sold
     return TREASURE[item_id][0] if item_id in TREASURE else GAME_ITEM_NAMES.get(item_id, f"item #{item_id}")
 
 
 def resolve_item(text: str) -> tuple[int | None, list[str]]:
     """(item id, []) for a name some clerk sells — 'TM28', 'Dig', 'super repel', 'protein' — else (None, close names)."""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     from knowledge.tmhm import resolve_tmhm
     sold = {i for s in SHOPS for i in s[4]}
     key = str(text or "").strip().lower().replace("é", "e")
@@ -165,7 +165,7 @@ def resolve_item(text: str) -> tuple[int | None, list[str]]:
 
 def shops_selling(item_id: int) -> list[tuple]:
     """[(map_bank, map_id, clerk_x, clerk_y)] for every clerk that sells `item_id`."""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     return [(b, m, x, y) for b, m, x, y, items in SHOPS if item_id in items]
 
 
@@ -227,20 +227,20 @@ LATE_STOCK_SHARE = {"ball": 0.05, "heal": 0.5, "revive": 0.3, "full_heal": 0.15}
 
 def hyper_marts() -> list[tuple[int, int]]:
     """The Kanto marts that sell Hyper Potions, Saffron's first (the most central, and a Fly town): Saffron and Cinnabar. (The Sevii marts need a ferry ticket.)"""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     return sorted(((b, m) for b, m, _x, _y, items in SHOPS if HYPER in items and b <= 14 and b != 2), key=lambda bm: bm != (14, 5))      # bank 2 is the Sevii Trainer Tower
 
 
 def ultra_marts() -> list[tuple[int, int]]:
     """The Kanto marts that sell Ultra Balls, Cinnabar's first (it sells Hyper Potions too), then Fuchsia's."""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     found = {(b, m) for b, m, _x, _y, items in SHOPS if ULTRA_BALL in items and b <= 14 and b not in (2, 13)}
     return sorted(found, key=lambda bm: (bm != (12, 7), bm != (11, 1), bm))
 
 
 def wants_ball_mart(badges: int, money: int, bag: dict[int, int], here) -> bool:
     """With a legendary uncaught: is it worth a trip for Ultra Balls (short of them, the money for ten, not already where they are sold)?"""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     at_one = any((b, m) == tuple(here[:2]) and ULTRA_BALL in items for b, m, _x, _y, items in SHOPS)
     return badges >= LATE_BADGES and money >= 10 * ITEM_PRICES[ULTRA_BALL] and legend_ball_stock(bag) < LEGEND_BALLS_MIN and not at_one
 
@@ -258,14 +258,14 @@ def shop_destination_note(badges: int, money: int) -> str:
 
 def wants_hyper_mart(badges: int, money: int, here) -> bool:
     """Is it worth a trip to a mart that sells Hyper Potions before the Elite Four? From LATE_BADGES badges, with the money for a few of them, unless this IS such a mart."""
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     at_one = any((b, m) == tuple(here[:2]) and HYPER in items for b, m, _x, _y, items in SHOPS)          # a Sevii clerk selling them counts: buy there
     return badges >= LATE_BADGES and money >= HYPER_DETOUR_YEN and not at_one
 
 
 def best_tier(tiers, sold, money: int, par=None, max_units: int = 99) -> int | None:
     """The best item of `tiers` (best first) that the mart sells and that `money` covers UPGRADE_HALF_PARS of its par of; else the cheapest tier it sells."""
-    from knowledge.shop_stock import PRICES
+    from knowledge.data.shop_stock import PRICES
     offered = [t for t in tiers if t in sold and PRICES.get(t)]
     for t in offered:
         if money >= PRICES[t] * max(1, min(max_units, int((par or BASE_PAR)[t] * UPGRADE_HALF_PARS))):
@@ -277,7 +277,7 @@ def compute_stock_plan(bag: dict[int, int], badges: int, money: int, sold, reser
     """What to buy at a mart whose buy menu lists `sold` (item ids): the best ball and healing tier it has that the money supports, up to par (priority order, each
     family within its share of the money), then — with spare yen beyond that — extra stock (more balls and potions, Revives, Full Heals). Returns the shape of
     compute_shopping_list plus "missing": better items a different mart sells, as names."""
-    from knowledge.shop_stock import PRICES, SHOPS
+    from knowledge.data.shop_stock import PRICES, SHOPS
     sold = set(sold)
     budget = max(0, money - reserve)
     late = badges >= LATE_BADGES
@@ -409,8 +409,8 @@ def stone_wants(party, bag: dict[int, int], money: int, reserve: int = 0) -> lis
     """[(stone id, party member, what it becomes)] for the stones worth buying now: a party member evolves with a stone the Dept. Store sells, none is in the bag, and
     the money covers it. One entry per stone."""
     from game.constants import SPECIES_NAMES
-    from knowledge.evolutions import EVO_BY_ITEM
-    from knowledge.shop_stock import PRICES
+    from knowledge.data.evolutions import EVO_BY_ITEM
+    from knowledge.data.shop_stock import PRICES
     out, seen = [], set()
     for mon in party:
         for stone in SOLD_STONES:

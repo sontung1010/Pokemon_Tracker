@@ -201,7 +201,7 @@ def announce_achievements(states: dict) -> None:
     """A line per RetroAchievement of the LeafGreen set the agent has just earned (local tracking, #358): `🏆 Achievement Unlocked - 'Humble Beginnings' - Defeat your rival in Professor Oak's Lab.
     - 1 Point (1 Point Total)`. `states` is agent.ra.states(...). The first look of a run is only the baseline (a loaded save does not replay what it already had); the total is the points of the
     achievements the agent's own checks say are earned, which is not necessarily what the real RetroAchievements account holds."""
-    from knowledge.ra_set import ACHIEVEMENTS
+    from knowledge.data.ra_set import ACHIEVEMENTS
     have = frozenset(aid for aid, st in states.items() if st == "yes")
     seen, _S["achv"] = _S.get("achv"), have
     if seen is None:

@@ -2,8 +2,8 @@
 from agent.skills.linkpartner import GROUP_SIZE, partner_groups, partner_slot
 from agent.tools import TOOLS
 from game.constants import SPECIES_NAMES
-from knowledge.dex_sources import EVOLVES_FROM
-from knowledge.exclusives import FIRERED_ONLY
+from knowledge.data.dex_sources import EVOLVES_FROM
+from knowledge.data.exclusives import FIRERED_ONLY
 from knowledge.partner_stock import ONE_PER_SAVE, STOCK, why
 
 
@@ -31,7 +31,7 @@ def test_the_partner_stock_is_the_exclusives_plus_the_one_per_save_species():
 def test_all_151_kanto_species_can_be_had_with_the_partner():
     """One save: the wild tables, evolutions (level, stone, trade — the partner does the trade ones), the in-game trades, the gifts / statics / prizes, and the partner's stock."""
     from knowledge.dex_plan import SPECIAL, choice_spent, wild_spot
-    from knowledge.dex_sources import TRADES
+    from knowledge.data.dex_sources import TRADES
     # one playthrough's choices: the Bulbasaur starter, Hitmonlee, the Helix Fossil, Vaporeon
     chosen = {1, 106, 138, 134}
     have = {s for s in range(1, 152) if wild_spot(s)} | set(STOCK) | chosen

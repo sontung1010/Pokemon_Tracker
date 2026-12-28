@@ -6,7 +6,7 @@ import pytest
 from game.constants import Addr
 from game.memory_reader import LeafGreenReader
 from knowledge import fame_checker as fc
-from knowledge.fame_checker_data import ENTRIES, PERSONS
+from knowledge.data.fame_checker_data import ENTRIES, PERSONS
 
 
 def test_every_person_has_all_six_entries_exactly_once():

@@ -1,12 +1,12 @@
-"""Overworld routing over the generated map graph (knowledge/map_graph_data.py), plus the hand patches the decomp's tiles cannot show.
+"""Overworld routing over the generated map graph (knowledge/data/map_graph_data.py), plus the hand patches the decomp's tiles cannot show.
 
-The connection / warp / kind TABLES are generated (tools/gen_map_graph.py -> map_graph_data.py, regenerable at will). Everything in this file is hand-written and survives a regeneration:
-the region-aware routing graph (built from the generated knowledge/map_regions.py), Route 20's two seas, the Cerulean Cave river, Mt. Ember, the Snorlax detours, one hand-added map kind
+The connection / warp / kind TABLES are generated (tools/gen/gen_map_graph.py -> map_graph_data.py, regenerable at will). Everything in this file is hand-written and survives a regeneration:
+the region-aware routing graph (built from the generated knowledge/data/map_regions.py), Route 20's two seas, the Cerulean Cave river, Mt. Ember, the Snorlax detours, one hand-added map kind
 (the player's house), and the route / nearest-of-kind searches (#472).
 
 Keys are (map_bank, map_id) matching game/constants and MAP_NAMES. Directions are the edge you cross; warp (x, y) are the tile to walk onto (same coordinate space as live
 read_warps()/player pos)."""
-from knowledge.map_graph_data import MAP_CONNECTIONS, MAP_KIND as _GENERATED_KIND, MAP_WARPS  # noqa: F401  (MAP_CONNECTIONS / MAP_WARPS are this module's public names)
+from knowledge.data.map_graph_data import MAP_CONNECTIONS, MAP_KIND as _GENERATED_KIND, MAP_WARPS  # noqa: F401  (MAP_CONNECTIONS / MAP_WARPS are this module's public names)
 
 # Multi-floor cave/dungeon maps. A go_to stall here means "still navigating the maze"
 # (fight the trainer blocking you, keep pushing to the far-side exit), NOT a gated city
@@ -25,9 +25,9 @@ MAP_KIND: dict[tuple[int, int], str] = {
 }
 
 
-# ── Region-aware routing (generated data; see tools/gen_regions.py) ───────────
+# ── Region-aware routing (generated data; see tools/gen/gen_regions.py) ───────────
 # Many maps are ONE map id but several DISCONNECTED walkable regions (Route 2/4, every
-# cave floor, Silph Co., …). knowledge/map_regions.py is generated from the decomp for ALL
+# cave floor, Silph Co., …). knowledge/data/map_regions.py is generated from the decomp for ALL
 # maps: REGION_GRIDS (tile -> region tag), WARP_ARRIVAL (which region a warp lands in) and
 # CONN_LINKS (which regions a seamless edge joins). Split maps become region-qualified
 # routing nodes (bank, id, tag); everything else stays a plain (bank, id). No per-map
@@ -40,7 +40,7 @@ import re  # noqa: E402
 from collections import deque  # noqa: E402
 from functools import cache  # noqa: E402
 
-from knowledge.map_regions import BLOCKER_LINKS, CONN_LINKS, LEDGE_LINKS, REGION_GRIDS, SURF_LINKS, WARP_ARRIVAL  # noqa: E402
+from knowledge.data.map_regions import BLOCKER_LINKS, CONN_LINKS, LEDGE_LINKS, REGION_GRIDS, SURF_LINKS, WARP_ARRIVAL  # noqa: E402
 
 SPLIT_MAPS: frozenset = frozenset(REGION_GRIDS)
 

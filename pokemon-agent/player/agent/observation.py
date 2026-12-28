@@ -29,9 +29,9 @@ from knowledge.gym_advice import brief as gym_brief
 from knowledge.one_shot import BIRDS_AND_MEWTWO
 from knowledge.run_modes import COMPLETIONIST, HALL_OF_FAME
 from knowledge.game_corner import PRIZES
-from knowledge.game_corner_data import COIN_CASE, GAME_CORNER, PRIZE_ROOM
+from knowledge.data.game_corner_data import COIN_CASE, GAME_CORNER, PRIZE_ROOM
 from knowledge.held_items import holding_line, suggest as held_suggest
-from knowledge.held_items_data import HELD_ITEMS
+from knowledge.data.held_items_data import HELD_ITEMS
 from knowledge.league_rooms import LEAGUE_ORDER, LEAGUE_ROOM_MAPS, LEAGUE_TRAINER, PLATEAU_CENTER_MAP, league_notice
 from knowledge.status_cure import cure_hint
 from knowledge.nicknames import suggest as nickname_ideas
@@ -223,7 +223,7 @@ def _achievement_line(t: Tick) -> list[str]:
         return []
     from agent import ra
     from knowledge import ra_progress
-    from knowledge.ra_set import ACHIEVEMENTS
+    from knowledge.data.ra_set import ACHIEVEMENTS
     states = ra.states(t.reader, t.ltm)
     yes = frozenset(aid for aid, st in states.items() if st == "yes")
     seen, t.run.achv_sig, t.run.achv_seen = t.run.achv_seen, sig, yes
@@ -277,7 +277,7 @@ def _fly_line(t: Tick) -> str:
 def _trade_evolution_line(t: Tick) -> str:
     """The TRADE EVOLUTION nudge (knowledge.trade_evolution) while a Kadabra / Machoke / Graveler / Haunter is on the team and the Cable Club trade can run."""
     from agent.skills.linkpartner import trade_evolutions, trade_evolve_ready
-    from knowledge.base_stats import BASE_STATS
+    from knowledge.data.base_stats import BASE_STATS
     from knowledge.dex_plan import name
     from knowledge.trade_evolution import trade_evolution_nudge
     evo = trade_evolutions()
@@ -782,7 +782,7 @@ def _supplies(t: Tick) -> list[str]:
         if rec:
             out.append("MART — " + rec + ". Call shop() to buy the recommended restock automatically.")
     if t.here == (3, 6) or t.here[0] == 10:                    # Celadon City / its Dept. Store: the only place that sells evolution stones (4F)
-        from knowledge.shop_stock import ITEM_LABELS, PRICES
+        from knowledge.data.shop_stock import ITEM_LABELS, PRICES
         from knowledge.shopping import stone_wants
         wants = _safe("stone_wants", lambda: stone_wants(state.party, bag, money, reserve=3000), [])
         if wants:

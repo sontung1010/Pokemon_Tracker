@@ -1,9 +1,9 @@
-"""Where the experience is once the wild grass stops paying (pure; the data is generated — knowledge/trainer_xp_data.py).
+"""Where the experience is once the wild grass stops paying (pure; the data is generated — knowledge/data/trainer_xp_data.py).
 
 Gen III experience depends only on the FOE (base yield x its level / 7, x1.5 for a trainer), never on the receiver's level, so a team whose best Pokémon is L30+ gets ~100-190 per fight from the
 grass near Saffron (L17-22) while a trainer there pays 900-2,300: a watched run's balancing grind() took 13 wild fights for ONE level on two Pokémon, and the gap it was closing
 (L24 → L35) is ~25,000 experience. A trainer is a one-off (the Poké Mart has no rematch; the VS Seeker does), so the question is which road still has some left."""
-from knowledge.trainer_xp_data import AREA_TRAINER_XP
+from knowledge.data.trainer_xp_data import AREA_TRAINER_XP
 
 # the road areas the nudge may name (dungeons carry a story boss — Silph Co.'s rival, the Hideout's Giovanni — and have their own quest), with the badges that open them
 ROADS: dict[str, int] = {

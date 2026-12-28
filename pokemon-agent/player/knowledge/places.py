@@ -36,7 +36,7 @@ def _game_words(label: str) -> str:
 
 @cache
 def _labels() -> dict[tuple[int, int], str]:
-    from knowledge.area_facts import MAP_IDS
+    from knowledge.data.area_facts import MAP_IDS
     return {tuple(ids): label for label, ids in MAP_IDS.items()}
 
 
@@ -60,7 +60,7 @@ def _index() -> tuple[dict[str, tuple[int, int]], dict[str, tuple[int, int]]]:
     """(every full name → its map, every shorter form that means one map only → that map)."""
     from knowledge.ferry import harbor_name
     from knowledge.map_graph import MAP_KIND, MAP_WARPS
-    from knowledge.shop_stock import SHOP_NAMES
+    from knowledge.data.shop_stock import SHOP_NAMES
     full: dict[str, tuple[int, int]] = {}
     short: dict[str, set] = {}
     maps = sorted(set(MAP_NAMES) | set(MAP_WARPS) | set(_labels()))

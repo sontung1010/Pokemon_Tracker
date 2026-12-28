@@ -1,4 +1,4 @@
-"""tutor(move, pokemon?, forget?): the Kanto move tutors (knowledge/tutors.py, generated from the decomp).
+"""tutor(move, pokemon?, forget?): the Kanto move tutors (knowledge/data/tutors.py, generated from the decomp).
 
 Each tutor is an NPC who teaches ONE move, once, free of charge, to a party Pokémon whose tutor learnset has that move (the party screen greys the others out). The flow, from
 the decomp (data/scripts/move_tutors.inc): talk → "teach it?" YES → "it can only be learned once" YES → the party screen (gPartyMenu.slotId) → [a full moveset: "delete a move?" YES
@@ -8,7 +8,7 @@ import re
 
 from game.constants import Addr
 from game.state import GameContext
-from knowledge.tutors import LEARNSETS, TUTORS
+from knowledge.data.tutors import LEARNSETS, TUTORS
 
 _MIMIC_DOLL = 80                              # ITEM_POKE_DOLL (the Copycat only teaches Mimic for one)
 

@@ -1,6 +1,6 @@
 """The dungeon planners behind quest('sweep …') (agent/skills/sweep_routes.py) over the real decomp grids: every item ball and trainer must have a way to it."""
 from knowledge import mansion_route, silph_route, vr_route
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 
 
 def _open_targets(area):

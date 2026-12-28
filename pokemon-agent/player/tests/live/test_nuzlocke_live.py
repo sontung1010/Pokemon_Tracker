@@ -8,7 +8,7 @@ from knowledge.run_modes import NuzlockeOptions
 def _nuzlocke(live, monkeypatch, tmp_path, used_areas=False):
     """Attach a started Nuzlocke run to the shared client; monkeypatch detaches it after the test."""
     from agent.nuzlocke import NuzlockeRun
-    from knowledge.nuzlocke_areas import AREA_OF_MAP
+    from knowledge.data.nuzlocke_areas import AREA_OF_MAP
     from memory.nuzlocke_ledger import NuzlockeLedger
     ledger = NuzlockeLedger("live", tmp_path)
     ledger.start()

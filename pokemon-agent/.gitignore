@@ -11,6 +11,7 @@
 # Tải hoặc build lại bằng setup/setup.sh
 /setup/mgba/
 /setup/ollama/
+/setup/ollama.part/
 /setup/models/
 /train*.jsonl
 /player/.venv/

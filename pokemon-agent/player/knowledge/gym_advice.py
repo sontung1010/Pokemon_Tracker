@@ -1,11 +1,11 @@
 """Gym Leader / Elite Four / Champion briefs (pure), derived from the generated decomp parties — never typed by hand (#211).
 
 The hand-written `key_threat` / `counter` strings drifted from the game (Elite Four levels were off by 2-6) and nothing read
-them. Everything here is computed from `knowledge.gym_teams.TRAINER_TEAMS` (species, level, moves per opponent), the type
+them. Everything here is computed from `knowledge.data.gym_teams.TRAINER_TEAMS` (species, level, moves per opponent), the type
 chart and the move tables, so a number in advice can only be the decomp's number.
 """
 from game.constants import SPECIES_NAMES
-from knowledge.gym_teams import TRAINER_TEAMS
+from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.team import TYPE_WORD, TYPES, _attack_mult, _types
 
 # Moves worth a warning on their own (the model should plan around them, not discover them mid-battle).

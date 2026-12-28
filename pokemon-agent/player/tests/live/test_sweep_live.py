@@ -4,7 +4,7 @@ from game.state import GameContext
 
 def test_sweeping_viridian_forest_collects_every_item_ball(live):
     from knowledge import sweeps
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     live.load("threemon")                                       # Viridian City, Bulbasaur L8 / Pikachu L5 / Caterpie L5
     live.defeat_all_trainers()                                  # the test is about the walking and the picking up, not the fights
     flag = live.r.read_flag
@@ -40,7 +40,7 @@ def _end_battle(live) -> None:
 def test_sweeping_mt_moon_collects_its_item_balls_across_three_floors(live):
     """Mt. Moon (#366): 10 item balls over 1F / B1F / B2F, reached from Route 3 — the driver travels floor to floor (go_to map:), takes each ball and ends with the area's own progress line."""
     from knowledge import sweeps
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     live.load("route3_weak_team")                                # Route 3, west of Mt. Moon
     live.league_ready(40)                                        # every member L40, so a Repel (below) keeps Mt. Moon's L7-12 wild Pokémon away
     live.defeat_all_trainers()                                   # the walk and the pick-ups are the test, not the fights (the Super Nerd and the Rockets are "beaten")
@@ -69,7 +69,7 @@ def test_sweeping_mt_moon_collects_its_item_balls_across_three_floors(live):
 
 def test_sweeping_the_cycling_road_goes_on_once_the_snorlax_is_gone(live):
     """Run 20261223-004824: the sweep noted "Route 16\x27s Snorlax is still asleep", the model caught it, and the next three sweeps still answered from that note."""
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     from knowledge.gates import SNORLAX_REQ
     area = "Routes 16-18, Celadon (Cycling Road)"
     gone = SNORLAX_REQ[(3, 34)].value

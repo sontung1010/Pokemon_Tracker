@@ -12,7 +12,7 @@ the game already stores per Pokémon (decoded in game.memory_reader) plus the ge
 """
 from dataclasses import dataclass
 
-from knowledge.base_stats import BASE_STATS
+from knowledge.data.base_stats import BASE_STATS
 
 STAT_NAMES = ("HP", "Atk", "Def", "Spe", "SpA", "SpD")
 NATURES = ("Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax", "Timid",

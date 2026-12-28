@@ -4,7 +4,7 @@ The map graph counts hops, and a hop is anything from a 10-tile doorway to Route
 walking: a watched run trained on Route 13, two routes from the nearest Pokémon Center, and spent a few hundred tiles to heal every time."""
 from functools import lru_cache
 
-from knowledge.map_dims import MAP_DIMS
+from knowledge.data.map_dims import MAP_DIMS
 from knowledge.map_graph import MAP_KIND, route_to
 
 DEFAULT_DIM = (30, 30)

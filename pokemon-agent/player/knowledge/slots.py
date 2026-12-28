@@ -8,7 +8,7 @@ at random (or all the way, for a Rocket / 7 bias). So the skill is timing: press
 
 The state is read from memory by the driver: reel positions (0-20, counting down), sub-pixel step (0-2, one step per frame), the
 bias, and which reels are already stopped. Icons: 0=7 1=Rocket 2=Pikachu 3=Psyduck 4=Cherries 5=Magnemite 6=Shellder."""
-from knowledge.game_corner_data import PAYOUTS, REEL_ICONS, ROW_ATTRS, SECOND_REEL_PAIRS, THIRD_REEL_LINES
+from knowledge.data.game_corner_data import PAYOUTS, REEL_ICONS, ROW_ATTRS, SECOND_REEL_PAIRS, THIRD_REEL_LINES
 
 REEL_LENGTH = 21
 NONE, CHERRIES2, CHERRIES3, MAGSHELL, PIKAPSY, ROCKET, SEVEN = range(7)

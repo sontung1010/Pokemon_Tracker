@@ -7,7 +7,7 @@ from agent.usage import cached_prompt_tokens
 from agent.llm_retry import call_with_retry, check_completion, fatal_reason, is_context_overflow, LLMFatalError
 from agent.tool_args import parse_args, repair_args, replayable_args, signature
 from agent.tools import SAFARI_CONTEXT, tool_schema, tools_for, normalize_button
-from agent.history import (trim_messages, strip_control_tokens, split_think, estimate_tokens, strip_images, last_user_group, fit_to_budget)
+from agent.history import (drop_live, trim_messages, strip_control_tokens, split_think, estimate_tokens, strip_images, last_user_group, fit_to_budget)
 from game.memory_reader import LeafGreenReader
 from typing import TYPE_CHECKING
 from memory.long_term import LongTermMemory
@@ -20,6 +20,7 @@ from agent.state_tail import TAIL_TOOLS, state_tail
 from agent.skills.base import NO_RESUME, SkillBase, call_text
 from knowledge.run_modes import HALL_OF_FAME, NUZLOCKE_HIDDEN, hidden_tools
 from knowledge.places import place_name
+from knowledge.system_prompt import STATUS_HEAD, split_live
 from agent.skills.gamecorner import GameCornerMixin
 from agent.skills.cap_watch import CapWatchMixin
 from agent.skills.hm_helper import HMHelperMixin
@@ -142,18 +143,23 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             for line in self.nuzlocke.tick():
                 events.emit("nuzlocke", line)
 
-    MAX_HISTORY = 20  # keep last ~10 user/assistant turns (text only for old turns)
+    MAX_HISTORY = 20  # messages kept when the history is cut, which happens at three times as many (text only for old turns)
     MAX_TOOL_ROUNDS = 6  # cap model tool-call rounds per decision step, then re-observe
     OBS_TRUNCATE_CHARS = 2500   # last rung of the overflow ladder: the current observation is cut to this
 
     def set_system(self, prompt: str):
+        """The prompt for the next step. Its changing part goes with the next observation (split_live), and is taken out of the older ones."""
+        prompt, self._live = split_live(prompt)
+        self.messages = drop_live(self.messages, STATUS_HEAD)
         if self.messages and self.messages[0]["role"] == "system":
             self.messages[0] = {"role": "system", "content": prompt}
         else:
             self.messages = [{"role": "system", "content": prompt}]
         # Trim only at user-turn boundaries so a tool_calls/tool-response group
         # is never split (which the API rejects with a 400).
-        self.messages = trim_messages(self.messages, self.MAX_HISTORY)
+        # Every cut at the front makes a local model read the history again, so cut much, but seldom.
+        if len(self.messages) > 3 * self.MAX_HISTORY:
+            self.messages = trim_messages(self.messages, self.MAX_HISTORY)
 
     @staticmethod
     def _strip_images(content) -> str:
@@ -230,6 +236,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
 
     def step(self, observation: str, screenshot_b64: str | None = None) -> tuple[str, list[str]]:
         """Run one decision step. Returns (reasoning_text, actions)."""
+        if self._live:
+            observation = f"{observation}\n\n{self._live}"
         if screenshot_b64:
             user_content: list[dict] = [{"type": "text", "text": observation},
                                         {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{screenshot_b64}"}}]
@@ -463,6 +471,10 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                         return SAFARI_CONTEXT
                 except Exception:
                     log_once("client._tool_context.safari", "client._tool_context: could not tell if this is a Safari battle")
+            elif ctx == GameContext.IN_MENU:
+                from game.menu import forced_party_screen
+                if forced_party_screen(self.mgba, self.reader):         # choosing who comes in next: still the battle, not a menu of the field
+                    return GameContext.IN_BATTLE
             return ctx
         except Exception:
             log_once("client._tool_context", "client._tool_context: tolerated failure (continuing with a default)")

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from knowledge import catch_calc as c
-from knowledge.catch_rates import CATCH_RATES
+from knowledge.data.catch_rates import CATCH_RATES
 
 MEWTWO, SNORLAX, CATERPIE, ZUBAT, RATTATA = 150, 143, 10, 41, 19
 

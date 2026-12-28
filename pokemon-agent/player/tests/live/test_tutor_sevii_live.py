@@ -2,7 +2,7 @@
 import json
 
 from game.constants import Addr
-from knowledge.tutors import LEARNSETS, TUTORS
+from knowledge.data.tutors import LEARNSETS, TUTORS
 
 VOLTORB = 100
 

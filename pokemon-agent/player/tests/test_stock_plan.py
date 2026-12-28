@@ -1,7 +1,7 @@
 """Shopping by what the mart actually sells, with spare money put to work, and the evolution stones (pure; no emulator)."""
 from types import SimpleNamespace as NS
 
-from knowledge.shop_stock import SHOPS
+from knowledge.data.shop_stock import SHOPS
 from knowledge.shopping import SOLD_STONES, compute_stock_plan, stone_wants
 
 

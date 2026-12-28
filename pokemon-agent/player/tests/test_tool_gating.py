@@ -84,11 +84,26 @@ def test_the_tool_context_falls_back_to_everything_when_the_screen_cannot_be_rea
     assert c._tool_context() == GameContext.IN_BATTLE
 
 
+def test_choosing_who_comes_in_next_is_still_the_battle(monkeypatch):
+    """The party screen after a faint reads as a menu, and used to be offered every tool: 4,000 tokens more, for a choice that only switch_pokemon can make."""
+    import pytest
+    pytest.importorskip("openai")
+    from types import SimpleNamespace
+
+    from agent.lm_studio_client import AgentClient
+    from game import menu
+    c = AgentClient.__new__(AgentClient)
+    c.mgba, c.reader = None, SimpleNamespace(detect_context=lambda: GameContext.IN_MENU)
+    for forced, want in ((True, GameContext.IN_BATTLE), (False, GameContext.IN_MENU)):
+        monkeypatch.setattr(menu, "forced_party_screen", lambda *a: forced)
+        assert c._tool_context() == want
+
+
 @pytest.mark.parametrize("doc", ["CLAUDE.md", "docs/tools.md"])
 def test_generated_tool_tables_are_current(doc):
     text = (ROOT / doc).read_text()
     block = text[text.index(START):text.index(END) + len(END)]
-    assert block == render_markdown(), f"{doc}'s tool table is stale — run: python tools/gen_tool_docs.py"
+    assert block == render_markdown(), f"{doc}'s tool table is stale — run: python tools/gen/gen_tool_docs.py"
 
 
 def test_a_safari_battle_offers_its_own_menu_and_nothing_that_needs_a_bag_or_party():

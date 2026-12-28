@@ -6,8 +6,8 @@ import pytest
 
 from knowledge import completion, objectives
 from knowledge import story_beats as sb
-from knowledge.area_sweeps import AREAS
-from knowledge.ra_set import ACHIEVEMENTS
+from knowledge.data.area_sweeps import AREAS
+from knowledge.data.ra_set import ACHIEVEMENTS
 from test_story_beats import checker
 
 ALL_DONE = sb.evaluate(lambda spec: True)

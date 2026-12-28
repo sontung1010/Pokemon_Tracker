@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from knowledge import navigation as nav
-from knowledge.map_graph_data import MAP_KIND, MAP_WARPS
+from knowledge.data.map_graph_data import MAP_KIND, MAP_WARPS
 from memory.long_term import DEFAULTS, LongTermMemory
 
 BASE = ["starter_chosen", "delivered_oaks_parcel"]

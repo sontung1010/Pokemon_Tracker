@@ -195,7 +195,7 @@ class QuestMixin:
         return objectives.listing(objs, show_all=arg.strip().lower() == "all") + f"\nPokédex {caught}/151 (quest('dex')); quest('achievements') has the checklist."
 
     def _achievements(self, arg: str = "") -> str:
-        """quest('achievements [missable|done|all]'): the RetroAchievements LeafGreen set (knowledge/ra_set.py) read against this game: progress, the missables (they can be lost for good), then what is
+        """quest('achievements [missable|done|all]'): the RetroAchievements LeafGreen set (knowledge/data/ra_set.py) read against this game: progress, the missables (they can be lost for good), then what is
         worth most. Local tracking only — Pokémon Agent is not an RA client, nothing unlocks on retroachievements.org (#358)."""
         from agent import ra
         from knowledge import ra_progress
@@ -204,7 +204,7 @@ class QuestMixin:
         rows = ra_progress.open_ones(states)
         mark = {"probably": " (probably)", "unknown": " (not tracked yet)", "no": ""}
         if want == "done":
-            from knowledge.ra_set import ACHIEVEMENTS
+            from knowledge.data.ra_set import ACHIEVEMENTS
             lines = [f"✔ {t} ({p} pts)" for aid, t, _d, p, _k in ACHIEVEMENTS if states.get(aid) == "yes"]
             return ra_progress.line(states) + "\nUnlocked here:\n" + ("\n".join(lines) or "none yet")
         missable = [r for r in rows if r[4] == "missable" and r[5] != "unknown"]

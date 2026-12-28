@@ -58,7 +58,9 @@ def required_fixtures() -> list[str]:
 def preflight() -> list[str]:
     """Problems that would make every live test skip (so a green run would mean nothing). Empty = ready."""
     problems = []
-    rom = Path(os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba")))
+    sys.path.insert(0, str(ROOT))
+    from config import ROM_PATH
+    rom = Path(ROM_PATH)
     if not rom.exists():
         problems.append(f"ROM not found at {rom} (set ROM_PATH)")
     live_dir = Path(os.environ.get("LIVE_DIR", ROOT / "saves" / "live"))
@@ -67,7 +69,6 @@ def preflight() -> list[str]:
     missing = [f for f in required_fixtures() if not (live_dir / f"{f}.ss1").exists()]
     if missing:
         problems.append("fixtures missing in " + str(live_dir) + ": " + ", ".join(missing) + " — see tests/live/README.md")
-    sys.path.insert(0, str(ROOT))
     try:
         import game.mgba_core  # noqa: F401
     except Exception as e:

@@ -9,8 +9,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from game.constants import SPECIES_NAMES
-from knowledge.gym_teams import TRAINER_TEAMS
-from knowledge.species_data import SPECIES_DATA
+from knowledge.data.gym_teams import TRAINER_TEAMS
+from knowledge.data.species_data import SPECIES_DATA
 from knowledge.type_chart import get_effectiveness
 
 TYPES = ("NOR", "FIR", "WAT", "ELE", "GRS", "ICE", "FIG", "POI", "GRD", "FLY", "PSY", "BUG", "ROC", "GHO", "DRG", "DRK", "STL")
@@ -110,7 +110,7 @@ def trainer_fit(party, leader: str, gym_type: str) -> GymFit | None:
 def hm_status(party, hm: str):
     """(knower species or None, [party members that could learn it])."""
     from knowledge.tmhm import HM_MOVES, ITEM_HM01
-    from knowledge.tmhm_learnsets import can_learn
+    from knowledge.data.tmhm_learnsets import can_learn
     knower = next((p.species_name for p in party if hm in (p.move_names or [])), None)
     iid = ITEM_HM01 + HM_MOVES.index(hm)
     from knowledge.house_rules import is_helper, swaps_locked
@@ -158,7 +158,7 @@ def gaps(party, boxes=None, gyms_beaten=()) -> list[Gap]:
 
 def _can_learn_hm(species_id: int, hm: str) -> bool:
     from knowledge.tmhm import HM_MOVES, ITEM_HM01
-    from knowledge.tmhm_learnsets import LEARNSETS
+    from knowledge.data.tmhm_learnsets import LEARNSETS
     iid = ITEM_HM01 + HM_MOVES.index(hm)
     return bool(LEARNSETS.get(species_id) is not None and LEARNSETS[species_id] >> (iid - 289) & 1)
 

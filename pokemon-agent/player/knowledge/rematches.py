@@ -1,8 +1,8 @@
-"""VS Seeker rematch progress, read from the game's own flags (pure; the data is knowledge/rematch_data.py, generated from the decomp — #367).
+"""VS Seeker rematch progress, read from the game's own flags (pure; the data is knowledge/data/rematch_data.py, generated from the decomp — #367).
 
 Each rematchable trainer has a ladder of parties; every party is its own trainer id, so "this rung is beaten" is that id's defeat flag. The game offers a rung only once its story flag is
 set (TIER_UNLOCK) and the VS Seeker has made the trainer ready. This module counts where every ladder stands. Information only: nothing here walks anywhere or uses the item."""
-from knowledge.rematch_data import REMATCHES, TIER_UNLOCK
+from knowledge.data.rematch_data import REMATCHES, TIER_UNLOCK
 
 VS_SEEKER_FLAG = 0x292            # FLAG_GOT_VS_SEEKER (the woman in Vermilion City's Pokémon Center)
 # what each unlock flag means, for the "waiting for" text

@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from knowledge import silph_route as route
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.gates import MAP_GATES
 from knowledge.readiness import FLAG_SILPH_DONE, assess, next_gym_target
 

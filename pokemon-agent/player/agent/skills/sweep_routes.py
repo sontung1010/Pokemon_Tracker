@@ -12,9 +12,9 @@ Pokémon Mansion's statue switch, Victory Road's boulders, the Rocket Hideout's 
 from agent.skills.mansion import FLAG_SWITCH_STATE, MANSION_1F
 from game.state import GameContext
 from knowledge import cave_route, mansion_route, silph_route, vr_route
-from knowledge.mansion_data import FLOORS as MANSION_FLOORS
-from knowledge.silph_data import FLOORS as SILPH_FLOORS
-from knowledge.vr_data import FLOORS as VR_FLOORS
+from knowledge.data.mansion_data import FLOORS as MANSION_FLOORS
+from knowledge.data.silph_data import FLOORS as SILPH_FLOORS
+from knowledge.data.vr_data import FLOORS as VR_FLOORS
 
 MANSION_DOOR = (8, 32)          # where the Mansion's front door lets you in
 ROUTE_ACTIONS = 80              # planner actions per target per call: bounded, resumable

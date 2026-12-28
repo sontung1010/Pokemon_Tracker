@@ -340,7 +340,7 @@ def test_level_up_prompt_can_forget_any_slot(live):
 def _pikachu_about_to_level(live, slot, **kw):
     """Stage: a L10 Pikachu one Exp short of L11, where it is offered Quick Attack (98); the policy puts it over Growl, never over Thunderbolt."""
     from knowledge.growth import exp_for_level
-    from knowledge.growth_data import GROWTH_RATE
+    from knowledge.data.growth_data import GROWTH_RATE
     live.patch_mon(slot, moves=[85, 45, 39, 86], pps=[15, 20, 20, 20], level=10, exp=exp_for_level(GROWTH_RATE.get(25, 0), 11) - 1, species=25, **kw)
 
 
@@ -1174,7 +1174,7 @@ def test_lavender_story_tower_flute_snorlax_end_to_end(live):
 def test_pokemon_mansion_quest_gets_the_secret_key(live):
     """quest('pokemon_mansion') on the real ROM, staged by flying to Cinnabar: the global statue switch (pressed from the tile SOUTH of a statue,
     facing up), the directional stairs (stand on the tile, hold their button), the 3F hole down to 1F, the stairs to B1F and two more presses —
-    all planned by knowledge.mansion_route from decomp data (tools/gen_mansion.py) — then the Secret Key at B1F (5,7)."""
+    all planned by knowledge.mansion_route from decomp data (tools/gen/gen_mansion.py) — then the Secret Key at B1F (5,7)."""
     import pytest
     live.load("celadon_gym_door")
     if live.r.read_current_map() != (10, 16):
@@ -1285,7 +1285,7 @@ def test_silph_co_trains_on_the_floors_first(live):
     """A team short of the bosses' bar (the fixture's L36 ace) is trained on Silph Co.'s floor trainers: quest('silph_co') beats Rockets floor by floor and
     never steps on the rival's (7F) or Giovanni's (11F) trigger tiles — the Lapras and Giovanni flags stay clear."""
     import pytest
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     live.load("celadon_gym_door")
     if live.r.read_current_map() != (10, 16):
         pytest.skip("fixture is not at the Celadon gym door")
@@ -2031,7 +2031,7 @@ def test_articuno_quest_drops_the_b3f_boulders_stops_the_current_and_hands_over_
     import pytest
     from types import SimpleNamespace as NS
     from agent.observation import _one_shot
-    from knowledge import seafoam_data as sd
+    from knowledge.data import seafoam_data as sd
     live.load("celadon_gym_door")
     if live.r.read_current_map() != (10, 16):
         pytest.skip("fixture is not at the Celadon gym door")
@@ -3085,7 +3085,7 @@ def test_the_optional_loss_rule_raises_the_bar_once_per_loss_and_then_lets_the_m
     """LEAGUE_LOSS_RULE=advise (default): after two losses the League's recommended levels rise by 2 each (L58 / L50+). A team that meets the BASE levels but not the raised ones is told so
     once — training is encouraged, not forced — and the next quest call goes ahead (the model keeps its autonomy)."""
     from knowledge.growth import exp_for_level
-    from knowledge.growth_data import GROWTH_RATE
+    from knowledge.data.growth_data import GROWTH_RATE
     live.load("league_door")
     c = live.c
     live.league_ready(49)                                            # five at L49 (base: L46+), ...

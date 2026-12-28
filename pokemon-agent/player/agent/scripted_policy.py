@@ -219,7 +219,7 @@ class ChainPolicy(ScriptedPolicy):
         if self._fly_taught or not self.r.read_flag(0x238) or not self.r.read_badges()[1] >> 2 & 1:
             return None
         from knowledge.tmhm import HM_MOVES, ITEM_HM01
-        from knowledge.tmhm_learnsets import can_learn
+        from knowledge.data.tmhm_learnsets import can_learn
         party = self.r.read_party()
         if any("Fly" in (p.move_names or []) for p in party):
             self._fly_taught = True

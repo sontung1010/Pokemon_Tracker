@@ -77,7 +77,7 @@ def recipe_partner_counter(live) -> None:
 def recipe_vermilion(live) -> None:
     """Vermilion City, Ivysaur L30, the SS Ticket held, no Cut yet."""
     from knowledge.growth import exp_for_level
-    from knowledge.growth_data import GROWTH_RATE
+    from knowledge.data.growth_data import GROWTH_RATE
     go_to_town(live, "Pallet Town", (3, 0))
     live.fly_to("Vermilion City", badges=0b111)                                # Fly needs the Thunder Badge; the third badge is dropped again below
     live.set_badges(0b11)
@@ -134,7 +134,7 @@ def firered_partner_names() -> dict[str, int]:
 
 
 def make_firered_partner(group: int, out: Path) -> Path:
-    """The FireRed partner state for `group`: FIRERED_STATE (a state of a FireRed game standing at a Pokémon Center 2F counter, e.g. ~/mgba-http/firered_trade_counter.ss0) with the group's
+    """The FireRed partner state for `group`: FIRERED_STATE (a state of a FireRed game standing at a Pokémon Center 2F counter, e.g. saves/firered_trade_counter.ss0) with the group's
     stock added to the party (knowledge/partner_stock.py: at its level there, with the moves a wild one of that level knows; Mew with the fateful-encounter bit, or the game would refuse to
     trade it). Written to `out`/partner_firered_<group>.ss1."""
     import functools
@@ -146,11 +146,11 @@ def make_firered_partner(group: int, out: Path) -> Path:
     from game.mgba_core import NativeMGBAClient
     from game.constants import MOVE_NAMES
     from knowledge.partner_stock import MEW, STOCK
-    from knowledge.move_data import MOVE_DATA
+    from knowledge.data.move_data import MOVE_DATA
     from knowledge.movelearn import moves_at
     from live.harness import Live
     rom = Path(os.path.expanduser(os.environ.get("FIRERED_ROM_PATH", FIRERED_ROM)))
-    state = Path(os.path.expanduser(os.environ.get("FIRERED_STATE", "~/mgba-http/firered_trade_counter.ss0")))
+    state = Path(os.path.expanduser(os.environ.get("FIRERED_STATE", str(ROOT / "saves" / "firered_trade_counter.ss0"))))
     for need, what in ((rom, "the FireRed ROM (FIRERED_ROM_PATH)"), (state, "a FireRed state at the Cable Club counter (FIRERED_STATE)")):
         if not need.exists():
             raise FileNotFoundError(f"missing {what}: {need}")
@@ -237,7 +237,8 @@ def main_cli(argv=None) -> int:
     if not todo:
         return 1 if failed else 0
     work_sav = Path(os.environ.get("WORK_SAV", live_dir / "work.sav"))
-    rom = Path(os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba")))
+    from config import ROM_PATH
+    rom = Path(ROM_PATH)
     for need, what in ((rom, "the ROM (ROM_PATH)"), (work_sav, "work.sav, the battery save the runtime boots from (WORK_SAV)")):
         if not need.exists():
             print(f"missing {what}: {need}")

@@ -1,12 +1,12 @@
 """Pokémon Mansion routing (pure): the one global statue switch + four floors, solved as a search over (floor, tile, switch state).
 
-knowledge.mansion_data (generated from the decomp) gives each floor's collision grid with the switch clear and the tiles the switch changes.
+knowledge.data.mansion_data (generated from the decomp) gives each floor's collision grid with the switch clear and the tiles the switch changes.
 A statue press flips the switch for EVERY floor; stepping onto a warp tile changes floor. `plan` returns the key actions to reach the Secret
 Key's side: goto / press / warp. The caller executes ONE action, re-reads the real state and plans again, so a trainer in the way or a dropped
 input only costs a re-plan."""
 from collections import deque
 
-from knowledge.mansion_data import FLOORS, WARPS
+from knowledge.data.mansion_data import FLOORS, WARPS
 
 B1F = (1, 62)
 SECRET_KEY_BALL = (5, 7)             # an item ball: solid, so the goal is any open tile beside it

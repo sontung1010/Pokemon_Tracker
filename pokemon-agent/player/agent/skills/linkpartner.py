@@ -12,19 +12,20 @@ Where: a Pokémon Center's 2F (every Center has the Cable Club upstairs: the sta
 import os
 from pathlib import Path
 
+from config import ROM_PATH
 from game.state import GameContext
 
 STAIRS, COUNTER = (1, 6), (10, 4)
 PARTNER_STATE = Path(__file__).resolve().parents[2] / "saves" / "partner" / "partner_counter.ss1"
 PARTNER_FIRERED_DIR = Path(__file__).resolve().parents[2] / "saves" / "partner"      # partner_firered_<group>.ss1: a FireRed core at the same counter
-FIRERED_ROM = "~/mgba-http/Pokemon_FireRed.gba"
+FIRERED_ROM = str(Path(__file__).resolve().parents[3] / "roms" / "Pokemon_FireRed.gba")
 GROUP_SIZE = 5                                               # the FireRed partner's party: its own lead + up to five of its stock
 FLAG_POKEDEX = 0x829                                         # FLAG_SYS_POKEDEX_GET: the Cable Club's tutorial is set up by Oak's lab scene
 
 
 def trade_evolutions() -> dict[int, int]:
     """species id -> the species it evolves into by trade alone (an item-holding trade is not handled)."""
-    from knowledge.dex_sources import EVOLVES_FROM
+    from knowledge.data.dex_sources import EVOLVES_FROM
     return {pre: sid for sid, (pre, how) in EVOLVES_FROM.items() if how == "a trade"}
 
 
@@ -76,7 +77,7 @@ class LinkPartnerMixin:
             return f"The partner's save {state} is missing: python tools/make_live_fixtures.py --only partner_counter --out {state.parent} (needs work.sav)."
         if (err := self._reach_cable_counter("trade_evolve")):
             return err
-        rom = os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
+        rom = ROM_PATH
         if (err := self._linked("trade_evolve", rom, state, lambda pair: link.trade_evolve(pair, give0=slot, give1=1))):
             return err
         after = self.reader.read_party()[slot]

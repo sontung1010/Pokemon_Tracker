@@ -91,7 +91,7 @@ A Nuzlocke run must start from `START_NEW_GAME=true` or resume an earlier Nuzloc
 3. **Order rules.** Fight a gym's trainers before its Leader.
 4. **Sevii drivers** (built): One Island, Ruby, Sapphire, Network Machine, National Dex, Berry Forest, Icefall Cave and Tanoby Ruins each have a `quest()` script (`agent/skills/sevii.py`). Battles, and teaching HM07 Waterfall, stay with the model. The sweep also clears the four far islands and Cerulean Cave.
 5. **Hidden items** (built): in this mode `pick_up_items` and `quest('sweep …')` take every one, read from the game's flags. The few underfoot need the Itemfinder, the Game Corner's coins the Coin Case. Other modes still take only the worthwhile ones.
-6. **Long tail** (built): `quest('roamer')`, `quest('selphy')` and `quest('trainer_card')` (`agent/skills/long_tail.py`), a check for every achievement of the set, the Johto sources in the Pokédex view (`knowledge/national_sources.py`), and a name for every Sevii route, cave and building `go_to` can set out for.
+6. **Long tail** (built): `quest('roamer')`, `quest('selphy')` and `quest('trainer_card')` (`agent/skills/long_tail.py`), a check for every achievement of the set, the Johto sources in the Pokédex view (`knowledge/data/national_sources.py`), and a name for every Sevii route, cave and building `go_to` can set out for.
 
 Expect most of the effort and the bugs after the Hall of Fame: the `post_game_national_dex` eval has passed one model run, and `achievements_post_game_points` is still marked as expected to fail. A run like this is also many times longer, and costlier, than a story run.
 
@@ -112,7 +112,7 @@ Expect most of the effort and the bugs after the Hall of Fame: the `post_game_na
 3. The Nuzlocke defaults above.
 4. Nuzlocke first.
 5. (2026-12-14) **The completionist target is everything but luck** (`knowledge/completion.py`): the Hall of Fame, all 151 Kanto species, 171 in the National Pokédex, every side quest, every sweep area cleared and every achievement except five that hang on luck or a very long grind (triple 7s, the record Magikarp, the record Heracross, Mystery Gift, every VS Seeker ladder at its top) and two that no script can earn (item 6). Those seven are still listed. Whatever a passed point of no return took is reported and never waited for.
-6. (2026-12-14) **"Gotta Catch 'em All" and the Togepi egg do not block the target.** Counted from the decomp (`tools/gen_obtainable.py`), one LeafGreen save can register exactly 171 species without trading with another game, so the achievement needs every one of them: 155 from catching, gifts, in-game trades, stones and levels, 1 from the Togepi egg, 3 from friendship and 12 from Day Care breeding. The separate goal of 171 in the National Pokédex stays, met with the trade partner.
+6. (2026-12-14) **"Gotta Catch 'em All" and the Togepi egg do not block the target.** Counted from the decomp (`tools/gen/gen_obtainable.py`), one LeafGreen save can register exactly 171 species without trading with another game, so the achievement needs every one of them: 155 from catching, gifts, in-game trades, stones and levels, 1 from the Togepi egg, 3 from friendship and 12 from Day Care breeding. The separate goal of 171 in the National Pokédex stays, met with the trade partner.
 
 ## What the long tail cannot settle
 

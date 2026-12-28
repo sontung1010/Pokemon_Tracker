@@ -1,9 +1,9 @@
-"""Fame Checker progress (pure; the data is knowledge/fame_checker_data.py, generated from the decomp — #368).
+"""Fame Checker progress (pure; the data is knowledge/data/fame_checker_data.py, generated from the decomp — #368).
 
 The Gossip Checker achievement wants all 96 entries: 16 people x 6 flavor texts. Each entry is set by one script — talking to an NPC or a sign, or winning a battle / seeing a scene —
 and some NPCs are only out at certain points (the magazine journals appear once you beat that Gym's leader, the gossipers after the Hall of Fame). This module counts what is owned,
 says what can be had NOW (its NPC is out and its story gate is open) and what has to wait for what. Information only: it never walks anywhere."""
-from knowledge.fame_checker_data import ENTRIES, PERSONS
+from knowledge.data.fame_checker_data import ENTRIES, PERSONS
 from knowledge.navigation import MAP_NAMES
 
 TOTAL = len(ENTRIES)

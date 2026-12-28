@@ -1,13 +1,13 @@
 """Nuzlocke rules as pure logic (no I/O; the harness glue is agent.nuzlocke, the run's memory memory.nuzlocke_ledger).
 
-One catch per area (the game's own region-map sections, knowledge.nuzlocke_areas): the FIRST eligible wild Pokémon met there. Exceptions that use up no area: a species whose evolution line is
+One catch per area (the game's own region-map sections, knowledge.data.nuzlocke_areas): the FIRST eligible wild Pokémon met there. Exceptions that use up no area: a species whose evolution line is
 already caught (dupes clause), a shiny (shiny clause), and the one-off static Pokémon (Snorlax, the legendaries, the roamer), which are gifts of the story like any other gift."""
 from dataclasses import dataclass
 
-from knowledge.dex_sources import EVOLVES_FROM
-from knowledge.gym_teams import TRAINER_TEAMS
+from knowledge.data.dex_sources import EVOLVES_FROM
+from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.leafgreen_data import GYM_ACE_LEVEL, GYMS
-from knowledge.nuzlocke_areas import AREA_OF_MAP
+from knowledge.data.nuzlocke_areas import AREA_OF_MAP
 from knowledge.run_modes import NuzlockeOptions
 
 CHAMPION = "Gary"                            # TRAINER_TEAMS keys him once per starter: "Gary (Squirtle)" …

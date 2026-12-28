@@ -1,15 +1,13 @@
 """No new dead code (#214): every function / method / class in the hand-written runtime packages must be referenced
 somewhere outside its own definition (other runtime code, a tool script, or the eval harness). Tests don't count —
-code that only a test calls is dead code with a test. Generated tables (tools/gen_*.py output) are exempt."""
+code that only a test calls is dead code with a test. Generated tables (knowledge/data/) are exempt."""
 import ast
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCAN = ("agent", "game", "knowledge", "memory", "evals")
-GENERATED = {"map_regions.py", "map_graph_data.py", "species_data.py", "move_data.py", "move_effects.py", "base_stats.py",
-             "growth_data.py", "gym_teams.py", "wild_locations.py", "encounters.py", "evolutions.py",
-             "tmhm_learnsets.py", "puzzle_tiles.py", "_mgba_native.py"}
+GENERATED = ("knowledge/data/", "game/_mgba_native.py")
 # Deliberate small public APIs kept for symmetry / the eval DSL / tests of documented behaviour.
 ALLOW = {
     "has_milestone", "all_of", "any_of",            # evals.goals combinators
@@ -24,7 +22,7 @@ ALLOW = {
 def _sources(dirs, skip_generated):
     for d in dirs:
         for p in (ROOT / d).rglob("*.py"):
-            if "__pycache__" in p.parts or (skip_generated and p.name in GENERATED):
+            if "__pycache__" in p.parts or (skip_generated and p.relative_to(ROOT).as_posix().startswith(GENERATED)):
                 continue
             yield p
 

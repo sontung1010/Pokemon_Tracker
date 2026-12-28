@@ -1,7 +1,7 @@
 """Reads what `knowledge.move_plan` needs from the running game (the Coin Case balance, which tutors and gift TMs are already used up)."""
 from knowledge.move_plan import GIFTS
 from knowledge.tmhm import TMHM
-from knowledge.tutors import TUTORS
+from knowledge.data.tutors import TUTORS
 
 FLAG_GOT_COIN_CASE = 0x243
 

@@ -3,7 +3,8 @@ import pytest
 
 from agent.lm_studio_client import AgentClient
 from game.state import GameContext
-from knowledge import gifts, ra_map, ra_set, story_beats
+from knowledge import gifts, story_beats
+from knowledge.data import ra_map, ra_set
 
 
 def _flags(*on):

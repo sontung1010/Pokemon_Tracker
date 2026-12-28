@@ -19,9 +19,12 @@ import pytest
 # applies these for the live session ONLY and undoes them at teardown: nothing is changed at import time, so a combined `pytest` run keeps the developer's settings for the unit tests.
 HEADLESS = {"USE_VISION": False, "SHOW_WINDOW": False, "START_FROM_STATE": "", "RESUME": ""}
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from config import ROM_PATH  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 LIVE_DIR = Path(os.environ.get("LIVE_DIR", ROOT / "saves" / "live"))
-ROM = Path(os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba")))
+ROM = Path(ROM_PATH)
 
 
 def _digest(paths) -> dict:

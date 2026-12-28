@@ -10,7 +10,7 @@ the model can still choose to catch anything.
 from dataclasses import dataclass
 
 from knowledge.party import min_level_for
-from knowledge.species_data import SPECIES_DATA
+from knowledge.data.species_data import SPECIES_DATA
 
 PREMIUM_LINE = 450        # best evolution ≥ this BST → worth some grinding (Abra, Growlithe, Gastly…)
 FREE_DEBT = 8             # levels behind the balance floor we'll accept for a decent line (best form ≥ WEAK_LINE)

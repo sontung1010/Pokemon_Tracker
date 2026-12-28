@@ -1,5 +1,5 @@
-"""Seafoam Islands: the decomp data (tools/gen_seafoam.py) and the B3F push planner (no emulator)."""
-from knowledge import seafoam_data as sd
+"""Seafoam Islands: the decomp data (tools/gen/gen_seafoam.py) and the B3F push planner (no emulator)."""
+from knowledge.data import seafoam_data as sd
 from knowledge import seafoam_route as sr
 from knowledge.boulder_puzzle import Floor, _region
 

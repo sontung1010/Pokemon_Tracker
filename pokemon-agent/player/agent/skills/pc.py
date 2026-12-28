@@ -263,7 +263,7 @@ class PCMixin:
     def _pc_detail_line(m: dict) -> str:
         from knowledge.leafgreen_data import POKEMON_TYPES
         from knowledge.tmhm import HM_MOVES, ITEM_HM01
-        from knowledge.tmhm_learnsets import can_learn
+        from knowledge.data.tmhm_learnsets import can_learn
         name = m["nickname"] or m["species_name"]
         types = "/".join(POKEMON_TYPES.get(m["species_name"].upper(), ())) or "?"
         hms = []

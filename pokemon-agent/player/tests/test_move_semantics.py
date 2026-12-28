@@ -2,7 +2,7 @@
 import pytest
 
 from knowledge.battle import annotate_moves, battle_summary
-from knowledge.move_effects import MOVE_FX
+from knowledge.data.move_effects import MOVE_FX
 from knowledge.move_semantics import catch_setup_hint, kind_of, move_score, role_tag
 
 

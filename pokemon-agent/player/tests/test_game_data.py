@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from knowledge.leafgreen_data import CHAMPION, ELITE_FOUR, HM_REQUIREMENTS, KEY_ITEMS
-from knowledge.species_data import SPECIES_DATA
+from knowledge.data.species_data import SPECIES_DATA
 
 DECOMP = Path(os.path.expanduser("~/Projects/pokefirered"))
 needs_decomp = pytest.mark.skipif(not DECOMP.exists(), reason="pokefirered decomp not checked out")
@@ -65,7 +65,7 @@ def test_navigation_prose_never_contradicts_the_generated_levels():
     """Any 'Species L<n>' in the hand-written navigation text must be a level the decomp gives that species."""
     from game.constants import SPECIES_NAMES
     from knowledge import navigation
-    from knowledge.gym_teams import TRAINER_TEAMS
+    from knowledge.data.gym_teams import TRAINER_TEAMS
     by_name = {}
     for team in TRAINER_TEAMS.values():
         for sid, lvl, _m in team:

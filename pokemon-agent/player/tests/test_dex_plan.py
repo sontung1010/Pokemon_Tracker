@@ -1,6 +1,6 @@
 """The Pokédex completion plan (#266, no emulator): sources per species, the ordering of 'next', and the report line."""
 from knowledge.dex_plan import KANTO, SPECIAL, dex_line, missing, next_targets, sources, wild_spot
-from knowledge.dex_sources import EVOLVES_FROM, TRADES
+from knowledge.data.dex_sources import EVOLVES_FROM, TRADES
 
 
 def test_the_generated_evolution_and_trade_tables_match_the_decomp():
@@ -48,7 +48,7 @@ def test_the_trade_free_ceiling_is_the_achievements_171():
     """The decomp count lands exactly on the set's number, so the achievement needs every species a LeafGreen save can get alone."""
     from knowledge.completion import NATIONAL_TARGET
     from knowledge.dex_plan import trade_free_count
-    from knowledge.obtainable import CEILING, NO_TRADE
+    from knowledge.data.obtainable import CEILING, NO_TRADE
     assert CEILING == {"plain": 155, "egg": 156, "friendship": 159, "breeding": 171} and CEILING["breeding"] == NATIONAL_TARGET
     assert trade_free_count(NO_TRADE) == trade_free_count(range(1, 387)) == 171
 

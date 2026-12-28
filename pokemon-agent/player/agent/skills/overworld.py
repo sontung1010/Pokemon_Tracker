@@ -8,7 +8,7 @@ from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext
 from knowledge import sweeps
-from knowledge.game_corner_data import COIN_CASE
+from knowledge.data.game_corner_data import COIN_CASE
 from knowledge.league_rooms import LEAGUE_ROOM_MAPS
 from knowledge.navigation import MAP_NAMES
 from knowledge.places import place_name
@@ -183,7 +183,7 @@ class OverworldMixin:
         return got, problems
 
     def _take_hidden(self, flag: int, x: int, y: int, item: str, underfoot: bool) -> tuple[str, str]:
-        """One hidden item (knowledge.area_sweeps.HIDDEN): coins need the Coin Case, an underfoot one the Itemfinder; the rest is found by facing its tile and pressing A."""
+        """One hidden item (knowledge.data.area_sweeps.HIDDEN): coins need the Coin Case, an underfoot one the Itemfinder; the rest is found by facing its tile and pressing A."""
         if item == "Coins" and not self.reader.read_flag(COIN_CASE[1]):
             return "", f"the coins at ({x},{y}) need the Coin Case (quest('coin_case'))"
         if underfoot:
@@ -687,7 +687,7 @@ class OverworldMixin:
         one by route. Travels there, stands on the customer's side of that clerk's counter (from the map, not a fixed tile),
         buys, and confirms by the bag / TM case count rising."""
         from knowledge.map_graph import node_for, route_to
-        from knowledge.shop_stock import PRICES, SHOP_NAMES
+        from knowledge.data.shop_stock import PRICES, SHOP_NAMES
         from agent import events
         from knowledge.shopping import FREE_SOURCES, item_label, resolve_item, shops_selling
         from knowledge.tmhm import TMHM
@@ -748,7 +748,7 @@ class OverworldMixin:
     def _at_a_shop(self) -> bool:
         """On a Mart — or on a map with a clerk in the shop data (the Indigo Plateau's Pokémon Center has one: Full Restores, Max Potions, Revives)."""
         from knowledge.map_graph import MAP_KIND
-        from knowledge.shop_stock import SHOPS
+        from knowledge.data.shop_stock import SHOPS
         cur = tuple(self.reader.read_current_map())
         return MAP_KIND.get(cur) == "mart" or any((b, m) == cur for b, m, *_rest in SHOPS)
 
@@ -811,14 +811,14 @@ class OverworldMixin:
         legends = self._legends_uncaught()
         balls_at = self._ball_mart()
         if balls_at:
-            from knowledge.shop_stock import SHOP_NAMES
+            from knowledge.data.shop_stock import SHOP_NAMES
             res = self._go_to(f"map:{balls_at[0]},{balls_at[1]}")
             if tuple(self.reader.read_current_map()) != balls_at:
                 return f"On the way to {SHOP_NAMES.get(balls_at, 'a Mart')} for Ultra Balls (a legendary is still uncaught): {res}"
         detour = None if balls_at else self._hyper_mart()
         if detour:
             # The League is next and this clerk sells no Hyper Potion (the Plateau's has only Max Potions and Full Restores): go where ¥1200 buys 200 HP.
-            from knowledge.shop_stock import SHOP_NAMES
+            from knowledge.data.shop_stock import SHOP_NAMES
             res = self._go_to(f"map:{detour[0]},{detour[1]}")
             if tuple(self.reader.read_current_map()) != detour:
                 return (f"On the way to {SHOP_NAMES.get(detour, 'a Mart')} — Hyper Potions (¥1200, 200 HP) are twice the HP per yen of Max Potions, and Revives are cheaper than Full Restores: {res} "
@@ -835,7 +835,7 @@ class OverworldMixin:
             return f"Bag is already stocked (¥{money}) — nothing to buy."
         approach, face = None, "Up"
         cur = tuple(self.reader.read_current_map())
-        from knowledge.shop_stock import SHOPS
+        from knowledge.data.shop_stock import SHOPS
         want = {line["item_id"] for line in plan["lines"]}
         clerks = [(x, y, set(items)) for b, m, x, y, items in SHOPS if (b, m) == cur]
         if clerks:
@@ -1042,7 +1042,7 @@ class OverworldMixin:
         north: coming out of the Underground Path onto the side lane, "arrived at Route 5" left grind with nothing in reach — the way in is up through Cerulean City and back.
         True = grass is in reach now."""
         from knowledge.map_graph import GRASS_MAPS, node_for, region_at, route_to
-        from knowledge.map_regions import REGION_GRIDS
+        from knowledge.data.map_regions import REGION_GRIDS
         here = tuple(self.reader.read_current_map())
         rows = REGION_GRIDS.get(here)
         if rows is None or here not in GRASS_MAPS or self._failed_grass.get(here, 0) >= 2:
@@ -1492,7 +1492,7 @@ class OverworldMixin:
     def _grind_futile(self, best: int, target: int) -> str:
         """'' normally; else why grinding the best Pokémon (L`best`) toward L`target` cannot work: a watched run called grind(42) at
         L38 and spent ~700 s of wild fights at L17-22 with the ace gaining nothing (XP scales with the foe's level)."""
-        from knowledge.encounters import LAND_LEVELS
+        from knowledge.data.encounters import LAND_LEVELS
         found = self._best_open_grass(self.reader.read_current_map(), best, avoid=self._sealed_grass)
         row = LAND_LEVELS.get(tuple(found[0][:2])) if found else None
         if not row or row[2] >= best - self._GRIND_FUTILE_GAP:

@@ -1,5 +1,5 @@
 """shop(item=…): which clerk sells what (generated from the decomp), name resolution, where to stand (pure)."""
-from knowledge.shop_stock import PRICES, SHOP_NAMES, SHOPS
+from knowledge.data.shop_stock import PRICES, SHOP_NAMES, SHOPS
 from knowledge.shopping import FREE_SOURCES, approach_options, item_label, resolve_item, shops_selling
 
 TM28, SUPER_REPEL, PROTEIN, X_ATTACK, FIRE_STONE = 316, 83, 64, 75, 95

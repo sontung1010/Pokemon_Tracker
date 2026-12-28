@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from knowledge.catch_rates import CATCH_RATES
+from knowledge.data.catch_rates import CATCH_RATES
 from knowledge.one_shot import BALL_NAMES, MASTER_BALL
 
 POKE_BALL, GREAT_BALL, ULTRA_BALL = 4, 3, 2

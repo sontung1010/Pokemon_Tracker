@@ -5,7 +5,7 @@ import pytest
 
 from game.constants import SPECIES_NAMES
 from game.state import GameContext
-from knowledge.dex_sources import TRADES
+from knowledge.data.dex_sources import TRADES
 from knowledge.trades import NPC_TRADES, find
 
 pytest.importorskip("openai")

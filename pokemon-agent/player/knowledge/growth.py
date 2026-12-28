@@ -1,6 +1,6 @@
 """Experience ↔ level (pure). Box Pokémon store only their experience points, so a PC box listing needs the
 growth formulas (from the decomp's gExperienceTables) to show a level."""
-from knowledge.growth_data import GROWTH_RATE
+from knowledge.data.growth_data import GROWTH_RATE
 
 
 def exp_for_level(rate: int, n: int) -> int:

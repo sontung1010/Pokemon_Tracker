@@ -249,7 +249,7 @@ def test_a_struct_that_failed_the_integrity_check_is_ignored():
 
 
 def _earned(*ids):
-    from knowledge.ra_set import ACHIEVEMENTS
+    from knowledge.data.ra_set import ACHIEVEMENTS
     return {a[0]: ("yes" if a[0] in ids else "no") for a in ACHIEVEMENTS}
 
 

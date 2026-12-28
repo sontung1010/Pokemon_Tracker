@@ -6,13 +6,13 @@ from typing import Callable, NamedTuple
 
 from knowledge import sweeps
 from knowledge.gifts import QUEST_FOR
-from knowledge.area_sweeps import AREAS
-from knowledge.national_sources import NATIONAL_WILD
+from knowledge.data.area_sweeps import AREAS
+from knowledge.data.national_sources import NATIONAL_WILD
 from knowledge.navigation import MAP_NAMES
 from knowledge.places import place_name
-from knowledge.ra_map import CHECKS
-from knowledge.ra_set import ACHIEVEMENTS
-from knowledge.wild_locations import WILD_LOCATIONS
+from knowledge.data.ra_map import CHECKS
+from knowledge.data.ra_set import ACHIEVEMENTS
+from knowledge.data.wild_locations import WILD_LOCATIONS
 
 # The town and the Gym of each badge bit: standing in either puts that Gym's trainers "here".
 GYM_TOWNS = ((3, 2), (3, 3), (3, 5), (3, 6), (3, 7), (3, 10), (3, 8), (3, 1))

@@ -11,8 +11,8 @@ from dataclasses import dataclass
 from knowledge.bag import move_upgrade
 from knowledge.game_corner import PRIZES
 from knowledge.tmhm import TMHM
-from knowledge.tmhm_learnsets import LEARNSETS, can_learn
-from knowledge.tutors import TUTORS
+from knowledge.data.tmhm_learnsets import LEARNSETS, can_learn
+from knowledge.data.tutors import TUTORS
 
 NUDGE_GAIN = 40            # an upgrade this big (score points) earns a readiness line when it is doable right now…
 NUDGE_VALUE = 90           # …and the move itself is strong (a free slot makes any move look like a gain: Mega Punch on a L16 Sandshrew is not worth a nag)

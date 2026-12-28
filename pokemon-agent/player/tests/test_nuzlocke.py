@@ -8,7 +8,7 @@ from game.constants import Addr
 from game.state import GameContext
 from knowledge import nuzlocke as rules
 from knowledge import run_modes, sweeps
-from knowledge.nuzlocke_areas import AREA_OF_MAP
+from knowledge.data.nuzlocke_areas import AREA_OF_MAP
 from knowledge.run_modes import NuzlockeOptions
 from memory.nuzlocke_ledger import NuzlockeLedger
 

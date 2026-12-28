@@ -20,12 +20,12 @@ def find_member(party, query: str):
 
 def next_evolution_level(species_id: int) -> int | None:
     """The level at which species `species_id` next evolves by levelling (None: it does not, or it takes a stone or a trade)."""
-    from knowledge.dex_sources import EVOLVES_FROM
-    from knowledge.national_sources import NATIONAL_EVOLUTIONS
+    from knowledge.data.dex_sources import EVOLVES_FROM
+    from knowledge.data.national_sources import NATIONAL_EVOLUTIONS
     levels = [int(how.split()[1]) for table in (EVOLVES_FROM, NATIONAL_EVOLUTIONS) for _evo, (pre, how) in table.items()
               if pre == species_id and how.startswith("level ") and how.split()[1].isdigit()]
     if not levels:                                        # Hoenn, from the ROM
-        from knowledge.rom_extra import EVOLUTIONS
+        from knowledge.data.rom_extra import EVOLUTIONS
         levels = [lv for lv, _evo in EVOLUTIONS.get(species_id, ()) if lv and species_id > 251]
     return min(levels, default=None)
 

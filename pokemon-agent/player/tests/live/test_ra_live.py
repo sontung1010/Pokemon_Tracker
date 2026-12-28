@@ -1,4 +1,4 @@
-"""RetroAchievements progress on the real game (#358): the checks of knowledge/ra_map.py read from real fixtures, and quest('achievements') reports them."""
+"""RetroAchievements progress on the real game (#358): the checks of knowledge/data/ra_map.py read from real fixtures, and quest('achievements') reports them."""
 import json
 
 from agent import ra

@@ -1,6 +1,6 @@
 """Staying under the level cap (pure): what a win would add, when to stop collecting experience, and which tiles a trainer watches."""
 from knowledge.growth import level_from_exp
-from knowledge.rom_extra import EXP_YIELD
+from knowledge.data.rom_extra import EXP_YIELD
 from knowledge.training_order import NEAR
 
 LEADER_IDS = {"Giovanni": 350, "Brock": 414, "Misty": 415, "Lt. Surge": 416, "Erika": 417, "Koga": 418, "Blaine": 419, "Sabrina": 420}

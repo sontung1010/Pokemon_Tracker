@@ -13,7 +13,7 @@ GRASS = [(27, 5), (26, 10)]
 def client(at=LANE, strip_arrives=True):
     pytest.importorskip("openai")
     from agent.lm_studio_client import AgentClient
-    from knowledge.map_regions import REGION_GRIDS
+    from knowledge.data.map_regions import REGION_GRIDS
     c = AgentClient.__new__(AgentClient)
     here = {"pos": at}
     c.trips = []

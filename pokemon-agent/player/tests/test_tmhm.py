@@ -5,7 +5,7 @@ from game.constants import Addr
 from game.state import GameContext, PokemonStatus
 from knowledge.leafgreen_data import MOVE_POWER
 from knowledge.tmhm import HM_MOVE_NAMES, TMHM, pick_forget, resolve_tmhm
-from knowledge.tmhm_learnsets import can_learn
+from knowledge.data.tmhm_learnsets import can_learn
 
 
 def test_resolve_names_labels_and_numbers():

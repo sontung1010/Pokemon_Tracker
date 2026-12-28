@@ -1,4 +1,4 @@
-from knowledge.move_effects import MOVE_FX      # generated data only (no I/O)
+from knowledge.data.move_effects import MOVE_FX      # generated data only (no I/O)
 
 # Pure game data for Pokemon LeafGreen (LeafGreen US v1.1).
 # No I/O. Zero imports. Hand-written from the pret/pokefirered decomp (verified by tests/test_game_data.py when the
@@ -490,7 +490,7 @@ POKEMON_TYPES: dict[str, tuple[str, ...]] = {
 # fixed-damage move (Seismic Toss, Dragon Rage, Sonic Boom...) — rank it as a modest 40.
 def _merge_generated_moves() -> None:
     global STATUS_MOVES
-    from knowledge.move_data import MOVE_DATA
+    from knowledge.data.move_data import MOVE_DATA
     extra_status = set()
     for _name, (_pw, _typ, _pp) in MOVE_DATA.items():
         MOVE_TYPE.setdefault(_name, _typ)
@@ -508,5 +508,5 @@ _merge_generated_moves()
 # training loop). Never pick one while any other damaging move can hurt the foe.
 SUICIDE_MOVES = frozenset(_n for _n, _fx in MOVE_FX.items() if _fx[0] == "EXPLOSION")      # Self-Destruct, Explosion (from the decomp effect table)
 
-from knowledge.rom_extra import TYPES as _MORE_TYPES  # noqa: E402  (Hoenn types)
+from knowledge.data.rom_extra import TYPES as _MORE_TYPES  # noqa: E402  (Hoenn types)
 POKEMON_TYPES.update(_MORE_TYPES)

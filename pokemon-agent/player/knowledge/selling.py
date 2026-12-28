@@ -21,7 +21,7 @@ def _norm(text) -> str:
 def resolve(text: str) -> int | None:
     """Item id for a name or substring of a TREASURE / shop item name, or None (also None when the name is ambiguous)."""
     from knowledge.shopping import item_label
-    from knowledge.shop_stock import ITEM_LABELS
+    from knowledge.data.shop_stock import ITEM_LABELS
     key = _norm(text)
     if not key:
         return None

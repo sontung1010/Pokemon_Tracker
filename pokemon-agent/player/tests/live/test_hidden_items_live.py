@@ -1,9 +1,9 @@
-"""A completionist run collects EVERY hidden item (knowledge.area_sweeps.HIDDEN), read from the game's own flags: by facing the tile, through the Itemfinder for the ones underfoot,
+"""A completionist run collects EVERY hidden item (knowledge.data.area_sweeps.HIDDEN), read from the game's own flags: by facing the tile, through the Itemfinder for the ones underfoot,
 and as coins in the Game Corner."""
 import pytest
 
 from knowledge import sweeps
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.run_modes import COMPLETIONIST, HALL_OF_FAME
 from live import sweep_stage
 

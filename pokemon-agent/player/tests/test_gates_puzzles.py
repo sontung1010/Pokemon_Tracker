@@ -4,7 +4,7 @@ from conftest import FakeClient
 from game.constants import Addr
 from game.tilemap_reader import TilemapReader
 from knowledge.gates import CARD_KEY, MAP_GATES, POKE_FLUTE, SILPH_SCOPE, Req, unmet_gates
-from knowledge.puzzle_tiles import PUZZLE_TILES
+from knowledge.data.puzzle_tiles import PUZZLE_TILES
 
 
 def _step(dest):

@@ -92,7 +92,7 @@ def test_confusing_berries_are_never_suggested():
 
 def test_every_effect_the_advice_names_exists_in_the_game_data():
     from knowledge import held_items as h
-    from knowledge.held_items_data import HELD_ITEMS
+    from knowledge.data.held_items_data import HELD_ITEMS
     real = {eff for _n, eff, _p in HELD_ITEMS.values()}
     named = h._ACE | h._LAGGING | h._LEAD | h._BERRY_WORTH | set(h._PLAIN) | set(h._PRIORITY) | set(h._ONLY)
     assert named - real == set()

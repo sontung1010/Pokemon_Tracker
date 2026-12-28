@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the real decision loop with a rule-based policy instead of the LLM (zero token cost).
 
-    python tools/scripted_run.py --goal badges:2 --max-steps 300 [--state saves/live/pregym.ss1]
+    python tools/scripted_run.py --goal badges:2 --max-steps 300 --save ../saves/my-team.sav [--state saves/live/pregym.ss1]
 
 Finds where the skill chain (go_to / grind / heal / challenge_leader / battles) stalls end to end.
 Writes a normal run log under logs/runs/ (its tool results are the timeline); prints the scorecard.
@@ -22,7 +22,7 @@ def main():
     ap.add_argument("--max-wall", type=float, default=1800, help="wall-clock cap, seconds")
     ap.add_argument("--no-stop-on-stall", action="store_true", help="keep going after the policy records a stall (default: end the run with reason 'stalled')")
     ap.add_argument("--state", default="", help="start from this emulator state instead of the save")
-    ap.add_argument("--save", default=os.path.expanduser("~/mgba-http/Pokemon_LeafGreen.sav"))
+    ap.add_argument("--save", required=True, help="the battery save to boot from (a copy is played)")
     a = ap.parse_args()
     import tempfile
     # build_runtime boots from a COPY of the battery save (the cartridge save is file-backed: an in-game save would overwrite the real one, #464), so the path goes in as it is.

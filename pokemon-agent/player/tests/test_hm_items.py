@@ -5,7 +5,7 @@ from conftest import FakeClient
 from game.constants import Addr
 from game.state import PokemonStatus
 from game.tilemap_reader import TilemapReader
-from knowledge.map_regions import CONN_RANGES
+from knowledge.data.map_regions import CONN_RANGES
 
 pytest.importorskip("openai")
 from agent.lm_studio_client import AgentClient  # noqa: E402

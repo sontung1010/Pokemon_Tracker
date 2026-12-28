@@ -1,8 +1,8 @@
-"""Seafoam Islands (pure): the boulder pushes that stop B4F's current, from knowledge.seafoam_data (decomp, tools/gen_seafoam.py).
+"""Seafoam Islands (pure): the boulder pushes that stop B4F's current, from knowledge.data.seafoam_data (decomp, tools/gen/gen_seafoam.py).
 
 B3F's south-west room holds four boulders and two fall holes; any two boulders pushed through them stop the current on B4F (see seafoam_data / gen_seafoam).
 `next_push` is the first push of the shortest plan from where the player stands; the live driver re-reads the boulders and plans again, like Victory Road."""
-from knowledge import seafoam_data as sd
+from knowledge.data import seafoam_data as sd
 from knowledge.boulder_puzzle import Floor, solve
 
 SEAFOAM_1F, SEAFOAM_B1F, SEAFOAM_B2F, SEAFOAM_B3F, SEAFOAM_B4F = (1, 83), (1, 84), (1, 85), (1, 86), (1, 87)

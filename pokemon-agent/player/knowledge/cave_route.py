@@ -1,10 +1,10 @@
 """Routing through Cerulean Cave and Icefall Cave (pure): a search over (floor, tile) across ladders, holes in thin ice, ice slides, ledges, water and raised ground.
 
-knowledge.cave_data (generated from the decomp) gives the floors. `leg` answers only the next thing to do — take this ladder, or drop through that ice — because the walker crosses a single floor by
+knowledge.data.cave_data (generated from the decomp) gives the floors. `leg` answers only the next thing to do — take this ladder, or drop through that ice — because the walker crosses a single floor by
 itself; the caller does it, looks again and asks again, so a battle or a dropped press only costs a re-plan. Water counts as walkable (the caller has Surf), rocks too (walk_to smashes them)."""
 from collections import deque
 
-from knowledge.cave_data import CAVES, FLOORS
+from knowledge.data.cave_data import CAVES, FLOORS
 
 _STEPS = (("Up", 0, -1), ("Down", 0, 1), ("Left", -1, 0), ("Right", 1, 0))
 

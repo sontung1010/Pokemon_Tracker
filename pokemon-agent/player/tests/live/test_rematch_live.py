@@ -5,7 +5,7 @@ from game.state import GameContext
 
 def _prepare(live):
     """On Route 3 with the VS Seeker in the Bag, fully charged, and every trainer beaten once (each ladder on its first rung)."""
-    from knowledge.rematch_data import REMATCHES
+    from knowledge.data.rematch_data import REMATCHES
     from knowledge.rematches import ladder
     live.load("route3_weak_team")
     live.defeat_all_trainers()

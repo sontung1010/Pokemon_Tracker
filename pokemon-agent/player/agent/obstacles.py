@@ -237,7 +237,7 @@ class Survey:
             route = route_to(cur, goal, coarse=False) if goal != cur and len(goal) == 3 else None
             maps = [tuple(s[2][:2]) for s in route or [] if tuple(s[2][:2]) != self.here]
             if maps:
-                from knowledge.area_sweeps import AREAS
+                from knowledge.data.area_sweeps import AREAS
                 area = next((a for a, d in AREAS.items() if self.here in d["maps"]), None)
                 return (f"it is in a part of this map that is not joined to where you stand; the way in is from {place_name(maps[-1])}"
                         + (f" (quest('sweep {area}') walks round to it)" if area else ""))

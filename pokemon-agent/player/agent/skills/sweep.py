@@ -19,7 +19,7 @@ LOW_HP = 0.45                  # below this the lead is hurt: say so instead of 
 
 class SweepMixin(SweepRoutesMixin):
     def _sweep_area(self, query: str):
-        from knowledge.area_sweeps import AREAS
+        from knowledge.data.area_sweeps import AREAS
         q = str(query or "").strip().lower().replace("é", "e")
         hits = [a for a in AREAS if q and (a.lower().replace("é", "e") == q or q in a.lower().replace("é", "e"))]
         exact = [a for a in hits if a.lower().replace("é", "e") == q]
@@ -28,7 +28,7 @@ class SweepMixin(SweepRoutesMixin):
 
     def _sweep_targets(self, area: str, skipped: set) -> list:
         """[(kind, flag, map, x, y)] of what is still open in `area`, in area map order. Hidden items count in a completionist run only (elsewhere pick_up_items takes the worthwhile ones)."""
-        from knowledge.area_sweeps import AREAS
+        from knowledge.data.area_sweeps import AREAS
         flag = self.reader.read_flag
         d = AREAS[area]
         order = {m: i for i, m in enumerate(d["maps"])}
@@ -47,7 +47,7 @@ class SweepMixin(SweepRoutesMixin):
         return sorted(rows, key=lambda r: (order.get(r[2], 99), r[0] == "trainer"))
 
     def _sweep(self, query: str) -> str:
-        from knowledge.area_sweeps import AREAS
+        from knowledge.data.area_sweeps import AREAS
         area, hits = self._sweep_area(query)
         call = f"quest('sweep {query}')"
         if area is None:

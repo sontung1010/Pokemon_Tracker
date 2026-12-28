@@ -1,12 +1,12 @@
 """Silph Co. routing (pure): 11 floors joined by stairs and teleport pads, with card-key doors, solved as a search over (floor, tile).
 
-knowledge.silph_data (generated from the decomp by tools/gen_silph.py) has every floor's collision grid with the doors OPEN, the doors themselves
+knowledge.data.silph_data (generated from the decomp by tools/gen/gen_silph.py) has every floor's collision grid with the doors OPEN, the doors themselves
 (flag + the barrier tiles that close when the flag is clear), and the warps that fire (stairs, arrows, the teleport pads). `plan` returns the key
 actions to reach a goal tile: goto / unlock / warp. The caller executes ONE action, re-reads the real state (which doors are open, who is in the
 way) and plans again, so a trainer or a dropped input only costs a re-plan — the same shape as knowledge.mansion_route."""
 from collections import deque
 
-from knowledge.silph_data import FLOORS, WARPS
+from knowledge.data.silph_data import FLOORS, WARPS
 
 SILPH_1F, SILPH_5F, SILPH_7F, SILPH_11F = (1, 47), (1, 51), (1, 53), (1, 57)
 CARD_KEY_BALL = (22, 21)             # 5F: an item ball (solid) — stand beside it

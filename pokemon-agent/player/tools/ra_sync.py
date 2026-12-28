@@ -6,10 +6,10 @@ Usage:
     python tools/ra_sync.py --state saves/x.ss1  # also evaluate that emulator state locally and list where the two disagree
     python tools/ra_sync.py --user SOMEONE       # another public profile (default: the credentials' own username)
 
-The credentials are those of tools/gen_ra_set.py (RA_USERNAME / RA_API_KEY, or the macOS Keychain item `retroachievements`). They go to retroachievements.org only; the key is never printed,
+The credentials are those of tools/gen/gen_ra_set.py (RA_USERNAME / RA_API_KEY, or the macOS Keychain item `retroachievements`). They go to retroachievements.org only; the key is never printed,
 logged or written, and an HTTP failure is reported by status alone. The output stays on the screen: nothing of the account's progress is saved to a file.
 
-Disagreements are information, not errors: the account may have been played on another save, and a 'probably' / 'unknown' check can never be proven right (knowledge/ra_map.py says which)."""
+Disagreements are information, not errors: the account may have been played on another save, and a 'probably' / 'unknown' check can never be proven right (knowledge/data/ra_map.py says which)."""
 import argparse
 import json
 import os
@@ -20,7 +20,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tools.gen_ra_set import GAME_ID, credentials  # noqa: E402
+from tools.gen.gen_ra_set import GAME_ID, credentials  # noqa: E402
 
 
 def fetch_progress(user: str, key: str, target: str) -> dict:
@@ -80,7 +80,7 @@ def compare(unlocked: dict, states: dict) -> dict:
 
 
 def summary(unlocked: dict) -> str:
-    from knowledge.ra_set import ACHIEVEMENTS
+    from knowledge.data.ra_set import ACHIEVEMENTS
     pts = {a[0]: a[3] for a in ACHIEVEMENTS}
     got = [aid for aid in unlocked if aid in pts]
     return f"{len(got)}/{len(ACHIEVEMENTS)} earned ({sum(pts[a] for a in got)}/{sum(pts.values())} pts), {sum(1 for v in unlocked.values() if v == 'hardcore')} in hardcore"
@@ -94,8 +94,8 @@ def local_states(state_path: str) -> dict:
     from game.memory_reader import LeafGreenReader
     from game.mgba_core import NativeMGBAClient
     from knowledge import ra_progress
-    rom = os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
-    client = NativeMGBAClient(rom, show_window=False)
+    from config import ROM_PATH
+    client = NativeMGBAClient(ROM_PATH, show_window=False)
     try:
         if not client.load_state_file(state_path):
             sys.exit(f"could not load the state {state_path}")
@@ -106,7 +106,7 @@ def local_states(state_path: str) -> dict:
 
 
 def report(unlocked: dict, states: dict | None) -> str:
-    from knowledge.ra_set import ACHIEVEMENTS
+    from knowledge.data.ra_set import ACHIEVEMENTS
     title = {a[0]: a[1] for a in ACHIEVEMENTS}
     lines = [f"Account: {summary(unlocked)}"]
     if states is None:

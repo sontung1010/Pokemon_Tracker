@@ -74,7 +74,7 @@ def test_the_key_item_event_says_which(tmp_path):
 
 
 def test_every_item_the_game_can_hide_or_drop_is_spelled_as_the_game_spells_it():
-    from knowledge.area_facts import AREA_FACTS
-    from knowledge.area_sweeps import HIDDEN
+    from knowledge.data.area_facts import AREA_FACTS
+    from knowledge.data.area_sweeps import HIDDEN
     names = {r[3] for rows in HIDDEN.values() for r in rows} | {n for f in AREA_FACTS.values() for n, *_ in f[2]}
     assert [n for n in sorted(names) if n.startswith(("Pp ", "Hp ", "Tm", "Hm", "Poke "))] == []

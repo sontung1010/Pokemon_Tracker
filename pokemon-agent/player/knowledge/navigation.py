@@ -1,7 +1,7 @@
 from __future__ import annotations
 from game.state import GameState
-from knowledge.map_dims import MAP_DIMS
-from knowledge.map_graph_data import MAP_KIND, MAP_WARPS
+from knowledge.data.map_dims import MAP_DIMS
+from knowledge.data.map_graph_data import MAP_KIND, MAP_WARPS
 
 MAP_NAMES: dict[tuple[int, int], str] = {
     # Group 3 — Towns and Routes
@@ -506,7 +506,7 @@ def nearest_mart(cur, exclude=()):
     """The nearest place to SHOP: a Mart, or a Pokémon Center with a clerk of its own (the Indigo Plateau's) — whichever the route reaches first. The map graph has one kind per
     map, so the Plateau's Center was only ever a Center and a shop() from the League walked back through Victory Road to Viridian's Mart."""
     from knowledge.map_graph import nearest_of_kind
-    from knowledge.shop_stock import SHOPS
+    from knowledge.data.shop_stock import SHOPS
     mart, center = nearest_of_kind(cur, "mart", exclude=exclude), nearest_of_kind(cur, "pokecenter", exclude=exclude)
     if center and (center[0] in {(b, m) for b, m, *_ in SHOPS}) and (mart is None or len(center[1]) < len(mart[1])):
         return center

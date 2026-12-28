@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("openai")
 from agent.lm_studio_client import AgentClient  # noqa: E402
-from knowledge.shop_stock import SHOPS  # noqa: E402
+from knowledge.data.shop_stock import SHOPS  # noqa: E402
 
 SAFFRON = (14, 5)
 SOLD = sorted(next(set(i) for b, m, _x, _y, i in SHOPS if (b, m) == SAFFRON))

@@ -1,7 +1,7 @@
 """quest('victory_road'): Viridian → Route 22 → Route 23 → Victory Road (three Strength-boulder floors) → Indigo Plateau.
 
 The road to the cave is plain travel (go_to: Route 22's rival, Route 23's eight badge guards and its Surf crossing are handled there). Inside, the
-floors are solved by knowledge.vr_route (decomp data via tools/gen_victory_road.py): 1F → 2F's west half (a boulder pushed onto the floor switch at
+floors are solved by knowledge.vr_route (decomp data via tools/gen/gen_victory_road.py): 1F → 2F's west half (a boulder pushed onto the floor switch at
 (2,19) opens the way, six pushes) → 3F → round to 2F's middle → 3F's side room → 2F's east exit at (48,12). The driver executes the plan's FIRST
 action (walk to a warp tile / push one boulder), re-reads the boulders and plans again. The exit lands on Route 23's north half; go_to finishes the
 walk to Indigo Plateau (FLAG_VISITED_INDIGO_PLATEAU 0x899). Needs all 8 badges and a Pokémon that knows Strength."""
@@ -9,7 +9,7 @@ from game.constants import Addr
 from game.state import GameContext
 from knowledge import boulder_puzzle as bp
 from knowledge import map_graph, vr_route
-from knowledge.vr_data import FLOORS
+from knowledge.data.vr_data import FLOORS
 
 ROUTE_23, INDIGO_PLATEAU = (3, 42), (3, 9)
 FLAG_INDIGO = 0x899

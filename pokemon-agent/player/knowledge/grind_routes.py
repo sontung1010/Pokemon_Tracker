@@ -2,8 +2,8 @@
 
 Wild XP scales with the foe's level and is split between participants, so a patch tuned for the ace levels the ace
 and barely moves a L10 (and its foes can KO the L10). A human trains the weak one where the wild Pokémon are about its
-own level. Data: knowledge.encounters (generated from the decomp)."""
-from knowledge.encounters import LAND_LEVELS
+own level. Data: knowledge.data.encounters (generated from the decomp)."""
+from knowledge.data.encounters import LAND_LEVELS
 from knowledge.map_graph import GRASS_MAPS, VICTORY_ROAD_MAPS, nearest_grass, route_to
 
 AIM_ABOVE = 1.5        # ideal average wild level relative to the trainee

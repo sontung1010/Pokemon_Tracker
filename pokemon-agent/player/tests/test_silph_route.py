@@ -1,6 +1,6 @@
 """knowledge.silph_route: the Silph Co. planner over the generated decomp data."""
 from knowledge import silph_route as r
-from knowledge.silph_data import FLOORS, WARPS
+from knowledge.data.silph_data import FLOORS, WARPS
 
 ENTRY = (r.SILPH_1F, (8, 19))
 _DIR = {"Left": (-1, 0), "Right": (1, 0), "Up": (0, -1), "Down": (0, 1)}

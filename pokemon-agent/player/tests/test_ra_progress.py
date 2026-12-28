@@ -2,9 +2,9 @@
 import pytest
 
 from knowledge import ra_progress
-from knowledge.ra_map import CHECKS, MANUAL, PARTIAL
-from knowledge.ra_set import ACHIEVEMENTS
-from knowledge.area_sweeps import AREAS
+from knowledge.data.ra_map import CHECKS, MANUAL, PARTIAL
+from knowledge.data.ra_set import ACHIEVEMENTS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.story_beats import BY_KEY
 
 KINDS = {"flag", "trainer", "item", "caught", "caught_any", "dex_no_trade", "stat", "fame_full", "rematch_top", "sweep", "sweep_trainers", "sweep_items", "sweep_full", "items_full", "beat", "badge", "tower",
@@ -159,7 +159,7 @@ def test_rematch_top_needs_every_ladder_at_the_top():
 
 
 def test_gotta_catch_em_all_ignores_what_only_a_trade_brings():
-    from knowledge.obtainable import NO_TRADE
+    from knowledge.data.obtainable import NO_TRADE
     spec = ("dex_no_trade", 171)
     assert CHECKS[34809] == (spec,)
     from types import SimpleNamespace

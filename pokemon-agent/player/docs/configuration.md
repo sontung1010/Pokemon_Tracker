@@ -63,7 +63,7 @@ For `trade_evolve` and `link_trade` ([the trade partner](../README.md#the-trade-
 |---|---|---|
 | `PARTNER_STATE` | `saves/partner/partner_counter.ss1` | The LeafGreen partner: a state at a Pokémon Center 2F counter. Absolute path (`~` is not expanded). |
 | `PARTNER_FIRERED_DIR` | `saves/partner/` | Folder holding the FireRed partner states, `partner_firered_<group>.ss1` (`link_trade` only). Absolute path (`~` is not expanded). |
-| `FIRERED_ROM_PATH` | `~/mgba-http/Pokemon_FireRed.gba` | Your own FireRed ROM (`link_trade` only). |
+| `FIRERED_ROM_PATH` | `../roms/Pokemon_FireRed.gba` | Your own FireRed ROM (`link_trade` only). |
 
 ## Model and endpoint
 
@@ -73,7 +73,7 @@ For `trade_evolve` and `link_trade` ([the trade partner](../README.md#the-trade-
 | `LLM_API_KEY` | `lm-studio` | Provider key for a cloud endpoint; a placeholder locally. `OPENAI_API_KEY` is only used as a fallback when the endpoint really is `api.openai.com` — one provider's key is never sent to another. |
 | `MODEL_NAME` | `qwen/qwen2.5-14b-instruct` | The model id your endpoint serves. Must support tool calling. |
 | `TEMPERATURE` | `0.6` | Sampling temperature. |
-| `MAX_TOKENS` | `4096` | Cap on the response. `prompt + MAX_TOKENS` must fit the model's *loaded* context window. |
+| `MAX_TOKENS` | `4096` | Cap on the response. `prompt + MAX_TOKENS` must fit the model's *loaded* context window. `.env.example` sets `2560` for mimo-v2.6:9b: in 330 recorded calls no useful reply was longer than 2,080 tokens, and every one that reached 4,096 ended without an action. |
 | `CONTEXT_TOKENS` | `0` | The model's *loaded* context window (LM Studio shows it). When set, the history is trimmed by estimated tokens so `prompt + MAX_TOKENS` fits (5 % margin; must be larger than `MAX_TOKENS`). `0` = unknown: the client learns a ceiling from the first context-overflow error instead. |
 | `ENABLE_THINKING` | `false` | `true` shows the reasoning of models that expose `reasoning_content` / `<think>` tokens while the agent runs. Any reasoning the server sends is written to the run log (`run.jsonl`) either way. |
 | `USE_VISION` | `true` | Attach the screenshot to the model. `false` for text-only models or unstable vision; the text observation carries the key state either way. |
@@ -102,9 +102,9 @@ See [models](models.md) for how to choose and size a model.
 | `EVAL_START_SAVE` | `python -m evals` | The `.sav` the eval scenarios boot from. |
 | `RUN_NAV_EVALS` | `tests/test_nav_scenarios.py` | `1` to enable the LLM-free navigation scenarios (they boot a real emulator). |
 | `WORK_SAV` | `tools/make_live_fixtures.py` | The battery save fixtures are built from (default `work.sav` in `LIVE_DIR`). |
-| `FIRERED_STATE` | `tools/make_live_fixtures.py --firered` | A FireRed state at the Cable Club counter, the base for the FireRed partner states (default `~/mgba-http/firered_trade_counter.ss0`). Set it in the shell. |
+| `FIRERED_STATE` | `tools/make_live_fixtures.py --firered` | A FireRed state at the Cable Club counter, the base for the FireRed partner states (default `saves/firered_trade_counter.ss0`). Set it in the shell. |
 | `LINK_FAILURE_DIR` | `game/link.py` | Where a failed trade leaves its evidence (default `logs/link_failures/`). |
-| `RA_USERNAME`, `RA_API_KEY` | `tools/gen_ra_set.py`, `tools/ra_sync.py` | RetroAchievements username and Web API key; on macOS the Keychain item `retroachievements` is read when they are unset. |
+| `RA_USERNAME`, `RA_API_KEY` | `tools/gen/gen_ra_set.py`, `tools/ra_sync.py` | RetroAchievements username and Web API key; on macOS the Keychain item `retroachievements` is read when they are unset. |
 
 ## Typical setups
 

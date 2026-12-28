@@ -1,6 +1,6 @@
 """The Celadon Game Corner: generated data, prize arithmetic, and the slot machine port (pure)."""
 from knowledge.game_corner import PRIZES, lots_for, prize_plan, resolve_prize
-from knowledge.game_corner_data import BIAS_CHANCES, COIN_LOTS, PRIZE_CLERKS, REEL_ICONS, SLOT_MACHINES
+from knowledge.data.game_corner_data import BIAS_CHANCES, COIN_LOTS, PRIZE_CLERKS, REEL_ICONS, SLOT_MACHINES
 from knowledge.slots import (CHERRIES2, ROCKET, SEVEN, advance, frames_until_good, icon_has, next_pos, one_reel_check, payout_of,
                              stop_is_good, two_reel_check)
 

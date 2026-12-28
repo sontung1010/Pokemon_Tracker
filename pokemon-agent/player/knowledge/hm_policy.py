@@ -1,10 +1,10 @@
 """The player's rule on HM moves (pure). The main six learn only good ones that fit their stats; an HM helper from the PC learns the rest."""
 from game.constants import SPECIES_NAMES
 from knowledge import house_rules
-from knowledge.base_stats import BASE_STATS
+from knowledge.data.base_stats import BASE_STATS
 from knowledge.leafgreen_data import GEN3_CATEGORY, MOVE_TYPE
 from knowledge.tmhm import HM_MOVES, ITEM_HM01
-from knowledge.tmhm_learnsets import can_learn
+from knowledge.data.tmhm_learnsets import can_learn
 from knowledge.training_order import form_at
 
 GOOD = ("Surf", "Fly", "Waterfall", "Dive")               # 1: fine when the stats fit
@@ -54,7 +54,7 @@ def best_helper(boxed, move: str):
 
 def where_to_catch(move: str, limit: int = 3) -> str:
     """'Nidoran-F (Route3), …': easy wild Pokémon that learn `move`, the widest coverage first."""
-    from knowledge.wild_locations import MAP_LABELS, WILD_LOCATIONS
+    from knowledge.data.wild_locations import MAP_LABELS, WILD_LOCATIONS
     rows = []
     for sid, spots in WILD_LOCATIONS.items():
         grass = [(lo, MAP_LABELS.get((b, m), "")) for b, m, how, lo, _hi in spots if how == "grass" and lo <= 12]

@@ -712,5 +712,5 @@ MOVE_NAMES: dict[int, str] = {
     352: "Water Pulse",    353: "Doom Desire",      354: "Psycho Boost",
 }
 
-from knowledge.rom_extra import NAMES as _MORE_NAMES  # noqa: E402  (Hoenn names)
+from knowledge.data.rom_extra import NAMES as _MORE_NAMES  # noqa: E402  (Hoenn names)
 SPECIES_NAMES.update(_MORE_NAMES)

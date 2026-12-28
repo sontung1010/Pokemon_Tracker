@@ -9,7 +9,7 @@ SWEEP_PARTS = {"sweep": ("trainers", "items"), "sweep_trainers": ("trainers",), 
 
 
 def make_check(reader, ltm):
-    """check(spec) -> bool for one spec of knowledge/ra_map.py."""
+    """check(spec) -> bool for one spec of knowledge/data/ra_map.py."""
     done = make_done_check(reader, ltm)
     status = None
     tower = None

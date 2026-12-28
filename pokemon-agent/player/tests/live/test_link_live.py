@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 
+from config import ROM_PATH
 from game import link
 
-ROM = os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
+ROM = ROM_PATH
 ROOT = Path(__file__).resolve().parents[2]
 needs_link = pytest.mark.skipif(not (link.available() and os.path.exists(ROM)), reason="needs the link module (python -m game._mgba_link_build), the main binding and the ROM")
 

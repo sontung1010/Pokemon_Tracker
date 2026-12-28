@@ -52,7 +52,7 @@ def test_hidden_pickups_are_marked_taken_when_collected_or_empty_but_not_when_un
 
 def test_every_hidden_item_of_an_area_has_a_tile():
     from knowledge import sweeps
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     for area, d in AREAS.items():
         assert sorted(f for f, *_ in sweeps.area_hidden(area)) == sorted(d["hidden"]), area
 
@@ -68,7 +68,7 @@ def test_the_game_flags_say_what_still_lies_on_a_map():
 def test_hidden_items_join_the_objective_list_only_when_they_count():
     from knowledge import objectives, sweeps
     area = "Viridian Forest"
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     done = set(AREAS[area]["trainers"]) | set(AREAS[area]["items"])                 # everything but its two hidden items
 
     def game(hidden):

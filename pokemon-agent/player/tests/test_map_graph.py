@@ -186,7 +186,7 @@ def test_a_pocket_behind_a_smashed_rock_belongs_to_the_side_the_rock_was_on():
 def test_pocket_tags_follow_rocks_to_one_region_only():
     import importlib.util
     from pathlib import Path
-    spec = importlib.util.spec_from_file_location("gen_regions", Path(__file__).resolve().parents[1] / "tools" / "gen_regions.py")
+    spec = importlib.util.spec_from_file_location("gen_regions", Path(__file__).resolve().parents[1] / "tools" / "gen" / "gen_regions.py")
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
 

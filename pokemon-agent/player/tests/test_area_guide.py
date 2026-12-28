@@ -1,7 +1,7 @@
 """Area guidance (#240): every dungeon / puzzle gym / late-game stretch has text, grounded in the decomp's facts (pure)."""
 import re
 
-from knowledge.area_facts import AREA_FACTS, MAP_IDS
+from knowledge.data.area_facts import AREA_FACTS, MAP_IDS
 from knowledge.area_guide import AREAS, area_for, facts_line, guide_for
 from knowledge.map_graph import MAP_KIND
 from knowledge.navigation import MAP_NAMES

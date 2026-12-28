@@ -1,12 +1,12 @@
 """Victory Road routing (pure): which warp to take next, and the boulder pushes that open the way.
 
-knowledge.vr_data (decomp, via tools/gen_victory_road.py) has the three floors; knowledge.boulder_puzzle does the push search inside one floor.
+knowledge.data.vr_data (decomp, via tools/gen/gen_victory_road.py) has the three floors; knowledge.boulder_puzzle does the push search inside one floor.
 Walking alone gets from the entrance to 2F, from 2F's far side round through 3F, and out — except 2F's west half, which a boulder on a floor
 switch opens. `plan` returns the FIRST action (walk to a warp tile / push a boulder) for the live driver, which re-reads the boulders and plans again."""
 from collections import deque
 
 from knowledge.boulder_puzzle import _DIRS, Floor, _region, solve, walk_path
-from knowledge.vr_data import FLOORS, WARPS
+from knowledge.data.vr_data import FLOORS, WARPS
 
 VR_1F, VR_2F, VR_3F = (1, 39), (1, 40), (1, 41)
 EXIT = (VR_2F, (48, 12))                         # the arrow warp out to Route 23's north half (it leads to Indigo Plateau)

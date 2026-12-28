@@ -2,7 +2,7 @@
 from types import SimpleNamespace as P
 
 from knowledge.catch_policy import evaluate
-from knowledge.species_data import SPECIES_DATA
+from knowledge.data.species_data import SPECIES_DATA
 
 BULBASAUR, IVYSAUR, CATERPIE, PIDGEY, PIKACHU, KAKUNA, GEODUDE, ZUBAT, MAGIKARP, ABRA = 1, 2, 10, 16, 25, 14, 74, 41, 129, 63
 GROWLITHE = 58          # a strong line reachable without a trade (Abra/Alakazam is not: #215)

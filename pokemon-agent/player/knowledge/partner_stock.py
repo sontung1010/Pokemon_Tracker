@@ -1,10 +1,10 @@
 """What the FireRed trade partner holds (pure data; no I/O): the species one LeafGreen save cannot get by itself (#363, run modes).
 
-Two groups: the FireRed exclusives (generated: knowledge.exclusives), and the species a single save gets at most one choice of — the other starter lines, the other fossil line, the
+Two groups: the FireRed exclusives (generated: knowledge.data.exclusives), and the species a single save gets at most one choice of — the other starter lines, the other fossil line, the
 other Fighting Dojo Pokémon, a second Eevee (one save gets one Eeveelution) and Mew, which only ever came from an event. The partner gives the BASE form of a line; levelling and
 stones are the player's work, exactly as for the exclusives. No event is emulated: the partner simply owns a Mew with the "fateful encounter" bit set, without which the game
 refuses to trade it (trade.c) and it disobeys (battle_util.c). With these and the trade evolutions, all 151 Kanto species can be had."""
-from knowledge.exclusives import FIRERED_ONLY
+from knowledge.data.exclusives import FIRERED_ONLY
 
 MEW = 151
 # species id -> (level the partner's one has: the level the game itself hands it out at, why one save cannot get it)

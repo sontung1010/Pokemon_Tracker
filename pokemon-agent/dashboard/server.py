@@ -22,12 +22,14 @@ BADGES = ROOT.parent / "team-tracker/badges.png"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 CHUNK = 400_000
+PAGE = {"/": ("index.html", "text/html; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+        "/icon.svg": ("icon.svg", "image/svg+xml")}
 STARTING = 45                                            # seconds a start may take
-AWAY = {"near": 20, "far": 90}                           # seconds without a sign of life before a page counts as closed; a hidden desktop window is slowed down by the browser
+AWAY = {"near": 20, "far": 90}                           # seconds without a sign of life before a page counts as closed; a hidden window is slowed down by the browser
 
 
 class Desk:
-    """What every device shares: who is watching, play or pause, the speed, a start or a stop under way."""
+    """What every open page shares: who is watching, play or pause, the speed, a start or a stop under way."""
     def __init__(self):
         self.lock = threading.RLock()
         self.pages: dict[str, float] = {}                # page id -> when it counts as gone
@@ -101,7 +103,7 @@ class Desk:
         with self.lock:
             c = self.control()
             return {**state(), "paused": c["paused"], "fps": c["fps"], "starting": bool(self.started), "failed": self.failed, "stopping": self.stopping,
-                    "pages": len(self.pages), "ui": int((HERE / "index.html").stat().st_mtime)}
+                    "pages": len(self.pages), "ui": int(max((HERE / name).stat().st_mtime for name, _ in PAGE.values()))}
 
 
 def watch(desk: Desk) -> None:
@@ -181,33 +183,47 @@ class Handler(BaseHTTPRequestHandler):
         """This computer only: a web page elsewhere must not read this through DNS tricks."""
         return self.headers.get("Host") in HOSTS
 
-    def send(self, body, kind="application/json", code=200, cache="no-store"):
+    def send(self, body, kind="application/json", code=200, cache="no-store", **headers):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
+        if code != 204:                                   # an answer without a body
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
+        for name, value in headers.items():
+            self.send_header(name.replace("_", "-"), value)
         self.end_headers()
         self.wfile.write(body)
 
-    def file(self, path, kind, cache="max-age=86400"):
+    def file(self, path, kind, cache="max-age=86400", **headers):
         try:
-            self.send(path.read_bytes(), kind, cache=cache)
+            self.send(path.read_bytes(), kind, cache=cache, **headers)
         except OSError:
             self.send({"error": "not found"}, code=404)
+
+    def frame(self, have: str):
+        """The game's picture, or 204 when the page already shows it (the game stands still while the model thinks)."""
+        try:
+            now = str((FEED / "frame").stat().st_mtime_ns)
+        except OSError:
+            now = ""
+        if now == have:
+            return self.send(b"", code=204)
+        self.file(FEED / "frame", "application/octet-stream", "no-store", X_Frame=now)
 
     def do_GET(self):
         if not self.allowed():
             return self.send({"error": "forbidden"}, code=403)
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
-        if u.path == "/":
-            return self.file(HERE / "index.html", "text/html; charset=utf-8", "no-store")
+        if u.path in PAGE:
+            name, kind = PAGE[u.path]
+            return self.file(HERE / name, kind, "no-store")
         if u.path == "/frame":
-            return self.file(FEED / "frame", "application/octet-stream", "no-store")
+            return self.frame(q.get("have", ""))
         if u.path == "/state":
             DESK.seen(q.get("page", ""), q.get("away", ""))
             return self.send(DESK.view())
@@ -216,8 +232,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(log(int(at) if at.isdigit() else 0, q.get("run", "")))
         if u.path == "/badges.png":
             return self.file(BADGES, "image/png")
-        if u.path in ("/icon.svg", "/app.webmanifest"):
-            return self.file(HERE / u.path[1:], "image/svg+xml" if u.path == "/icon.svg" else "application/manifest+json")
         if m := re.fullmatch(r"/sprite/([a-z0-9-]{1,40})\.png", u.path):
             return self.file(SPRITES / f"{m[1]}.png", "image/png")
         self.send({"error": "not found"}, code=404)

@@ -1,6 +1,6 @@
-"""quest('hunt <species>'): where a wild species can be had and in what order to try the places (pure; no I/O). The spots come from knowledge.hunt_spots (generated from the decomp)."""
+"""quest('hunt <species>'): where a wild species can be had and in what order to try the places (pure; no I/O). The spots come from knowledge.data.hunt_spots (generated from the decomp)."""
 from game.constants import SPECIES_NAMES
-from knowledge.hunt_spots import HUNT_SPOTS
+from knowledge.data.hunt_spots import HUNT_SPOTS
 from knowledge.places import place_name
 
 SAFARI = frozenset({(1, 63), (1, 64), (1, 65), (1, 66)})

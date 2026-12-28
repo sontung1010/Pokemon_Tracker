@@ -1,6 +1,6 @@
 """knowledge.cave_route: which ladder (or hole in the ice) comes next in Cerulean Cave and Icefall Cave (pure; floors generated from the decomp)."""
 from knowledge import cave_route as cr
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.map_graph import node_for, route_to
 
 CERULEAN_1F, ICEFALL_ENTRANCE, ICEFALL_1F = (1, 72), (1, 110), (1, 111)

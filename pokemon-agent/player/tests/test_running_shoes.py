@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("openai")
 from agent.lm_studio_client import AgentClient  # noqa: E402
-from knowledge.map_dims import RUN_ALLOWED  # noqa: E402
+from knowledge.data.map_dims import RUN_ALLOWED  # noqa: E402
 
 VERMILION, POKEMON_CENTER, VICTORY_ROAD_1F, MANSION_1F = (3, 5), (9, 1), (1, 39), (1, 59)
 

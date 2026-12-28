@@ -1,4 +1,4 @@
-"""quest('hunt <species>'): go where a wild species lives and look until it shows — tall grass, cave floor, water, Rock Smash rocks or the right rod (knowledge/hunt.py, knowledge/hunt_spots.py).
+"""quest('hunt <species>'): go where a wild species lives and look until it shows — tall grass, cave floor, water, Rock Smash rocks or the right rod (knowledge/hunt.py, knowledge/data/hunt_spots.py).
 
 The travel and the looking are deterministic; the catch is the model's. A wild Pokémon that is not the one hunted is run from, except one the model must see: a shiny, the roaming beast, a Nuzlocke's
 catchable encounter, and (in a completionist run) a species not yet caught. Trainers are handed over. Bounded per call and resumable: the chosen spot is kept between calls."""

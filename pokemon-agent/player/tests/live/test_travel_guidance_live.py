@@ -4,7 +4,7 @@ import random
 
 from game.state import GameContext
 from knowledge.map_graph import MAP_KIND
-from knowledge.map_graph_data import MAP_WARPS
+from knowledge.data.map_graph_data import MAP_WARPS
 
 PAD = {"N": (0, -1, "Up"), "S": (0, 1, "Down"), "W": (-1, 0, "Left"), "E": (1, 0, "Right")}
 

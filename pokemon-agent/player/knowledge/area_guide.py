@@ -7,7 +7,7 @@ Each area is a hand-written goal / obstacles / tip (kept short: it is shown in t
 `guide_for(map_key)` is the text for the map the player is standing on; `AREAS` is the registry the tests check against the story path."""
 from dataclasses import dataclass
 
-from knowledge.area_facts import AREA_FACTS, MAP_IDS
+from knowledge.data.area_facts import AREA_FACTS, MAP_IDS
 
 
 @dataclass(frozen=True)

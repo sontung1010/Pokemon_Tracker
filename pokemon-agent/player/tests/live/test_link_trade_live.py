@@ -9,12 +9,13 @@ from pathlib import Path
 
 import pytest
 
+from config import ROM_PATH
 from game import link
 
-LG_ROM = os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
-FR_ROM = os.path.expanduser(os.environ.get("FIRERED_ROM_PATH", "~/mgba-http/Pokemon_FireRed.gba"))
-FR_STATE = os.path.expanduser(os.environ.get("FIRERED_STATE", "~/mgba-http/firered_trade_counter.ss0"))
 ROOT = Path(__file__).resolve().parents[2]
+LG_ROM = ROM_PATH
+FR_ROM = os.path.expanduser(os.environ.get("FIRERED_ROM_PATH", str(ROOT.parent / "roms" / "Pokemon_FireRed.gba")))
+FR_STATE = os.path.expanduser(os.environ.get("FIRERED_STATE", str(ROOT / "saves" / "firered_trade_counter.ss0")))
 
 pytestmark = pytest.mark.skipif(not (link.available() and all(os.path.exists(p) for p in (LG_ROM, FR_ROM, FR_STATE))),
                                 reason="needs the link module, both ROMs and a FireRed counter state (FIRERED_STATE)")

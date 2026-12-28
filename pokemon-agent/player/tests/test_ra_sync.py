@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from knowledge.ra_set import ACHIEVEMENTS
+from knowledge.data.ra_set import ACHIEVEMENTS
 from tools import ra_sync
 
 KEY = "SECRETKEY0123456789abcdef"

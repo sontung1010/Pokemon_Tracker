@@ -10,7 +10,7 @@ auto-saved battle-start state (slot 9).
 from agent.skills.base import log_once
 from game.constants import Addr
 from game.state import GameContext
-from knowledge import seafoam_data as sd
+from knowledge.data import seafoam_data as sd
 from knowledge import seafoam_route as sr
 from knowledge.one_shot import DOORSTEP_SLOT, FLAG_MASTER_BALL_FROM_SILPH, stock_up_first
 from knowledge.places import place_name

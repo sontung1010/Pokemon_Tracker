@@ -7,10 +7,10 @@ expected-damage function the battle ranker uses (knowledge.move_semantics.move_s
 """
 from dataclasses import dataclass
 
-from knowledge.evolutions import EVO_BY_ITEM
+from knowledge.data.evolutions import EVO_BY_ITEM
 from knowledge.shopping import ITEM_NAMES
 from knowledge.tmhm import HM_MOVE_NAMES, ITEM_HM01, TMHM, pick_forget
-from knowledge.tmhm_learnsets import can_learn
+from knowledge.data.tmhm_learnsets import can_learn
 
 MIN_VALUE = 55            # a move worth teaching deals at least this much "power" per turn
 REPLACE_RATIO = 1.3       # …and beats the move it would replace by this factor

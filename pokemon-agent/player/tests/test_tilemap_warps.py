@@ -22,7 +22,7 @@ def test_read_warps_parses_warp_events():
 
 def test_every_warp_of_the_map_with_the_most_is_read():
     """Saffron Gym has 33: capped at 16, the other teleport pads read as plain floor and walk_to walked onto them."""
-    from knowledge.map_graph_data import MAP_WARPS
+    from knowledge.data.map_graph_data import MAP_WARPS
     most = max(len(w) for w in MAP_WARPS.values())
     assert most == 33 and most <= TilemapReader._MAX_WARPS
     fc = FakeClient()

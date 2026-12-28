@@ -1,7 +1,7 @@
 """knowledge.boulder_puzzle + knowledge.vr_route: the Victory Road plan over the generated decomp data."""
 from knowledge import boulder_puzzle as bp
 from knowledge import vr_route as vr
-from knowledge.vr_data import FLOORS, WARPS
+from knowledge.data.vr_data import FLOORS, WARPS
 
 
 def test_a_boulder_is_pushed_onto_a_switch_and_opens_its_barrier():

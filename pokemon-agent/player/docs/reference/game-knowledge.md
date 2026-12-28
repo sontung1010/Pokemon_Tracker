@@ -1,6 +1,6 @@
 # Game knowledge
 
-Strategy and facts about Pokémon LeafGreen that the agent's prompts and knowledge modules are built from. Most of the runtime data under `knowledge/` is now *generated* from the pokefirered decompilation (`tools/gen_*.py`); this is the human-readable background.
+Strategy and facts about Pokémon LeafGreen that the agent's prompts and knowledge modules are built from. Most of the runtime data is *generated* from the pokefirered decompilation (`tools/gen/` writes `knowledge/data/`); this is the human-readable background.
 
 ## Overview
 

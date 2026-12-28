@@ -94,7 +94,7 @@ def _env_choice(name: str, default: str, choices: tuple[str, ...], blank_ok: boo
 # The agent drives libmgba in-process (the only backend). Requires the compiled
 # binding (../setup/setup.sh builds it).
 ROM_PATH          = os.path.expanduser(
-                        os.getenv("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
+                        os.getenv("ROM_PATH") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "roms", "Pokemon_LeafGreen.gba"))
 
 # ── Run control ───────────────────────────────────────────────────────────────
 # START_FROM_SAVE: path to a battery .sav to load and "Continue" into at startup

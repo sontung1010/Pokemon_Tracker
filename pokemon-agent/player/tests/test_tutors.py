@@ -3,7 +3,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from knowledge.tutors import LEARNSETS, TUTOR_MOVES, TUTORS
+from knowledge.data.tutors import LEARNSETS, TUTOR_MOVES, TUTORS
 
 
 def test_the_generated_table_matches_the_decomp_for_known_cases():

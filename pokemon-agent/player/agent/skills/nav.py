@@ -202,14 +202,14 @@ class NavMixin:
     def _solve_puzzle_tiles(self, start, goal, grid, w, h, npcs, blocked) -> bool:
         """The route exists only if a puzzle tile is used: a Silph Co. card-key door (face it + A; needs
         the Card Key) or a Pokémon Mansion statue switch (A -> YES flips every barrier). Tile positions
-        come from the decomp (knowledge/puzzle_tiles.py); the live (EWRAM) map then shows the result.
+        come from the decomp (knowledge/data/puzzle_tiles.py); the live (EWRAM) map then shows the result.
         Returns True if it acted (caller replans)."""
         from game.pathfinding import find_path
-        from knowledge.puzzle_tiles import PUZZLE_TILES
+        from knowledge.data.puzzle_tiles import PUZZLE_TILES
         tiles = PUZZLE_TILES.get(self.reader.read_current_map())
         if not tiles:
             return False
-        from knowledge.mansion_data import FLOORS as _MANSION
+        from knowledge.data.mansion_data import FLOORS as _MANSION
         if tuple(self.reader.read_current_map()) in _MANSION:     # the Mansion's floors + one switch are a search of their own
             return self._mansion_walk(goal)
         step = {"Up": (0, -1), "Down": (0, 1), "Left": (-1, 0), "Right": (1, 0)}
@@ -395,8 +395,8 @@ class NavMixin:
     def _can_run(self, here) -> bool:
         """Hold B while walking? Only with the Running Shoes (FLAG_SYS_B_DASH), on foot (a bike or Surf ignore it), off the puzzle floors, and unless USE_RUNNING_SHOES=false."""
         from config import USE_RUNNING_SHOES
-        from knowledge.map_dims import RUN_ALLOWED
-        from knowledge.puzzle_tiles import PUZZLE_TILES
+        from knowledge.data.map_dims import RUN_ALLOWED
+        from knowledge.data.puzzle_tiles import PUZZLE_TILES
         if not USE_RUNNING_SHOES or not hasattr(self.mgba, "run_step") or tuple(here[:2]) not in RUN_ALLOWED:      # indoors B does nothing: a press is half a step, and walking reads as "stuck"
             return False
         if tuple(here[:2]) in self._NO_RUN_MAPS or tuple(here[:2]) in PUZZLE_TILES or self._in_puzzle:
@@ -490,7 +490,7 @@ class NavMixin:
             avoid = self._walk_avoid or ()      # tiles a caller must not step on by accident (a gym's teleport pads)
             if isinstance(avoid, dict):         # {map: tiles}: only this map's (Silph Co.'s boss trigger tiles are on two floors)
                 avoid = avoid.get(tuple(start_map), ())
-            from knowledge.puzzle_tiles import PUZZLE_TILES as _PT
+            from knowledge.data.puzzle_tiles import PUZZLE_TILES as _PT
             on_puzzle_map = start_map in _PT       # barrier maps: a wall goal is really blocked
             boulders = self._boulders_seen()       # a boulder ON the goal is not the goal: it has to be pushed off first (the solver below), never bumped
             def _passable(x, y):
@@ -661,7 +661,7 @@ class NavMixin:
                 return surf_failed
             hint = ""
             try:
-                from knowledge.vr_data import FLOORS as _VR
+                from knowledge.data.vr_data import FLOORS as _VR
                 if tuple(self.reader.read_current_map()) in _VR:
                     hint = (" This is Victory Road: its barriers and cut-off pockets open with its boulder puzzles — quest('victory_road') plans every push (towards the Plateau), "
                             "and go_to plans the way back out.")
@@ -1219,7 +1219,7 @@ class NavMixin:
         self._go_to_last_end = None
         here = place_name(end_map)
         from knowledge.map_graph import DUNGEON_MAPS
-        from knowledge.vr_data import FLOORS as _VR_FLOORS
+        from knowledge.data.vr_data import FLOORS as _VR_FLOORS
         if tuple(end_map) in _VR_FLOORS:
             return (f"You're inside {here}: its way on is a boulder puzzle that walk_to cannot solve (a boulder has to be pushed onto a floor switch to open the barrier). "
                     "go_to plans it for you in both directions — 'Indigo Plateau' (or quest('victory_road')) to go on, any town to the south to go back — and resumes after each battle.")
@@ -1693,10 +1693,10 @@ class NavMixin:
                 return msg
 
             cur = self.reader.read_current_map()
-            from knowledge.mansion_data import FLOORS as _MANSION
+            from knowledge.data.mansion_data import FLOORS as _MANSION
             if tuple(cur) in _MANSION and tuple(target_map) not in _MANSION and self._mansion_leave():
                 continue                        # the Mansion's barriers hang on one statue switch: its own search gets us out
-            from knowledge.vr_data import FLOORS as _VR_FLOORS
+            from knowledge.data.vr_data import FLOORS as _VR_FLOORS
             if tuple(cur) in _VR_FLOORS and tuple(target_map) not in _VR_FLOORS:
                 # Inside Victory Road the way on is the boulder puzzle, which the warp graph knows nothing about: a watched run's go_to / walk_to wandered 2F <-> 3F for 300 calls without
                 # pushing the boulder onto 2F's second switch (and, from the Plateau, walked into the walled-in ladder pocket at (36,17)). The cave's own planner goes either way.
@@ -2078,9 +2078,9 @@ class NavMixin:
         return (f"{left} of this Gym's trainers are still unfought and were not reached. {out} Beating {leader} would lose them: call challenge_leader() again to challenge anyway.")
 
     def _edge_into(self, edge: list, direction: str, dest: tuple, region: str) -> list:
-        """The edge tiles of this map whose step lands in part `region` of map `dest` (knowledge.map_regions; a connection shifts the far map by its offset)."""
+        """The edge tiles of this map whose step lands in part `region` of map `dest` (knowledge.data.map_regions; a connection shifts the far map by its offset)."""
         from knowledge.map_graph import region_at
-        from knowledge.map_regions import REGION_GRIDS
+        from knowledge.data.map_regions import REGION_GRIDS
         rows = REGION_GRIDS.get(dest)
         shift = next((c["offset"] for c in self.tilemap.read_connections() if c["direction"] == direction and (c["map_bank"], c["map_id"]) == dest), None)
         if rows is None or shift is None:
@@ -2120,7 +2120,7 @@ class NavMixin:
         if not edge:
             return f"No walkable opening on the {direction} edge."
         # Only edge tiles whose neighbour exists in the destination map can cross (generated spans).
-        from knowledge.map_regions import CONN_RANGES
+        from knowledge.data.map_regions import CONN_RANGES
         here = self.reader.read_current_map()
         spans = [rg for (m, d, dd), rg in CONN_RANGES.items()
                  if m == here and d == direction and (dest is None or dd == tuple(dest))]

@@ -1,6 +1,6 @@
 """Fishing spots name the rod they need (generated from the decomp's ten fishing slots: 0-1 Old, 2-4 Good, 5-9 Super)."""
 from knowledge.dex_plan import dex_line, sources, wild_spot
-from knowledge.wild_locations import WILD_LOCATIONS
+from knowledge.data.wild_locations import WILD_LOCATIONS
 
 MAGIKARP, GYARADOS, GOLDEEN, POLIWAG = 129, 130, 118, 60
 

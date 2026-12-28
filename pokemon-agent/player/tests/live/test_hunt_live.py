@@ -6,7 +6,7 @@ import pytest
 from game.constants import Addr
 from game.state import GameContext
 from knowledge.growth import exp_for_level
-from knowledge.growth_data import GROWTH_RATE
+from knowledge.data.growth_data import GROWTH_RATE
 from live import sweep_stage
 from live.sweep_stage import post_story_team
 

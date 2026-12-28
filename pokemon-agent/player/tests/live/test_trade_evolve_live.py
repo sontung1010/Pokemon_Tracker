@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from config import ROM_PATH
 from game import link
 
-ROM = os.path.expanduser(os.environ.get("ROM_PATH", "~/mgba-http/Pokemon_LeafGreen.gba"))
+ROM = ROM_PATH
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -18,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize("species, evolved", [(64, "Alakazam"), (67, "Machamp"), (75, "Golem"), (93, "Gengar")])
 def test_trade_evolve_evolves_at_the_cable_club(live, tmp_path, monkeypatch, species, evolved):
     from knowledge.growth import exp_for_level
-    from knowledge.growth_data import GROWTH_RATE
+    from knowledge.data.growth_data import GROWTH_RATE
     proc = subprocess.run([sys.executable, str(ROOT / "tools" / "make_live_fixtures.py"), "--only", "partner_counter", "--out", str(tmp_path)],
                           capture_output=True, text=True, timeout=600, env={**os.environ, "LIVE_DIR": str(live.dir)})
     assert proc.returncode == 0, proc.stdout + proc.stderr

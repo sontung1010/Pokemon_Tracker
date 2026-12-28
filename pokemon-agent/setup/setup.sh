@@ -11,20 +11,22 @@ MODEL_SHA=8f367423ee68d5712710ceda6a21a840ee6b4ff507065aebad155ce92789ccbc    # 
 
 need() { for c in "$@"; do command -v "$c" >/dev/null || { echo "Thiếu lệnh: $c (cài rồi chạy lại)"; exit 1; }; done; }
 need uv git curl gcc
+tmp="$(mktemp -d)"; server=""
+trap 'rm -rf "$tmp"; [ -z "$server" ] || kill "$server" 2>/dev/null || true' EXIT
 
 if [ ! -e mgba/lib/libmgba.so ]; then
   echo "== Build mGBA $MGBA"; need cmake make
-  tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
   git -c advice.detachedHead=false clone -q --depth 1 --branch "$MGBA" "${MGBA_SOURCE:-https://github.com/mgba-emu/mgba.git}" "$tmp/src"
   cmake -S "$tmp/src" -B "$tmp/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$here/mgba" -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED=ON -DBUILD_STATIC=OFF \
     -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF -DUSE_EPOXY=OFF -DUSE_FFMPEG=OFF -DUSE_DISCORD_RPC=OFF -DENABLE_SCRIPTING=OFF > "$tmp/log" 2>&1 || { tail -30 "$tmp/log"; exit 1; }
   cmake --build "$tmp/build" -j"$(nproc)" >> "$tmp/log" 2>&1 || { tail -30 "$tmp/log"; exit 1; }
   cmake --install "$tmp/build" >> "$tmp/log"
+  rm -rf mgba/share          # shader và tài liệu của bản có giao diện
 fi
 
-if [ ! -x "$root/player/.venv/bin/python" ]; then
+if ! "$root/player/.venv/bin/python" -c 'import cffi, dotenv, openai, pygame, pytest, rich, xdist' >/dev/null 2>&1; then       # thiếu, hoặc lần cài trước bị đứt giữa chừng
   echo "== Thư viện Python"
-  uv venv -q --python 3.12 "$root/player/.venv"
+  [ -x "$root/player/.venv/bin/python" ] || uv venv -q --clear --python 3.12 "$root/player/.venv"
   uv pip install -q --python "$root/player/.venv/bin/python" -r "$root/player/requirements.txt" -r "$root/player/requirements-test.txt"
 fi
 if ! ls "$root"/player/game/_mgba_native*.so >/dev/null 2>&1; then
@@ -34,13 +36,22 @@ fi
 
 if [ ! -x ollama/bin/ollama ]; then
   echo "== Ollama $OLLAMA"; need zstd
-  mkdir -p ollama; curl -fL "https://github.com/ollama/ollama/releases/download/v$OLLAMA/ollama-linux-amd64.tar.zst" | zstd -d | tar -x -C ollama
+  # Gói này có thư viện cho cả CUDA 12 lẫn 13, mỗi bộ hơn 1 GB: chỉ lấy bộ máy này dùng. Card đời trước Turing (dưới 7.5) không chạy được CUDA 13.
+  skip='cuda_v1[23]'           # không có card NVIDIA
+  if command -v nvidia-smi >/dev/null; then
+    cuda="$(nvidia-smi | sed -n 's/.*CUDA Version: \([0-9]*\).*/\1/p')"; chip="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | sort -V | head -1)"
+    if [ "${cuda:-0}" -ge 13 ] && [ "$(printf '7.5\n%s\n' "$chip" | sort -V | head -1)" = 7.5 ]; then skip=cuda_v12; else skip=cuda_v13; fi
+  fi
+  rm -rf ollama.part; mkdir ollama.part          # chỉ thành ollama/ khi đã tải đủ
+  curl -fL "https://github.com/ollama/ollama/releases/download/v$OLLAMA/ollama-linux-amd64.tar.zst" | zstd -d | tar -x -C ollama.part --exclude="*/$skip"
+  rm -rf ollama; mv ollama.part ollama
 fi
 if [ ! -e "models/blobs/sha256-$MODEL_SHA" ]; then
   echo "== Model $MODEL"
-  curl -sf http://127.0.0.1:11434/api/version >/dev/null || { ./start-model.sh > ollama/serve.log 2>&1 & server=$!; sleep 3; }
+  curl -sf http://127.0.0.1:11434/api/version >/dev/null || {
+    ./start-model.sh > ollama/serve.log 2>&1 & server=$!
+    for _ in $(seq 30); do curl -sf http://127.0.0.1:11434/api/version >/dev/null && break; sleep 0.5; done; }
   ./ollama/bin/ollama pull "$MODEL"
-  [ -z "${server:-}" ] || kill "$server"
   [ -e "models/blobs/sha256-$MODEL_SHA" ] || echo "Lưu ý: $MODEL trên mạng đã đổi, không còn đúng bản từng dùng ở đây."
 fi
 

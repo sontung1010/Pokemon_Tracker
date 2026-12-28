@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from config import USE_VISION
 from game.state import GameState
+from knowledge.house_rules import NOW_HEAD, RULES_HEAD
 from knowledge.navigation import (
     derive_phase, get_route_guidance, get_building_guidance,
 )
@@ -106,6 +107,22 @@ NUZLOCKE_SAVE_RULE = "Before every Gym Leader and the Elite Four: full HP and PP
 NUZLOCKE_LOSS_RULE = "A blackout ends the run. Flee a wild fight that could faint someone you care about."
 
 
+STATUS_HEAD = "## Current status"
+
+
+def split_live(prompt: str) -> tuple[str, str]:
+    """(what stays the same from step to step, what changes) of a whole prompt. The client sends the first as the system message and the second at the end of the newest observation: a local model
+    reads everything after the first changed word again, which used to be the whole conversation at every step."""
+    i = prompt.find(STATUS_HEAD)
+    if i < 0:
+        return prompt, ""
+    rules = prompt.find("\n\n" + RULES_HEAD, i)
+    if rules < 0:
+        return prompt[:i], prompt[i:]
+    now = prompt.find("\n\n" + NOW_HEAD, rules)
+    return prompt[:i] + prompt[rules:now].lstrip("\n"), prompt[i:rules] + prompt[now:]
+
+
 def _without_states(gym_prep: str) -> str:
     """GYM_PREP minus its save-state and after-a-loss advice (a Nuzlocke has neither)."""
     for old, new in (("then go to the Gym and `save_state` before the leader.", "then go to the Gym."),
@@ -179,7 +196,7 @@ objective in the Navigation section, not linger in one spot.
 ## Advancing objectives — do NOT get stuck on a finished goal
 When you accomplish something, MOVE ON to the next objective in the Navigation
 section — don't repeat the thing you just finished.
-- **A Gym Leader you've already beaten (see "Gyms beaten" under Current status at the end) is DONE. Never
+- **A Gym Leader you've already beaten (see "Gyms beaten" under Current status in the newest message) is DONE. Never
   re-enter that gym or talk to that Leader again** — you already have the badge.
   Leave the town and travel toward the NEXT gym/objective.
 - After earning a badge, the next objective and route appear in the Navigation
@@ -390,7 +407,7 @@ Common traps: Shadow Ball (Ghost) = Physical — uses Attack, NOT Special Attack
 Crunch/Bite/Faint Attack (Dark) = Special — uses Special Attack, NOT Attack.
 The obs includes "Phys" or "Spec" on each of your moves so you never have to guess.
 
-## Current status (changes as you play)
+{STATUS_HEAD} (changes as you play)
 ### Progress
 Badges: {p['badges_earned']}/8  |  Phase: {phase}
 Gyms beaten: {', '.join(p['gyms_beaten']) or 'none'}

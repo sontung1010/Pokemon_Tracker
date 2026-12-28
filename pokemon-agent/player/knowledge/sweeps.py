@@ -1,8 +1,8 @@
-"""Area completion, read from the game's own flags (pure; the data is knowledge/area_sweeps.py, generated from the decomp — #366).
+"""Area completion, read from the game's own flags (pure; the data is knowledge/data/area_sweeps.py, generated from the decomp — #366).
 
 Every trainer has a defeat flag, every item ball a FLAG_HIDE_* that is set once it is taken, every hidden item a flag set once found; `progress` counts them per named area. Information for
 the model — which areas are half-finished, what a missable area would cost to leave — never a wall, and nothing here walks anywhere (the `sweep(area)` driver is a separate step)."""
-from knowledge.area_sweeps import AREAS, HIDDEN
+from knowledge.data.area_sweeps import AREAS, HIDDEN
 
 # (area, flag whose being SET ends the chance, why, what the model can still do) — only areas where leaving really loses things (verified in the decomp / the game).
 MISSABLE = {

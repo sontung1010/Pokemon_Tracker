@@ -13,7 +13,7 @@ from game.state import GameContext
 from knowledge.bag import CANDY_VITAMINS, STONES, VITAMINS, vitamin_block
 from knowledge.escape import ROPE_ID, why_not
 from knowledge.pp_items import ONE_MOVE, PP_ITEMS, pick_move, pick_pp_target
-from knowledge.evolutions import EVO_BY_ITEM
+from knowledge.data.evolutions import EVO_BY_ITEM
 from knowledge.shopping import ITEM_NAMES, item_label
 
 # Which party condition each item addresses (target auto-pick when none is named).

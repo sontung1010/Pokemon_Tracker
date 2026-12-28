@@ -8,7 +8,7 @@ The rules are the decomp's (item_use.c, fldeff_dig.c, fldeff_teleport.c), via th
 A few maps are both (Viridian Forest is a 'route' that also allows escaping), so check the map, not the look of it.
 Using any of them leaves the current map, so a trip or quest in progress is abandoned.
 """
-from knowledge.escape_maps import ESCAPABLE, TELEPORT_OK
+from knowledge.data.escape_maps import ESCAPABLE, TELEPORT_OK
 
 ROPE_ID, DIG_ID, TELEPORT_ID = 85, 91, 100
 

@@ -8,8 +8,8 @@ from typing import NamedTuple
 
 from knowledge import objectives
 from knowledge import story_beats as sb
-from knowledge.area_sweeps import AREAS
-from knowledge.ra_set import ACHIEVEMENTS
+from knowledge.data.area_sweeps import AREAS
+from knowledge.data.ra_set import ACHIEVEMENTS
 
 KANTO_DEX = 151
 NATIONAL_TARGET = 171              # species in the National Pokédex, the trade partner's included (the set's own "Gotta Catch 'em All" bars them)

@@ -6,7 +6,7 @@ import pytest
 pytest.importorskip("openai")
 from agent.lm_studio_client import AgentClient  # noqa: E402
 from game.state import GameContext  # noqa: E402
-from knowledge.area_sweeps import AREAS  # noqa: E402
+from knowledge.data.area_sweeps import AREAS  # noqa: E402
 
 FOREST = AREAS["Viridian Forest"]
 MAP = FOREST["maps"][0]

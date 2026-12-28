@@ -4,7 +4,7 @@ import pytest
 from knowledge.map_graph import MAP_KIND, MAP_WARPS
 from knowledge.navigation import MAP_NAMES
 from knowledge.places import _index, find_place, normal, place_name, similar_places
-from knowledge.shop_stock import SHOP_NAMES
+from knowledge.data.shop_stock import SHOP_NAMES
 
 ALL_MAPS = sorted(set(MAP_WARPS) | set(MAP_NAMES))
 

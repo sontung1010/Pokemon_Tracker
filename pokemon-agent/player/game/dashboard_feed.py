@@ -113,7 +113,7 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     from game.state import GameContext
     from knowledge import house_rules
     from knowledge.growth import exp_for_level
-    from knowledge.growth_data import GROWTH_RATE
+    from knowledge.data.growth_data import GROWTH_RATE
     from knowledge.places import place_name
     from knowledge.shopping import ITEM_NAMES
     r = LeafGreenReader(mgba, decrypt=True)

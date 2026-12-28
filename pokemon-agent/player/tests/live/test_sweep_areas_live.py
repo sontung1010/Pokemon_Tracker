@@ -22,7 +22,7 @@ def test_a_sweep_interrupted_up_the_summit_path_does_not_walk_back_out(live):
     """Wild battles end the call partway up Mt. Ember. The next call used to go_to the exterior (the Ultra Ball's map) and start the climb again, forever."""
     area = "Kindle Road / Mt. Ember"
     sweep_stage.stage(live, area)
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     for flag in (*AREAS[area]["trainers"], *AREAS[area]["items"]):
         live.set_flag(flag, flag != 493)                               # only the Ultra Ball on the upper ledge is left
     live.warp_to((1, 99), 10, 28)                                      # where a wild battle left the last call, on 2F

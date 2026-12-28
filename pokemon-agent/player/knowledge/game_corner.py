@@ -5,7 +5,7 @@ have to redo: "TM24 costs 4000 coins — you have 1200, that is 2800 more = 56 l
 from dataclasses import dataclass
 
 from game.constants import SPECIES_NAMES
-from knowledge.game_corner_data import COIN_LOTS, ITEM_LABELS, PRIZE_CLERKS
+from knowledge.data.game_corner_data import COIN_LOTS, ITEM_LABELS, PRIZE_CLERKS
 from knowledge.tmhm import TMHM, resolve_tmhm
 
 MAX_COINS = 9999
@@ -51,7 +51,7 @@ def spin_cost(missing_coins: int) -> tuple[int, int]:
 def prize_lines(coins: int, owned, party) -> list[str]:
     """The Prize Corner as information, cheapest first: price, what is missing, what that costs in slot time, and what the prize is FOR. Never a recommendation.
     `owned(species_id) -> bool | None` (the Pokédex), `party` = [(species_id, name)] of the team (who could learn each TM)."""
-    from knowledge.tmhm_learnsets import can_learn
+    from knowledge.data.tmhm_learnsets import can_learn
     out = []
     for p in sorted(PRIZES, key=lambda p: p.coins):
         if coins >= p.coins:

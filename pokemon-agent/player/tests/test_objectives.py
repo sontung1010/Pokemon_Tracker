@@ -6,7 +6,7 @@ import pytest
 from game.state import GameContext
 from knowledge import objectives as ob
 from knowledge import sweeps
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 from knowledge.run_modes import COMPLETIONIST, HALL_OF_FAME, completionist_text
 
 CERULEAN, CERULEAN_GYM, MT_MOON_1F, ROUTE_3 = (3, 3), (7, 5), (1, 1), (3, 21)

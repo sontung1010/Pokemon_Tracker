@@ -12,6 +12,7 @@ from pathlib import Path
 PATH = Path(os.environ.get("RULES_FILE") or Path(__file__).resolve().parents[2] / "rules.md")
 LESSONS = PATH.with_name("experience.md")            # what the player taught or a run learned: also the text for later training
 LOCKED = "The player has locked the team: no swapping, and nothing to catch here. Go on with the Pokémon you have."
+RULES_HEAD, NOW_HEAD = "## THE PLAYER'S RULES", "## THE PLAYER'S RULES IN NUMBERS, right now"      # the second part changes as you play: system_prompt.split_live
 DEX_GOAL = 50                                       # species caught for the last aide's gift, the Exp. Share
 _main: set = set()                                  # the player's six, by personality value (journal: main_team)
 _losses = 0                                         # times the next boss was lost to (set by block())
@@ -201,5 +202,5 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
     except OSError:
         learned = []
     if learned:
-        now.append("\n## EXPERIENCE from earlier play: use it when it fits the fight\n" + "\n".join(learned))
-    return "\n\n## THE PLAYER'S RULES: they outrank everything above. Follow every one, every turn\n" + "\n".join(lines + now) + "\n"
+        lines += ["\n## EXPERIENCE from earlier play: use it when it fits the fight", *learned]
+    return f"\n\n{RULES_HEAD}: they outrank everything above. Follow every one, every turn\n" + "\n".join(lines) + f"\n\n{NOW_HEAD}\n" + "\n".join(now) + "\n"

@@ -1,11 +1,11 @@
 """quest('pokemon_mansion'): the Secret Key on Pokémon Mansion B1F (Cinnabar Island).
 
 The Mansion's barriers hang on ONE global statue switch (FLAG_POKEMON_MANSION_SWITCH_STATE 0x26C): pressing a statue on any floor flips it and
-every floor swaps its barrier tiles. knowledge.mansion_route solves the floors + switch as a search (decomp data via tools/gen_mansion.py); this
+every floor swaps its barrier tiles. knowledge.mansion_route solves the floors + switch as a search (decomp data via tools/gen/gen_mansion.py); this
 driver executes its FIRST action (walk to a tile / press a statue / take a stairs), re-reads the real state and plans again, so a trainer in the
 way or a dropped input costs only a re-plan. The key itself is an item ball at B1F (5,7) (key item 351); the Cinnabar Gym's door needs it."""
 from game.state import GameContext
-from knowledge.mansion_data import FLOORS
+from knowledge.data.mansion_data import FLOORS
 from knowledge.mansion_route import SECRET_KEY_BALL, plan
 
 MANSION_1F = (1, 59)
@@ -42,7 +42,7 @@ class MansionMixin:
         floor0 = tuple(floor) if floor else cur                      # the floor `goal` is on (default: this one)
         if cur not in FLOORS or floor0 not in FLOORS:
             return False
-        from knowledge.mansion_data import WARPS
+        from knowledge.data.mansion_data import WARPS
         start = (tuple(self.reader.read_player_pos()), 1 if self.reader.read_flag(FLAG_SWITCH_STATE) else 0)
         exits = [tuple(goal)]
         if WARPS.get((floor0, *goal), "x") is None:        # the target is a way OUT: any of the floor's exits will do (one may be walled off right now)
@@ -111,7 +111,7 @@ class MansionMixin:
 
     def _mansion_leave(self) -> bool:
         """Out of the Mansion by whichever 1F exit the switch lets us reach (see _mansion_walk). True if it acted."""
-        from knowledge.mansion_data import WARPS
+        from knowledge.data.mansion_data import WARPS
         exits = [(x, y) for (f, x, y), v in WARPS.items() if f == MANSION_1F and v is None]
         return bool(exits) and self._mansion_walk(exits[0], floor=MANSION_1F)
 

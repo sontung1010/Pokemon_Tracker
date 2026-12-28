@@ -1,7 +1,7 @@
 """The imported RetroAchievements set (#358): the checklist data, as the owner saw it on the page (128 achievements, 781 points)."""
 from collections import Counter
 
-from knowledge.ra_set import ACHIEVEMENTS, GAME_ID, TITLE
+from knowledge.data.ra_set import ACHIEVEMENTS, GAME_ID, TITLE
 
 
 def test_the_set_is_leafgreens_with_the_counts_from_the_page():

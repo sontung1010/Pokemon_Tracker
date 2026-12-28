@@ -222,7 +222,7 @@ class Live:
     def add_mon(self, species: int, level: int, moves=(33, 0, 0, 0), pps=None) -> int:
         """Stage: append a party member (a copy of slot 0's struct, re-typed): `species` at `level` with a growth-consistent exp total and `moves` (full PP). Returns its slot."""
         from knowledge.growth import exp_for_level
-        from knowledge.growth_data import GROWTH_RATE
+        from knowledge.data.growth_data import GROWTH_RATE
         n = self.m.read8(Addr.PARTY_COUNT)
         assert 1 <= n < 6, f"party of {n}: nothing to copy from, or full"
         for i in range(100):
@@ -241,7 +241,7 @@ class Live:
     def league_ready(self, level: int = 58) -> None:
         """Stage: every party member at `level` with an exp total consistent with its growth rate — a team past quest('elite_four')'s level wall (L54 best, five at L46+)."""
         from knowledge.growth import exp_for_level
-        from knowledge.growth_data import GROWTH_RATE
+        from knowledge.data.growth_data import GROWTH_RATE
         for slot, mon in enumerate(self.r.read_party()):
             self.patch_mon(slot, level=level, exp=exp_for_level(GROWTH_RATE.get(mon.species_id, 0), level))
         self.boost_party()

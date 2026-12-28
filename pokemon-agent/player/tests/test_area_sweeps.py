@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 from knowledge import sweeps
-from knowledge.area_sweeps import AREAS
+from knowledge.data.area_sweeps import AREAS
 
-# (trainers, items, hidden) per area, as generated from the pret/pokefirered decomp (tools/gen_area_sweeps.py): a regeneration that changes these is a real change to look at.
+# (trainers, items, hidden) per area, as generated from the pret/pokefirered decomp (tools/gen/gen_area_sweeps.py): a regeneration that changes these is a real change to look at.
 COUNTS = {
     "Viridian Forest": (5, 4, 2), "Mt. Moon": (11, 10, 2), "Rock Tunnel": (15, 5, 0), "S.S. Anne": (16, 7, 4), "Rocket Hideout": (11, 12, 4), "Pokémon Tower": (16, 8, 2),
     "Silph Co.": (30, 17, 12), "Pokémon Mansion": (7, 12, 3), "Power Plant": (0, 7, 2), "Seafoam Islands": (0, 5, 2), "Safari Zone": (0, 12, 2), "Victory Road": (12, 8, 10),
@@ -91,7 +91,7 @@ def test_trainers_that_vanish_at_a_story_event_are_warned_about_until_it_happens
 # ── the generator's helpers (synthetic input) ────────────────────────────────────────────────────
 
 def test_the_generator_resolves_defines_and_trainer_scripts(tmp_path):
-    from tools import gen_area_sweeps as g
+    from tools.gen import gen_area_sweeps as g
     h = tmp_path / "flags.h"
     h.write_text("#define BASE 1000 // 0x3E8\n#define A (BASE +   2)\n#define B 0x4FF\n#define C (B + 1)\n#define D (A + 3)\n#define LOOP (LOOP + 1)\n")
     d = g.parse_defines(str(h))

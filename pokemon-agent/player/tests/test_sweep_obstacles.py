@@ -54,7 +54,7 @@ def test_a_wandering_trainer_is_followed_to_where_it_stands_now():
 
 
 def test_out_of_reach_targets_are_not_rewalked_until_something_changes():
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     g = Game(beaten=AREAS["Viridian Forest"]["trainers"])
     c = _client(g)
     tries = []
@@ -91,7 +91,7 @@ def _road_client(flags, level=34):
 
 def test_a_story_event_that_opens_a_road_clears_the_out_of_reach_list():
     """Run 20261223-004824: Route 16's Snorlax was caught, and three later sweeps still answered from memory that it was asleep, leaving 15 Cycling Road trainers unfought."""
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     from knowledge.gates import SNORLAX_REQ
     area = "Routes 16-18, Celadon (Cycling Road)"
     flags = {f for f, *_ in AREAS[area]["item_pos"]}                             # only the trainers are left
@@ -209,7 +209,7 @@ def test_everywhere_else_travel_is_unchanged(here, pos, mp):
 
 def test_a_sweep_resumed_inside_the_cave_keeps_climbing():
     from game.state import GameContext
-    from knowledge.area_sweeps import AREAS
+    from knowledge.data.area_sweeps import AREAS
     g = Game()
     c = _client(g)
     area = "Kindle Road / Mt. Ember"

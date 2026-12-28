@@ -5,7 +5,7 @@ Pokémon that actually attacks with that type, Leftovers / Shell Bell to the ace
 (the holder levels without fighting), Amulet Coin to the lead (it only pays out if the holder is sent out), and a healing or status
 Berry to the best fighter who is still empty-handed. Effect names are the decomp's (`DOUBLE_PRIZE` is Amulet Coin, `FLINCH` King's Rock).
 """
-from knowledge.held_items_data import HELD_ITEMS
+from knowledge.data.held_items_data import HELD_ITEMS
 
 _TYPE_POWER = {"WATER": "WAT", "FIRE": "FIR", "GRASS": "GRS", "ELECTRIC": "ELE", "ICE": "ICE", "FIGHTING": "FIG", "POISON": "POI",
                "GROUND": "GRD", "ROCK": "ROC", "FLYING": "FLY", "PSYCHIC": "PSY", "GHOST": "GHO", "DRAGON": "DRG", "DARK": "DRK",

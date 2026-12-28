@@ -1,7 +1,7 @@
 """quest('silph_co'): Silph Co. in Saffron City — the Card Key, the Lapras, Giovanni and the Master Ball.
 
 Eleven floors joined by stairs and teleport pads, with card-key doors. knowledge.silph_route solves the building as a search over (floor, tile)
-(decomp data via tools/gen_silph.py); this driver executes its FIRST action (walk / unlock a door / take a stairs or pad), re-reads the real state
+(decomp data via tools/gen/gen_silph.py); this driver executes its FIRST action (walk / unlock a door / take a stairs or pad), re-reads the real state
 (which doors are open, who is in the way) and plans again, so a Rocket or a dropped input only costs a re-plan. Order:
   1. the Card Key — an item ball on 5F at (22,21) (key item 355; FLAG_HIDE_SILPH_CO_5F_CARD_KEY 0x192 once taken) — the doors need it;
   2. the Lapras — the worker at 7F (0,7) gives a level-25 one (FLAG_GOT_LAPRAS_FROM_SILPH 0x246); the rival's trigger tiles (2,4)/(2,5) sit beside him;
@@ -10,7 +10,7 @@ Eleven floors joined by stairs and teleport pads, with card-key doors. knowledge
 from agent.skills.newgame import nickname_by_model
 from game.state import GameContext, can_battle
 from knowledge import silph_route as route
-from knowledge.silph_data import FLOORS
+from knowledge.data.silph_data import FLOORS
 
 CARD_KEY_ITEM = 355
 FLAG_GIOVANNI_DONE = 0x3E            # FLAG_HIDE_SAFFRON_ROCKETS, set at the end of the 11F scene
@@ -30,7 +30,7 @@ class SilphMixin:
 
     def _silph_trainers_left(self, skip=()) -> list:
         """[(flag, floor, x, y)] of Silph Co.'s floor trainers not beaten yet (the Rocket grunts and scientists — not the rival or Giovanni, who are scripted scenes)."""
-        from knowledge.area_sweeps import AREAS
+        from knowledge.data.area_sweeps import AREAS
         return [(f, tuple(m), x, y) for f, m, x, y in AREAS["Silph Co."]["trainer_pos"] if f not in skip and not self.reader.read_flag(f)]
 
     def _silph_boss_tiles(self) -> dict:

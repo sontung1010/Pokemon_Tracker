@@ -1,4 +1,4 @@
-"""Every generated knowledge/*.py is byte-identical to what its tools/gen_*.py emits from the decomp (#472).
+"""Every generated knowledge/data/*.py is byte-identical to what its tools/gen/gen_*.py emits from the decomp (#472).
 
 `knowledge/map_graph.py` was documented as generated while carrying ~350 hand-written lines, so a regeneration would have deleted them and nothing noticed. The hand code now lives apart from
 the generated tables, and this test regenerates EVERY generator and compares, so drift in either direction (a hand edit to a generated file, a generator that changed) fails.
@@ -19,10 +19,10 @@ NOT_FROM_THE_DECOMP = {"gen_ra_set", "gen_tool_docs", "gen_rom_extra"}
 
 
 def _generators() -> dict[str, str]:
-    """{generator name: the knowledge file its docstring says it writes} for every tools/gen_*.py that redirects stdout into knowledge/."""
+    """{generator name: the knowledge file its docstring says it writes} for every tools/gen/gen_*.py that redirects stdout into knowledge/."""
     out = {}
-    for f in sorted((ROOT / "tools").glob("gen_*.py")):
-        m = re.search(r">\s*(knowledge/[a-z_0-9]+\.py)", f.read_text())
+    for f in sorted((ROOT / "tools" / "gen").glob("gen_*.py")):
+        m = re.search(r">\s*(knowledge/data/[a-z_0-9]+\.py)", f.read_text())
         if f.stem not in NOT_FROM_THE_DECOMP and m:
             out[f.stem] = m.group(1)
     return out
@@ -33,9 +33,15 @@ def _decomp() -> Path | None:
     return path if (path / "data" / "maps" / "map_groups.json").is_file() else None
 
 
+def test_the_data_folder_holds_only_what_a_generator_writes():
+    """knowledge/data/ is generated, all of it: a file nobody writes there belongs in knowledge/."""
+    written = {Path(t).stem for t in _generators().values()} | {"ra_set", "rom_extra", "__init__"}
+    assert {f.stem for f in (ROOT / "knowledge" / "data").glob("*.py")} == written
+
+
 def test_every_decomp_generator_is_covered():
-    """A new tools/gen_*.py must say which knowledge file it writes (`> knowledge/x.py`) or be listed as not decomp-driven, so it cannot escape this check."""
-    uncovered = [f.stem for f in (ROOT / "tools").glob("gen_*.py") if f.stem not in NOT_FROM_THE_DECOMP and f.stem not in _generators()]
+    """A new tools/gen/gen_*.py must say which knowledge file it writes (`> knowledge/data/x.py`) or be listed as not decomp-driven, so it cannot escape this check."""
+    uncovered = [f.stem for f in (ROOT / "tools" / "gen").glob("gen_*.py") if f.stem not in NOT_FROM_THE_DECOMP and f.stem not in _generators()]
     assert uncovered == []
     assert len(_generators()) >= 30
 
@@ -47,8 +53,8 @@ def test_the_generated_file_matches_its_generator(name, target):
         if os.environ.get("REQUIRE_DECOMP") == "1":
             pytest.fail("REQUIRE_DECOMP=1 but no pret/pokefirered checkout was found (POKEFIRERED)")
         pytest.skip("no pret/pokefirered checkout (set POKEFIRERED=<path>)")
-    proc = subprocess.run([sys.executable, str(ROOT / "tools" / f"{name}.py"), str(decomp)], capture_output=True, text=True, cwd=ROOT, timeout=600)
+    proc = subprocess.run([sys.executable, str(ROOT / "tools" / "gen" / f"{name}.py"), str(decomp)], capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert proc.returncode == 0, proc.stderr[-2000:]
     on_disk = (ROOT / target).read_text()
-    assert proc.stdout == on_disk, (f"{target} differs from what tools/{name}.py generates from the decomp: either it was edited by hand (move hand code out of generated files) "
-                                    f"or the generator / decomp changed (regenerate: python tools/{name}.py > {target})")
+    assert proc.stdout == on_disk, (f"{target} differs from what tools/gen/{name}.py generates from the decomp: either it was edited by hand (move hand code out of generated files) "
+                                    f"or the generator / decomp changed (regenerate: python tools/gen/{name}.py > {target})")

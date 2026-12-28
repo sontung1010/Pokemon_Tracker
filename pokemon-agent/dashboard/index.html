@@ -1,123 +1,59 @@
-<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>Pokémon agent</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10201c"><link rel="icon" href="/icon.svg"><link rel="manifest" href="/app.webmanifest">
-<style>
-:root{--bg:#10201c;--panel:#18302a;--line:#2b4a41;--ink:#eef6ef;--dim:#9dbcae;--leaf:#7fd66b;--gold:#f2c84b;--red:#f0705a;--blue:#6fb7f2}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}html{color-scheme:dark;scrollbar-color:#3b6457 transparent;scrollbar-width:thin}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Noto Sans",sans-serif;display:grid;grid-template-columns:auto minmax(420px,1fr);gap:12px;padding:12px;overflow:hidden}
-.col{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
-h2{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:6px}
-#screen{position:relative;line-height:0;overflow:hidden;background:#000;width:max-content}
-.left{width:722px}canvas{display:block;width:720px;height:480px;image-rendering:pixelated}
-@media(max-width:1230px),(max-height:760px){.left{width:482px}canvas{width:480px;height:320px}}
-#veil{position:absolute;inset:0;display:none;place-items:center;background:#08120fb0;font-size:20px;line-height:1.4;text-align:center;padding:20px}
-#veil.on{display:grid}
-#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
-#now{flex:1;min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button{font:inherit;color:var(--ink);background:#23433a;border:1px solid #3b6457;border-radius:6px;padding:5px 11px;cursor:pointer}
-button:hover{background:#2d5549}button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-button[aria-pressed=true]{background:var(--leaf);color:#0d1d14;border-color:var(--leaf)}
-.speed{display:flex}.speed button{border-radius:0;margin-left:-1px;padding:5px 9px}.speed button:first-child{border-radius:6px 0 0 6px}.speed button:last-child{border-radius:0 6px 6px 0}
-#logbox{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 0 0 12px}
-#log{overflow-y:auto;flex:1;padding-right:12px;padding-bottom:10px}
-#log div{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:3px 0;overflow-wrap:anywhere}
-#log time{color:#6f9283;font-size:12px;padding-top:1px;font-variant-numeric:tabular-nums}
-.think{color:#c6dbcf}.do b{color:var(--blue);font-weight:600}.do span span{color:var(--dim)}.ev{color:var(--gold)}
-#prog{padding:10px 12px;display:grid;gap:9px}
-#line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#badges{display:flex;gap:4px}#badges i{width:34px;height:34px;background:url(/badges.png) 0 0/272px auto;filter:grayscale(1) brightness(.45);opacity:.65}#badges i.on{filter:none;opacity:1}
-#cap{margin-left:auto;text-align:right}#cap b{font-size:20px;color:var(--gold)}
-#facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px 14px}
-#facts span{display:block;white-space:nowrap;color:var(--dim);font-size:12px}#facts b{font-variant-numeric:tabular-nums;font-weight:600}
-#party{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mon{padding:7px 10px 8px;position:relative;min-width:0}
-.mon.act{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf)}.mon.out{opacity:.55}
-.top{display:flex;align-items:center;gap:4px}.top img{width:68px;height:56px;margin:-14px -6px -4px -12px;image-rendering:pixelated}
-.top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top em{margin-left:auto;font-style:normal;white-space:nowrap}.top em.full{color:var(--gold)}
-.st{font-size:11px;border-radius:4px;padding:0 5px;background:var(--red);color:#1c0b07}
-.pr{font-size:12px;color:var(--gold)}
-.hp,.xp{height:8px;border-radius:4px;background:#0b1714;overflow:hidden;margin-top:3px}.xp{height:4px}
-.hp i,.xp i{display:block;height:100%;background:var(--leaf);transition:width .3s}.xp i{background:var(--blue)}.hp.mid i{background:var(--gold)}.hp.low i{background:var(--red)}
-.nums{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:2px;gap:8px}
-.mv{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:12px;margin-top:4px}.mv span{display:flex;justify-content:space-between;gap:6px;min-width:0}.mv span i{font-style:normal;color:var(--dim)}.mv .no{color:var(--red)}
-.mv u{text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#foe{padding:7px 10px;border-color:#7a4538}#foe[hidden]{display:none}
-#boss{flex:1;min-height:90px;overflow:auto;padding:10px 12px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:3px 10px 3px 0;border-top:1px solid var(--line);font-weight:400;vertical-align:top}th{color:var(--dim);font-size:12px;border:0}
-td.n{white-space:nowrap}td.ok{color:var(--leaf)}tr.next td{color:var(--gold)}
-.right{overflow-y:auto}
-#pause{font-weight:600}#veil button{font-size:18px;padding:10px 22px;margin-top:14px;background:var(--leaf);color:#0d1d14;border-color:var(--leaf)}#veil p{white-space:pre-line}
-@media(max-width:820px){html,body{height:auto}body{display:flex;flex-direction:column;gap:10px;overflow:visible;padding:0 10px calc(16px + env(safe-area-inset-bottom))}
-.col{display:contents}#screen{position:sticky;top:0;z-index:2;width:auto;margin:0 -10px;border-radius:0;border-width:0 0 1px}canvas{width:100%;height:auto;aspect-ratio:3/2;max-height:56vh;object-fit:contain}
-#bar{order:1}#foe{order:2}#party{order:3}#prog{order:4}#logbox{order:5;flex:none;height:60vh}#boss{order:6;flex:none}
-#now{flex-basis:100%}#bar button{min-height:44px}#pause{flex:1}.speed{order:3;flex:1 1 100%}.speed button{flex:1}
-#party{gap:6px}.mon{padding:6px 8px}.top{flex-wrap:wrap}.top img{width:51px;height:42px;margin:-8px -4px -2px -8px}.mv{grid-template-columns:1fr}#facts{grid-template-columns:repeat(2,1fr)}#facts span{white-space:normal}
-#badges{gap:0}}
-@media(max-height:500px) and (min-width:600px){body{display:grid;grid-template-columns:auto minmax(0,1fr);height:100dvh;overflow:hidden;padding:6px}.col{display:flex}.left{width:min(56vw,calc((100dvh - 70px)*1.5))}
-#screen{position:relative;margin:0;width:100%}canvas{width:100%;height:auto;max-height:none}#logbox{display:none}#now{display:none}#bar button{min-height:40px;padding:4px 8px}.speed{order:0;flex:1}#party,.right{grid-template-columns:1fr}#badges{gap:0}#line{gap:6px}#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts span{white-space:normal}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<div class="col left">
- <div id="screen" class="box"><canvas id="c" width="240" height="160" aria-label="Màn hình game"></canvas><div id="veil"><div><p id="why"></p><button id="go">Tiếp tục</button></div></div></div>
- <div id="bar" class="box"><span id="now" aria-live="off"></span>
-  <button id="pause">Tiếp tục</button><span class="speed" role="group" aria-label="Tốc độ game" id="speed"></span><button id="stop">Dừng hẳn</button></div>
- <div id="logbox" class="box"><h2>Agent đang nghĩ và làm gì</h2><div id="log"></div></div>
-</div>
-<div class="col right">
- <div id="prog" class="box"><div id="line"><div id="badges"></div><div id="cap"></div></div><div id="facts"></div></div>
- <div id="foe" class="box" hidden></div>
- <div id="party"></div>
- <div id="boss" class="box"><h2>Level của đội khi hạ từng boss</h2><table><thead><tr><th>Boss</th><th>Át chủ</th><th>Cao nhất</th><th>Cả đội trước trận</th></tr></thead><tbody id="bt"></tbody></table></div>
-</div>
-<script>
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const BOSS=[['Brock',14],['Misty',21],['Lt. Surge',24],['Erika',29],['Koga',43],['Sabrina',43],['Blaine',47],['Giovanni',50],['Champion Blue',63],['Champion Blue (rematch)',75]];
-const SPEED=[[60,'1×'],[180,'3×'],[360,'6×'],[0,'Tối đa']];
-const slug=n=>n.toLowerCase().replace(/♀/,'-f').replace(/♂/,'-m').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-let st={},off=0,run='',gone=false,ui=0;
-const page=Math.random().toString(36).slice(2).padEnd(8,'0').slice(0,12),touch=matchMedia('(pointer:coarse)').matches;
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'X-Pokemon-Agent':'1','Content-Type':'application/json'},keepalive:true,body:JSON.stringify({page,...b})});
-const act=async(u,b)=>{try{const r=await post(u,b);if(r.ok)st=await r.json()}catch{}draw()};
-const cx=$('c').getContext('2d'),im=cx.createImageData(240,160);
-async function frame(){try{if(!gone){const r=await fetch('/frame');if(r.status===200){const b=new Uint8ClampedArray(await r.arrayBuffer());if(b.length===im.data.length){for(let i=3;i<b.length;i+=4)b[i]=255;im.data.set(b);cx.putImageData(im,0,0)}}}}catch{}
- setTimeout(()=>requestAnimationFrame(frame),!st.alive||st.paused||st.thinking?250:16)}
-const s_ord=p=>(st.order||[]).indexOf(p.id)+1;
-const pct=(a,b)=>b?Math.max(0,Math.min(100,100*a/b)):0;
-function mon(p,foe){const h=pct(p.hp,p.max),top=!foe&&st.cap&&p.level>=st.cap;
- return `<div class="top"><img src="/sprite/${slug(p.name)}.png" alt=""><b>${esc(p.name)}</b>${p.status&&p.status!=='healthy'?`<span class="st">${esc(({poisoned:'Độc','badly poisoned':'Độc nặng',badly_poisoned:'Độc nặng',toxic:'Độc nặng',burned:'Bỏng',paralyzed:'Tê liệt',asleep:'Ngủ',sleep:'Ngủ',frozen:'Đóng băng'})[p.status]||p.status)}</span>`:''}${foe||!s_ord(p)?'':`<span class="pr" title="Thứ tự ưu tiên train cho boss tiếp theo">#${s_ord(p)}</span>`}<em class="${top?'full':''}">Lv ${p.level}${top?', chạm trần':''}</em></div>
-<div class="hp ${h<=20?'low':h<=50?'mid':''}"><i style="width:${h}%"></i></div>${foe?'':`<div class="xp"><i style="width:${100*p.exp}%"></i></div>`}
-<div class="nums"><span>HP ${p.hp}/${p.max}</span><span>${esc(p.item||'')}</span></div>${foe?'':`<div class="mv">${p.moves.map(([n,q])=>`<span class="${q?'':'no'}"><u title="${esc(n)}">${esc(n)}</u><i>${q}</i></span>`).join('')}</div>`}`}
-const set=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
-function draw(){const s=st,a=s.alive;
- const wait=s.thinking?Math.max(0,Math.round(Date.now()/1000-s.thinking)):0;
- const off=s.offline?'Trang không kết nối được, chạy lại ./play.sh window':s.stopping?'Đang dừng: làm nốt việc dở rồi lưu…':s.starting?'Đang khởi động lại…':'';
- const v=off||(s.failed?'Không khởi động được.\nXem player/logs/console.log trên máy tính.':!a?'Agent đang nghỉ, tiến độ đã lưu.':s.paused?'Đang tạm dừng':'');
- $('now').textContent=v?v.split('\n')[0]:s.thinking?`Model đang nghĩ, ${wait} giây`:s.context==='IN_BATTLE'?'Đang đánh'+(s.trainer?' trainer':' Pokémon hoang'):'Đang đi ở '+(s.place||'');
- $('why').textContent=v;$('go').hidden=!!off;$('veil').classList.toggle('on',!!v);
- $('pause').textContent=a&&!s.paused?'Tạm dừng':'Tiếp tục';$('pause').disabled=!!off;$('stop').textContent=s.stopping?'Dừng ngay':'Dừng hẳn';$('stop').disabled=!a||!!s.offline;
- set('speed',SPEED.map(([f,l])=>`<button data-f="${f}" aria-pressed="${s.fps===f}">${l}</button>`).join(''));
- if(!s.party)return;
- set('badges',[0,1,2,3,4,5,6,7].map(i=>`<i class="${s.badge_bits>>i&1?'on':''}" style="background-position:-${i*34}px 0"></i>`).join(''));
- set('cap',`Trần level <b>${s.cap}</b><br><span style="color:var(--dim)">át chủ của ${esc(s.cap_who)}</span>`);
- const t=s.time||[0,0,0],f=(l,v)=>`<div><span>${l}</span><b>${esc(v)}</b></div>`;
- set('facts',f('Đang ở',s.place)+f('Bước cốt truyện',(s.next||'chưa rõ').replace(/_/g,' '))+f('Thắng / thua / chạy',`${s.won} / ${s.lost} / ${s.fled}`)+f('Tiền','¥'+(s.money||0).toLocaleString('vi'))+f('Loài đã bắt',s.dex+' / 50')+f('Giờ trong game',`${t[0]}:${String(t[1]).padStart(2,'0')}`)+f('Lượt model nghĩ',(s.calls||0).toLocaleString('vi')));
- $('foe').hidden=!s.foe;if(s.foe)set('foe',`<h2>${s.trainer?'Đối thủ (trainer)':'Pokémon hoang'}</h2>`+mon(s.foe,true));
- set('party',s.party.map(p=>`<div class="mon box ${s.active===p.id?'act':''} ${p.hp?'':'out'}">${mon(p)}</div>`).join(''));
- const by=Object.fromEntries((s.bosses||[]).map(b=>[b.boss,b]));let nx=false;
- set('bt',BOSS.map(([n,l])=>{const b=by[n],me=!b&&!nx&&n===s.cap_who;if(me)nx=true;return `<tr class="${me?'next':''}"><td class="n">${n.replace('(rematch)','(tái đấu)')}</td><td>${l}</td><td class="${b?'ok':''}">${b?b.best:me?'tiếp theo':''}</td><td>${b?b.team.map(([m,v])=>`${esc(m)} ${v}`).join(', '):''}</td></tr>`}).join(''));
-}
-async function poll(){if(!gone){try{const r=await fetch(`/state?page=${page}&away=${document.hidden?'far':'near'}`);if(!r.ok)throw 0;st=await r.json();if(ui&&st.ui!==ui)return location.reload();ui=st.ui}catch{st={...st,offline:true}}draw()}setTimeout(poll,400)}
-// Out of the page = not watching. A phone that locks or goes to another app counts too; a desktop window may be covered or minimised.
-const out=()=>{if(!gone){gone=true;post('/leave').catch(()=>{})}},back=()=>{gone=false;awake()};
-let lock=null;async function awake(){try{if(touch&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
-addEventListener('pagehide',out);addEventListener('pageshow',back);document.addEventListener('visibilitychange',()=>document.hidden?touch&&out():back());
-async function logs(){if(!gone)try{const j=await(await fetch(`/log?from=${off}&run=${encodeURIComponent(run)}`)).json(),L=$('log');if(j.run!==run){L.textContent='';run=j.run}off=j.next;
- if(j.items.length){const stick=L.scrollHeight-L.scrollTop-L.clientHeight<40;for(const o of j.items){const d=document.createElement('div');d.className=o.k;const m=Math.floor(o.t/60),h=Math.floor(m/60);
- d.innerHTML=`<time>${h?h+':'+String(m%60).padStart(2,'0'):m}:${String(Math.floor(o.t%60)).padStart(2,'0')}</time><span>${o.k==='do'?`<b>${esc(o.name)}</b>${o.args?` (${esc(o.args)})`:''} <span>${esc(o.text)}</span>`:esc(o.text)}</span>`;L.append(d)}
- while(L.children.length>400)L.firstChild.remove();if(stick)L.scrollTop=L.scrollHeight}}catch{}setTimeout(logs,700)}
-$('pause').onclick=$('go').onclick=()=>{awake();act(st.alive&&!st.paused?'/pause':'/play')};
-$('speed').onclick=e=>{const f=e.target.dataset.f;if(f!==undefined)act('/speed',{fps:+f})};
-$('stop').onclick=()=>act('/stop');
-frame();poll();logs();
-</script></body></html>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pokémon agent</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="col left">
+      <div id="screen" class="box">
+        <canvas id="c" width="240" height="160" aria-label="Màn hình game"></canvas>
+        <div id="veil">
+          <div>
+            <p id="why"></p>
+            <button id="go">Tiếp tục</button>
+          </div>
+        </div>
+      </div>
+      <div id="bar" class="box">
+        <span id="now" aria-live="off"></span>
+        <button id="pause">Tiếp tục</button>
+        <span class="speed" role="group" aria-label="Tốc độ game" id="speed"></span>
+        <button id="stop">Dừng hẳn</button>
+      </div>
+      <div id="logbox" class="box">
+        <h2>Agent đang nghĩ và làm gì</h2>
+        <div id="log"></div>
+      </div>
+    </div>
+    <div class="col right">
+      <div id="prog" class="box">
+        <div id="line">
+          <div id="badges"></div>
+          <div id="cap"></div>
+        </div>
+        <div id="facts"></div>
+      </div>
+      <div id="foe" class="box" hidden></div>
+      <div id="party"></div>
+      <div id="boss" class="box">
+        <h2>Level của đội khi hạ từng boss</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Boss</th>
+              <th>Át chủ</th>
+              <th>Cao nhất</th>
+              <th>Cả đội trước trận</th>
+            </tr>
+          </thead>
+          <tbody id="bt"></tbody>
+        </table>
+      </div>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

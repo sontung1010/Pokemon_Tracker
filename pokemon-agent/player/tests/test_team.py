@@ -3,7 +3,7 @@ from types import SimpleNamespace as P
 
 from game.constants import SPECIES_NAMES
 from knowledge.catch_policy import evaluate
-from knowledge.gym_teams import TRAINER_TEAMS
+from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.readiness import assess
 from knowledge.team import HM_NEEDS, coverage, gaps, hm_status, next_gym_fit, shared_weaknesses, team_report
 

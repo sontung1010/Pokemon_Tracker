@@ -8,7 +8,7 @@ import pytest
 
 from knowledge import rematches
 from knowledge import story_beats as sb
-from knowledge.rematch_data import REMATCHES, TIER_UNLOCK
+from knowledge.data.rematch_data import REMATCHES, TIER_UNLOCK
 
 CELADON, FUCHSIA, CLEAR, LINK = 2198, 2199, 0x82C, 2116
 
@@ -75,7 +75,7 @@ def test_the_generator_parses_a_table(tmp_path):
                                               "static void TryGetRematchTrainerIdGivenGameState(const u16 * t, u8 * p)\n{\n    switch (*p)\n    {\n     case 0:\n         break;\n"
                                               "     case 1:\n         if (!FlagGet(FLAG_GOT_VS_SEEKER))\n             *p = 0;\n         break;\n"
                                               "     case 2:\n         if (!FlagGet(FLAG_WORLD_MAP_CELADON_CITY))\n             *p = 0;\n         break;\n    }\n}\n")
-    out = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "tools" / "gen_rematches.py"), str(pf)], capture_output=True, text=True)
+    out = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "tools" / "gen" / "gen_rematches.py"), str(pf)], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     ns: dict = {}
     exec(out.stdout, ns)
