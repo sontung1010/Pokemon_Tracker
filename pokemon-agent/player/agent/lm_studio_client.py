@@ -5,7 +5,7 @@ import time
 from openai import OpenAI
 from agent.usage import cached_prompt_tokens
 from agent.llm_retry import call_with_retry, check_completion, fatal_reason, is_context_overflow, LLMFatalError
-from agent.tool_args import parse_args, repair_args, replayable_args, signature
+from agent.tool_args import parse_args, repair_args, replayable_args, signature, split_call
 from agent.tools import SAFARI_CONTEXT, tool_schema, tools_for, normalize_button
 from agent.history import (drop_live, trim_messages, strip_control_tokens, split_think, estimate_tokens, strip_images, last_user_group, fit_to_budget)
 from game.memory_reader import LeafGreenReader
@@ -305,6 +305,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             self.run_log.decision(self.llm_calls, self.messages, self._sent_tools, {
                 "reasoning": reasoning or "", "content": clean_content or "", "finish": getattr(resp.choices[0], "finish_reason", None),
                 "tool_calls": [{"name": tc.function.name, "arguments": tc.function.arguments} for tc in (msg.tool_calls or [])]})
+            for tc in msg.tool_calls or []:             # the log above keeps what the model wrote; it plays, and remembers, the call it meant
+                tc.function.name, tc.function.arguments = split_call(tc.function.name, tc.function.arguments, tool_schema)
             if getattr(resp.choices[0], "finish_reason", None) == "length":
                 events.emit("note", f"the reply was cut off by MAX_TOKENS={MAX_TOKENS} — raise it (or turn thinking off) if this repeats", log=False)
                 if not clean_content and not msg.tool_calls:

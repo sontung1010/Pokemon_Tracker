@@ -45,3 +45,39 @@ def test_the_client_names_the_signature_when_an_argument_is_missing():
     out = AgentClient._failure_text("use_hm", '{"hm": 5}', KeyError("move"))
     assert out.startswith("Tool use_hm failed:") and "use_hm(" in out
     assert AgentClient._failure_text("heal", "{}", ValueError("boom")) == "Tool heal failed: boom"
+
+
+def test_a_whole_call_written_as_the_tool_name_is_the_call_it_means():
+    import json
+
+    from agent.tool_args import split_call
+
+    def split(name, args="{}"):
+        tool, text = split_call(name, args, tool_schema)
+        return tool, json.loads(text)
+    assert split("go_to(destination='Viridian City')") == ("go_to", {"destination": "Viridian City"})
+    assert split("quest('brock')") == ("quest", {"name": "brock"})
+    assert split("go_to_map(direction='North'") == ("go_to_map", {"direction": "North"})                      # the bracket went missing
+    assert split("walk_to(3, y=4)") == ("walk_to", {"x": 3, "y": 4})
+    assert split("heal()") == ("heal", {})
+    assert split("go_to('Route 1')", '{"force": true}') == ("go_to", {"destination": "Route 1", "force": True})
+    for odd in ("go_to", "no_such_tool('x')", "go_to(open('f'))", "go_to(destination=)", "", None):          # nothing is run and nothing is guessed
+        assert split_call(odd, "{}", tool_schema) == (odd, "{}")
+
+
+def test_the_call_it_means_is_what_runs_and_what_the_history_shows(monkeypatch):
+    import types
+
+    from agent import lm_studio_client as lc
+    c = lc.AgentClient.__new__(lc.AgentClient)
+    c.messages, ran = [], []
+    call = types.SimpleNamespace(id="1", function=types.SimpleNamespace(name="quest('brock')", arguments="{}"))
+    call.model_dump = lambda: {"id": "1", "type": "function", "function": {"name": call.function.name, "arguments": call.function.arguments}}
+    replies = [[call], None]
+    c._chat = lambda: types.SimpleNamespace(usage=None, choices=[types.SimpleNamespace(finish_reason="stop", message=types.SimpleNamespace(content="", tool_calls=replies.pop(0)))])
+    c.llm_calls, c.total_prompt_tokens, c.total_completion_tokens, c.total_cached_tokens, c.total_cost_usd = 0, 0, 0, 0, 0.0
+    monkeypatch.setattr(c, "_price", lambda: None, raising=False)
+    monkeypatch.setattr(c, "_execute", lambda name, args: ran.append((name, args)) or "done", raising=False)
+    c.step("Context: OVERWORLD")
+    assert ran == [("quest", '{"name": "brock"}')]
+    assert any(m.get("tool_calls") and m["tool_calls"][0]["function"]["name"] == "quest" for m in c.messages)

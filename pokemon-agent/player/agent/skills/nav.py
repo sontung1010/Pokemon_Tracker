@@ -1402,7 +1402,7 @@ class NavMixin:
                 from knowledge.leafgreen_data import GYMS
                 beaten = self.ltm.data.get("gyms_beaten", []) if getattr(self, "ltm", None) else []
                 city = next((g["city"] for g in GYMS if g["leader"] not in beaten), "Pokemon Center")
-                return f"No trip in progress — call go_to('<place>') with a destination. The `destination` argument was empty: write it, for example go_to(destination='{city}')."
+                return f"No trip in progress, and the `destination` argument was empty. Call the go_to tool again with `destination` set to a place: {city} is next."
             destination = trip["dest"]
         dest = str(destination).lower()
         exempt = any(k in dest for k in ("pokemon center", "poke center", "pokecenter", "mart"))

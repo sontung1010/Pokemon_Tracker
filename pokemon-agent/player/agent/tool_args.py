@@ -2,7 +2,9 @@
 
 A watched run called use_hm {"hm": "Dig"} and got "Tool use_hm failed: 'move'" — a bare KeyError that names no schema. The harness should meet the model halfway: rename an
 argument that is plainly the one the tool wants, coerce "5" to 5, and otherwise answer with the tool's own signature."""
+import ast
 import json
+import re
 
 # argument names models use for another tool's parameter; applied only when the tool has the target parameter and it was not sent
 _SYNONYMS = {
@@ -73,6 +75,24 @@ def replayable_args(name: str, args_json, schema: dict | None) -> str:
     if isinstance(args, dict):
         return args_json or "{}"                              # as sent, byte for byte: the prompt cache matches on it
     return json.dumps(repair_args(name, args, schema)[0])
+
+
+def split_call(name: str, args_json: str, schema_of) -> tuple[str, str]:
+    """(tool, arguments) of a call whose NAME is the whole call as our texts write it: "go_to(destination='Viridian City')" or "quest('brock')". A watched run did that six times out of
+    twelve after one such hint: each was an unknown tool, and the model copied its own mistake from the history. Anything else comes back as it is. `schema_of(tool)` = tools.tool_schema."""
+    m = re.fullmatch(r"\s*(\w+)\s*\((.*?)\)?\s*", name or "", re.S)
+    schema = schema_of(m[1]) if m else None
+    if not schema:
+        return name, args_json
+    try:
+        call = ast.parse(f"f({m[2]})", mode="eval").body
+        values = [ast.literal_eval(a) for a in call.args]
+        args = {k.arg: ast.literal_eval(k.value) for k in call.keywords if k.arg}
+        sent = json.loads(args_json or "{}")
+        text = json.dumps({**dict(zip(schema.get("properties", {}), values)), **args, **(sent if isinstance(sent, dict) else {})}, ensure_ascii=False)
+    except (SyntaxError, ValueError, TypeError, AttributeError):
+        return name, args_json
+    return m[1], text
 
 
 def repair_args(name: str, args, schema: dict | None):
