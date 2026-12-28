@@ -63,6 +63,8 @@ class Addr:
     TRAINERS_TABLE          = 0x0823EB14
     TRAINER_CLASS_NAMES     = 0x0823E5A4
     TRAINER_COUNT           = 743
+    SPECIES_INFO            = 0x082547D0       # gSpeciesInfo, 28 bytes each: gender ratio at +16, the two abilities at +22
+    ABILITY_NAMES           = 0x0824FC8C       # gAbilityNames, 13 bytes each
     BATTLE_TYPE_NO_ROM_TRAINER = 0x00080802   # link, e-reader, Trainer Tower: the opponent is not a gTrainers entry
     CTRL_CHOOSE_ACTION = 0x08030625   # HandleInputChooseAction — action menu (turn 1)
     # The action-menu controller value VARIES by turn: 0x08030625 on the first

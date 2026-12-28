@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Pokémon agent</title>
@@ -8,52 +8,58 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
+    <header>
+      <img src="/sprite/venusaur.png" alt="" />
+      <h1>Pokémon LeafGreen</h1>
+      <div id="badges"></div>
+      <div id="facts"></div>
+      <button id="look">Change theme</button>
+    </header>
     <div class="col left">
       <div id="screen" class="box">
-        <canvas id="c" width="240" height="160" aria-label="Màn hình game"></canvas>
+        <canvas id="c" width="240" height="160" aria-label="Game screen"></canvas>
         <div id="veil">
           <div>
             <p id="why"></p>
-            <button id="go">Tiếp tục</button>
+            <button id="go" class="main">Continue</button>
           </div>
         </div>
       </div>
       <div id="bar" class="box">
         <span id="now" aria-live="off"></span>
-        <button id="pause">Tiếp tục</button>
-        <span class="speed" role="group" aria-label="Tốc độ game" id="speed"></span>
-        <button id="stop">Dừng hẳn</button>
+        <button id="pause" class="main">Continue</button>
+        <span class="speed" role="group" aria-label="Game speed" id="speed"></span>
+        <button id="stop">Stop</button>
       </div>
       <div id="logbox" class="box">
-        <h2>Agent đang nghĩ và làm gì</h2>
+        <h2>What the agent thinks and does</h2>
         <div id="log"></div>
       </div>
     </div>
     <div class="col right">
-      <div id="prog" class="box">
-        <div id="line">
-          <div id="badges"></div>
-          <div id="cap"></div>
-        </div>
-        <div id="facts"></div>
+      <div id="scene" class="box">
+        <div id="place"></div>
+        <div id="cap"></div>
+        <div id="walk"></div>
       </div>
-      <div id="foe" class="box" hidden></div>
       <div id="party"></div>
       <div id="boss" class="box">
-        <h2>Level của đội khi hạ từng boss</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Boss</th>
-              <th>Át chủ</th>
-              <th>Cao nhất</th>
-              <th>Cả đội trước trận</th>
-            </tr>
-          </thead>
-          <tbody id="bt"></tbody>
-        </table>
+        <div class="title">
+          <h2>Bosses</h2>
+          <span id="bossTeam"></span>
+        </div>
+        <div id="bosses"></div>
       </div>
     </div>
+    <dialog id="themes" aria-labelledby="themesTitle">
+      <div class="head">
+        <h2 id="themesTitle">Choose a theme</h2>
+        <button id="mode"></button>
+        <button id="done">Close</button>
+      </div>
+      <div id="themeList"></div>
+    </dialog>
+    <script src="/themes.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

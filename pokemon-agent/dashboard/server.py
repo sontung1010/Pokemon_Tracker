@@ -1,5 +1,6 @@
 """The all-in-one window's little server. This computer only.
 The game runs only while the player has pressed play AND at least one page is open: nobody watching = pause until play is pressed again.
+Closing the window ends everything: the game (saved), the model (it holds 7 GB of the graphics card) and this server.
 usage: server.py [port]"""
 import json
 import os
@@ -12,20 +13,29 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from zlib import crc32
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 AGENT = Path(os.environ.get("AGENT_DIR") or ROOT / "player").resolve()
 FEED = Path(os.environ.get("FEED_DIR") or f"/dev/shm/pokemon-agent-{os.getuid()}")
 SPRITES = ROOT.parent / "pokesprite/pokemon-gen8/regular"
-BADGES = ROOT.parent / "team-tracker/badges.png"
+MODEL = Path(os.environ.get("MODEL_DIR") or ROOT / "setup/ollama").resolve()      # only programs in this folder are ours to end
+TRACKER = ROOT.parent / "team-tracker"                     # its themes, backdrops, trainers and badges are ours too
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+sys.path.insert(0, str(AGENT))
+from knowledge.data.move_data import MOVE_DATA
+from knowledge.data.species_data import SPECIES_DATA
+from knowledge.story_beats import BY_KEY as STEPS
+
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 CHUNK = 400_000
 PAGE = {"/": ("index.html", "text/html; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-        "/icon.svg": ("icon.svg", "image/svg+xml")}
+        "/icon.svg": ("icon.svg", "image/svg+xml"), "/jersey15.ttf": ("jersey15.ttf", "font/ttf")}
+ART = {"/themes.js": ("themes.js", "text/javascript; charset=utf-8"), "/badges.png": ("badges.png", "image/png")}
 STARTING = 45                                            # seconds a start may take
 AWAY = {"near": 20, "far": 90}                           # seconds without a sign of life before a page counts as closed; a hidden window is slowed down by the browser
+CLOSED, LOST = float(os.environ.get("CLOSE_AFTER", 10)), 600                     # seconds until everything ends: the window was closed / it only went silent (a frozen tab may come back)
 
 
 class Desk:
@@ -35,6 +45,9 @@ class Desk:
         self.pages: dict[str, float] = {}                # page id -> when it counts as gone
         self.started = 0.0                               # when a start was asked for (0: none)
         self.failed = self.stopping = False
+        self.asked = 0.0                                 # when the agent was last asked to stop
+        self.alone = self.hold = time.monotonic()        # nobody has been here since / play.sh is starting something until
+        self.closed, self.last_left = False, ("", 0.0)
 
     def control(self) -> dict:
         try:
@@ -52,6 +65,9 @@ class Desk:
     def seen(self, page: str, away: str = "near") -> None:
         if re.fullmatch(r"[a-z0-9]{6,20}", page):
             with self.lock:
+                if self.last_left[0] == page and time.monotonic() - self.last_left[1] < 1:
+                    return                               # a question it sent just before it closed
+                self.closed = False
                 if page in self.pages or len(self.pages) < 50:
                     self.pages[page] = time.monotonic() + AWAY.get(away, 20)
 
@@ -59,6 +75,12 @@ class Desk:
         with self.lock:
             if page in self.pages:
                 self.pages[page] = time.monotonic() + 3      # a reload comes back within that time
+                self.closed, self.last_left = True, (page, time.monotonic())
+
+    def launching(self) -> None:
+        """play.sh is about to start the model or the agent, then the window: end nothing meanwhile."""
+        with self.lock:
+            self.closed, self.hold = False, time.monotonic() + STARTING
 
     def tick(self) -> None:
         with self.lock:
@@ -76,6 +98,28 @@ class Desk:
                 self.write(paused=True)
             FEED.mkdir(mode=0o700, parents=True, exist_ok=True)
             (FEED / "lease").touch()                      # the game pauses by itself when this stops being renewed (this server died)
+            if self.pages or self.started or now < self.hold:
+                self.alone = now
+            elif now - self.alone > (CLOSED if self.closed else LOST):
+                self.end(running)
+
+    def end(self, running: bool) -> None:
+        """The window is closed: first the agent, which saves, then the model, then this server."""
+        if running:
+            if not self.stopping or time.monotonic() - self.asked > 30:       # the second time it is not asked but told
+                self.stop()
+            return
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            for _ in range(50):
+                if not (left := model_programs()):
+                    os._exit(0)
+                for pid in left:
+                    try:
+                        os.kill(pid, sig)
+                    except OSError:                       # it has just ended
+                        pass
+                time.sleep(0.1)
+        os._exit(1)
 
     def play(self) -> None:
         with self.lock:
@@ -97,13 +141,13 @@ class Desk:
                 os.kill(s["pid"], signal.SIGTERM)         # it saves a checkpoint, then ends
             else:                                         # let it finish the menu or the walk it is in
                 self.write(paused=False, stop=True)
-            self.stopping = True
+            self.stopping, self.asked = True, time.monotonic()
 
     def view(self) -> dict:
         with self.lock:
             c = self.control()
             return {**state(), "paused": c["paused"], "fps": c["fps"], "starting": bool(self.started), "failed": self.failed, "stopping": self.stopping,
-                    "pages": len(self.pages), "ui": int(max((HERE / name).stat().st_mtime for name, _ in PAGE.values()))}
+                    "pages": len(self.pages), "ui": int(max((HERE / name).stat().st_mtime for name in ["server.py", *(name for name, _ in PAGE.values())]))}
 
 
 def watch(desk: Desk) -> None:
@@ -122,6 +166,10 @@ def state() -> dict:
     except (OSError, ValueError):
         return {"alive": False}
     s["alive"] = alive(s.get("pid"))
+    s["next"] = STEPS[s["next"]].title if s.get("next") in STEPS else ""
+    for p in [*(s.get("party") or []), *filter(None, [s.get("foe")])]:
+        p["types"] = SPECIES_DATA.get(p["id"], (0, ()))[1]
+        p["moves"] = [[name, pp, *MOVE_DATA.get(name, (0, "", pp))] for name, pp in p["moves"]]        # name, PP left, power, type, full PP
     return s
 
 
@@ -131,6 +179,18 @@ def alive(pid) -> bool:
         return b"main.py" in Path(f"/proc/{int(pid)}/cmdline").read_bytes() and Path(f"/proc/{int(pid)}/cwd").resolve() == AGENT
     except (OSError, TypeError, ValueError):
         return False
+
+
+def model_programs() -> list[int]:
+    """The running programs of our own copy of Ollama."""
+    found = []
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            if Path(os.readlink(p / "exe")).is_relative_to(MODEL):
+                found.append(int(p.name))
+        except OSError:                                   # ended meanwhile, or another user's
+            pass
+    return found
 
 
 def log(start: int, run: str) -> dict:
@@ -169,7 +229,7 @@ def log(start: int, run: str) -> dict:
         elif k == "ev" and o.get("text"):
             items.append({"t": t, "k": "ev", "text": str(o["text"])[:300]})
         elif k == "end":
-            items.append({"t": t, "k": "ev", "text": "Lượt chạy kết thúc: " + str(o.get("reason", ""))})
+            items.append({"t": t, "k": "ev", "text": "Run ended: " + str(o.get("reason", ""))})
     return {"run": name, "next": start + end, "items": items}
 
 
@@ -207,12 +267,13 @@ class Handler(BaseHTTPRequestHandler):
     def frame(self, have: str):
         """The game's picture, or 204 when the page already shows it (the game stands still while the model thinks)."""
         try:
-            now = str((FEED / "frame").stat().st_mtime_ns)
+            pixels = (FEED / "frame").read_bytes()
         except OSError:
-            now = ""
+            return self.send({"error": "not found"}, code=404)
+        now = str(crc32(pixels))                          # by content: the game writes through shared memory, which leaves the file's time as it was
         if now == have:
             return self.send(b"", code=204)
-        self.file(FEED / "frame", "application/octet-stream", "no-store", X_Frame=now)
+        self.send(pixels, "application/octet-stream", X_Frame=now)
 
     def do_GET(self):
         if not self.allowed():
@@ -230,8 +291,11 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/log":
             at = q.get("from", "0")
             return self.send(log(int(at) if at.isdigit() else 0, q.get("run", "")))
-        if u.path == "/badges.png":
-            return self.file(BADGES, "image/png")
+        if u.path in ART:
+            name, kind = ART[u.path]
+            return self.file(TRACKER / name, kind)
+        if m := re.fullmatch(r"/(bg|trainer)/([a-z0-9_-]{1,40})\.png", u.path):
+            return self.file(TRACKER / {"bg": "bg", "trainer": "art/tr"}[m[1]] / f"{m[2]}.png", "image/png")
         if m := re.fullmatch(r"/sprite/([a-z0-9-]{1,40})\.png", u.path):
             return self.file(SPRITES / f"{m[1]}.png", "image/png")
         self.send({"error": "not found"}, code=404)
@@ -244,6 +308,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             c = json.loads(body or b"{}")
             page = str(c.get("page", ""))
+            if self.path == "/launching":
+                DESK.launching()
+                return self.send({"ok": True})
             if self.path == "/leave":
                 DESK.left(page)
                 return self.send({"ok": True})

@@ -1,7 +1,7 @@
 """LeafGreenReader against a fake memory — party, badges, context, diff."""
 from game.constants import Addr
 from game.memory_reader import LeafGreenReader
-from game.state import GameContext
+from game.state import GameContext, PokemonStatus
 from conftest import FakeClient, build_party_mon, stage_overworld
 
 
@@ -300,3 +300,24 @@ def test_read_party_exp_reads_each_members_growth_experience():
     assert make_reader(fc).read_party_exp() == [1728, 343]
     fc.set8(Addr.PARTY_COUNT, 0)
     assert make_reader(fc).read_party_exp() == []
+
+
+def test_ability_and_gender_come_from_the_roms_own_species_table():
+    fc = FakeClient()
+    info = Addr.SPECIES_INFO + 28 * 104                 # Cubone: half female, Rock Head or Lightningrod
+    fc.set8(info + 16, 127)
+    fc.set8(info + 22, 1)
+    fc.set8(info + 23, 2)
+    for i, b in enumerate((0xCC, 0xC9, 0xBD, 0xC5, 0x00, 0xC2, 0xBF, 0xBB, 0xBE, 0xFF)):
+        fc.set8(Addr.ABILITY_NAMES + 13 + i, b)         # ROCK HEAD
+    for i, b in enumerate((0xCE, 0xCC, 0xBB, 0xBD, 0xBF, 0xFF)):
+        fc.set8(Addr.ABILITY_NAMES + 26 + i, b)         # TRACE
+    r = make_reader(fc)
+
+    def mon(slot, personality):
+        return PokemonStatus(slot=0, level=5, current_hp=9, max_hp=9, status="healthy", species_id=104, ability_slot=slot, personality=personality)
+    assert r.read_traits(mon(0, 200)) == ("Rock Head", "♂")
+    assert r.read_traits(mon(1, 126)) == ("Trace", "♀")
+    fc.set8(info + 16, 255)
+    fc.set8(info + 23, 0)                                # one ability only
+    assert r.read_traits(mon(1, 126)) == ("Rock Head", "")

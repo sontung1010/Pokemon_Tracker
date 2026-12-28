@@ -12,7 +12,7 @@ Một agent AI tự chơi Pokémon LeafGreen bằng đội hình của bạn, th
 ./play.sh window            # chỉ mở lại cửa sổ
 ```
 
-Game chỉ chạy khi bạn đã bấm **Tiếp tục** và cửa sổ đang mở.
+Game chỉ chạy khi bạn đã bấm **Continue** và cửa sổ đang mở. Đóng cửa sổ thì khoảng 15 giây sau mọi thứ tắt hẳn: game được lưu, model trả lại bộ nhớ card đồ họa. Chơi tiếp bằng `./play.sh resume`.
 
 ## Thư mục
 
@@ -23,7 +23,7 @@ Game chỉ chạy khi bạn đã bấm **Tiếp tục** và cửa sổ đang m�
 | `player/` | Agent: vòng quyết định, kỹ năng, kiến thức game, giả lập. Tài liệu kỹ thuật ở [player/README.md](player/README.md) |
 | `player/.env` | Công tắc: model, khóa đội, trần level… Bản mẫu là `player/.env.example` |
 | `player/logs/` | Dữ liệu từng lượt chơi (xem phần dưới) |
-| `dashboard/` | Cửa sổ xem game, đội hình và nhật ký |
+| `dashboard/` | Cửa sổ xem game, đội hình và nhật ký. Màu và phong cảnh lấy từ `../team-tracker` (`themes.js`, `bg/`), đổi theo nơi đang chơi. Font Jersey 15, giấy phép OFL ở `jersey15-license.txt` |
 | `roms/`, `saves/` | Chép ROM và file save của bạn vào đây. GitHub chỉ giữ thư mục rỗng |
 | `setup/` | Cài đặt và khởi động model. `setup.sh` tạo ra `models/`, `ollama/`, `mgba/` ở trong này; GitHub không giữ ba thư mục đó |
 

@@ -45,7 +45,7 @@ class DashboardFeed:
             if self._due > now:
                 time.sleep(self._due - now)
                 now = time.perf_counter()
-        if now - self._drawn >= 1 / 40:
+        if now - self._drawn >= 1 / 70:                     # every frame at normal speed (60 a second)
             self._map[:] = bytes(buf)
             self._drawn = now
         if now - self._state_at >= 0.4:
@@ -114,6 +114,7 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     from knowledge import house_rules
     from knowledge.growth import exp_for_level
     from knowledge.data.growth_data import GROWTH_RATE
+    from knowledge.mon_quality import nature_effect, nature_name
     from knowledge.places import place_name
     from knowledge.shopping import ITEM_NAMES
     r = LeafGreenReader(mgba, decrypt=True)
@@ -124,7 +125,9 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     def mon(p, exp):
         rate = GROWTH_RATE.get(p.species_id, 0)
         lo, hi = (exp_for_level(rate, p.level) if p.level > 1 else 0), exp_for_level(rate, min(100, p.level + 1))
-        return {"id": p.species_id, "name": p.species_name, "nick": p.nickname, "level": p.level, "hp": p.current_hp, "max": p.max_hp, "status": p.status,
+        ability, gender = r.read_traits(p)
+        return {"id": p.species_id, "ability": ability, "gender": gender, "nature": nature_name(p.personality), "nature_effect": nature_effect(p.personality),
+                "ivs": list(p.ivs), "evs": list(p.evs), "name": p.species_name, "nick": p.nickname, "level": p.level, "hp": p.current_hp, "max": p.max_hp, "status": p.status,
                 "exp": max(0, min(1, (exp - lo) / (hi - lo))) if exp is not None and hi > lo else 0,
                 "moves": [[n, q] for n, q in zip(p.move_names, p.pp) if n], "item": ITEM_NAMES.get(p.held_item, "") if p.held_item else "", "stats": list(p.stats)}
 

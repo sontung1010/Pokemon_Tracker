@@ -1,33 +1,88 @@
 // The page asks the server for three things: the picture, the state (party, story, play or pause) and new log entries.
 const BOSSES = [
-  ['Brock', 14],
-  ['Misty', 21],
-  ['Lt. Surge', 24],
-  ['Erika', 29],
-  ['Koga', 43],
-  ['Sabrina', 43],
-  ['Blaine', 47],
-  ['Giovanni', 50],
-  ['Champion Blue', 63],
-  ['Champion Blue (rematch)', 75],
+  ['Brock', 14, 'brock'],
+  ['Misty', 21, 'misty'],
+  ['Lt. Surge', 24, 'ltsurge'],
+  ['Erika', 29, 'erika'],
+  ['Koga', 43, 'koga'],
+  ['Sabrina', 43, 'sabrina'],
+  ['Blaine', 47, 'blaine'],
+  ['Giovanni', 50, 'giovanni'],
+  ['Champion Blue', 63, 'blue'],
+  ['Champion Blue (rematch)', 75, 'blue'],
 ];
+// type code of the game data -> [name, colour]
+const TYPES = {
+  NOR: ['Normal', '#a0a08a'],
+  FIR: ['Fire', '#f0702c'],
+  WAT: ['Water', '#3f8ff0'],
+  ELE: ['Electric', '#f7c91e'],
+  GRS: ['Grass', '#58b83c'],
+  ICE: ['Ice', '#6fd0d8'],
+  FIG: ['Fighting', '#c8372d'],
+  POI: ['Poison', '#a648b0'],
+  GRD: ['Ground', '#d9b04e'],
+  FLY: ['Flying', '#8ea2f5'],
+  PSY: ['Psychic', '#f4588c'],
+  BUG: ['Bug', '#a2b51e'],
+  ROC: ['Rock', '#b8a040'],
+  GHO: ['Ghost', '#6d5a9c'],
+  DRG: ['Dragon', '#6a40f0'],
+  DRK: ['Dark', '#6b574a'],
+  STL: ['Steel', '#9fa3c0'],
+};
+// Each part of the journey wears the theme of a game in team-tracker/themes.js; the first pattern that fits the place wins.
+// A place no pattern knows (an underground path, a trade room) keeps the theme of the place before it.
+const AREAS = [
+  [/^(Cerulean Cave|Birth Island|Altering Cave)/, 'platinum'],
+  [/^Navel Rock/, 'heartgold'],
+  [/^(Mt\. Ember|One Island|Kindle Road|Ember Spa|Treasure Beach|Sapphire Room)/, 'omegaruby'],
+  [/^(Icefall|Four Island|Lorelei's House)/, 'silver'],
+  [/^(Berry Forest|Pattern Bush|Green Path)/, 'emerald'],
+  [/^(Mt\. Moon|Route 4\b)/, 'moon'],
+  [/^(Pewter|Route 3\b)/, 'gold'],
+  [/^(Cerulean|Bill's|Pokemon Day Care|Route (5|24|25)\b)/, 'blue'],
+  [/^(Vermilion|S\.S\. Anne|Pokemon Fan Club|Old Rod|Route (6|11)\b)/, 'soulsilver'],
+  [/^(Rock Tunnel|Route (9|10)\b)/, 'emerald'],
+  [/^Power Plant/, 'yellow'],
+  [/^(Lavender|Pokemon Tower|Name Rater|Super Rod|Route (8|12)\b)/, 'ultramoon'],
+  [/^(Celadon|Rocket Hideout|Route (7|16)\b)/, 'letsgoeevee'],
+  [/^(Saffron|Silph|Mr\. Psychic)/, 'crystal'],
+  [/^Safari/, 'sun'],
+  [/^(Fuchsia|Warden|Good Rod|Move Deleter|Route (13|14|15|17|18)\b)/, 'shield'],
+  [/^(Seafoam|Route (19|20)\b)/, 'sapphire'],
+  [/^(Cinnabar|Pokemon Mansion)/, 'ruby'],
+  [/^(Victory Road|Indigo|Pokemon League|Route 23)/, 'pearl'],
+  [/^(Pallet|Oak's Lab|Route (1|21)\b)/, 'firered'],
+  [/^(Viridian|Diglett|Route (2|22)\b)/, 'leafgreen'],
+  [/\b(Island|Isle|Chamber|Tanoby|Sevault|Trainer Tower|Lost Cave|Dotted Hole|Water (Path|Labyrinth))\b/, 'alphasapphire'],
+  [/^(Bond Bridge|Cape Brink|Dunsparce|Memorial|Resort|Rocket Warehouse|Ruin Valley|Selphy)/, 'alphasapphire'],
+];
+const GAME_NAMES = {
+  leafgreen: 'LeafGreen',
+  firered: 'FireRed',
+  letsgopikachu: 'Let’s Go Pikachu',
+  letsgoeevee: 'Let’s Go Eevee',
+  heartgold: 'HeartGold',
+  soulsilver: 'SoulSilver',
+  black2: 'Black 2',
+  white2: 'White 2',
+  omegaruby: 'Omega Ruby',
+  alphasapphire: 'Alpha Sapphire',
+  ultrasun: 'Ultra Sun',
+  ultramoon: 'Ultra Moon',
+  brilliantdiamond: 'Brilliant Diamond',
+  shiningpearl: 'Shining Pearl',
+  legendsarceus: 'Legends: Arceus',
+  legendsza: 'Legends: Z-A',
+  other: 'Glitch City',
+};
 const SPEEDS = [
   [60, '1×'],
   [180, '3×'],
   [360, '6×'],
-  [0, 'Tối đa'],
+  [0, 'Max'],
 ];
-const STATUS = {
-  poisoned: 'Độc',
-  'badly poisoned': 'Độc nặng',
-  badly_poisoned: 'Độc nặng',
-  toxic: 'Độc nặng',
-  burned: 'Bỏng',
-  paralyzed: 'Tê liệt',
-  asleep: 'Ngủ',
-  sleep: 'Ngủ',
-  frozen: 'Đóng băng',
-};
 const LOG_LINES = 400;
 
 let state = {};
@@ -47,6 +102,63 @@ function setHtml(id, html) {
   el.lastHtml = html;
   el.innerHTML = html;
 }
+
+// ── the theme ──
+const ALL_THEMES = typeof THEMES === 'undefined' ? {} : THEMES; // without team-tracker the page keeps the colours of style.css
+const look = { theme: 'auto', mode: 'light' };
+try {
+  Object.assign(look, JSON.parse(localStorage.getItem('look')));
+} catch {}
+// drawn as a map with free ground at the bottom; the other scenes are views, whose middle says more
+const FLAT_SCENES = /^(pallet|cerulean$|viridian$|tintower|whirl|goldenrod|volcano|sootopolis$|skypillar|forest|glitch)/;
+let areaTheme = 'leafgreen';
+let painted = '';
+
+const gameName = (id) => GAME_NAMES[id] || id[0].toUpperCase() + id.slice(1);
+const themeNow = () => ALL_THEMES[look.theme] || ALL_THEMES[areaTheme];
+
+function paint() {
+  areaTheme = AREAS.find(([places]) => places.test(state.place || ''))?.[1] || areaTheme;
+  const theme = themeNow();
+  const key = theme?.id + look.mode;
+  if (!theme || key === painted) return;
+  painted = key;
+  const root = document.documentElement;
+  root.style.colorScheme = look.mode;
+  for (const [name, light, dark] of Color.tokens(theme)) root.style.setProperty(`--${name}`, look.mode === 'dark' ? dark : light);
+  root.style.setProperty('--scene', `url(/bg/${theme.scene}.png)`);
+  root.style.setProperty('--ground', FLAT_SCENES.test(theme.scene) ? '100%' : '60%');
+  root.dataset.pat = theme.pat;
+}
+
+function setLook(change) {
+  Object.assign(look, change);
+  try {
+    localStorage.setItem('look', JSON.stringify(look));
+  } catch {}
+  paint();
+  drawThemes();
+}
+
+function drawThemes() {
+  $('mode').textContent = look.mode === 'dark' ? 'Light mode' : 'Dark mode';
+  const choice = (id, name, theme) => `<button data-theme="${id}" aria-pressed="${look.theme === id}">
+    <i style="background-image:url(/bg/${theme.scene}.png);border-color:${theme.p}"></i>${name}</button>`;
+  const games = Object.values(ALL_THEMES).map((theme) => choice(theme.id, gameName(theme.id), theme));
+  setHtml('themeList', choice('auto', 'Follow the journey', ALL_THEMES[areaTheme]) + games.join(''));
+}
+
+$('look').hidden = !Object.keys(ALL_THEMES).length;
+$('look').onclick = () => {
+  drawThemes();
+  $('themes').showModal();
+};
+$('done').onclick = () => $('themes').close();
+$('mode').onclick = () => setLook({ mode: look.mode === 'dark' ? 'light' : 'dark' });
+$('themeList').onclick = (event) => {
+  const id = event.target.closest('button')?.dataset.theme;
+  if (id) setLook({ theme: id });
+};
 
 // ── the buttons ──
 const post = (path, body) =>
@@ -76,6 +188,7 @@ $('speed').onclick = (event) => {
 const screen = $('c').getContext('2d');
 const image = screen.createImageData(240, 160);
 let frameId = '';
+let moved = 0; // when the picture last changed
 
 async function pollFrame() {
   try {
@@ -85,6 +198,7 @@ async function pollFrame() {
         const pixels = new Uint8ClampedArray(await reply.arrayBuffer());
         if (pixels.length === image.data.length) {
           frameId = reply.headers.get('X-Frame') || '';
+          moved = performance.now();
           for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
           image.data.set(pixels);
           screen.putImageData(image, 0, 0);
@@ -92,8 +206,9 @@ async function pollFrame() {
       }
     }
   } catch {}
-  const still = !state.alive || state.paused || state.thinking;
-  setTimeout(() => requestAnimationFrame(pollFrame), still ? 250 : 16);
+  // as fast as the display while something moves, and never slower than 50 ms: the state, 0.4 s behind, must not decide it
+  if (performance.now() - moved < 1000) requestAnimationFrame(pollFrame);
+  else setTimeout(pollFrame, 50);
 }
 
 // ── the state ──
@@ -116,30 +231,30 @@ async function pollState() {
 /** [why nothing can be pressed, why the game stands still]: both empty while it plays. */
 function standstill(s) {
   const busy = s.offline
-    ? 'Trang không kết nối được, chạy lại ./play.sh window'
+    ? 'The window lost its server: run ./play.sh resume'
     : s.stopping
-      ? 'Đang dừng: làm nốt việc dở rồi lưu…'
+      ? 'Stopping: finishing this step, then saving…'
       : s.starting
-        ? 'Đang khởi động lại…'
+        ? 'Starting…'
         : '';
   if (busy) return [busy, busy];
-  if (s.failed) return ['', 'Không khởi động được.\nXem player/logs/console.log.'];
-  if (!s.alive) return ['', 'Agent đang nghỉ, tiến độ đã lưu.'];
-  return ['', s.paused ? 'Đang tạm dừng' : ''];
+  if (s.failed) return ['', 'It did not start.\nSee player/logs/console.log.'];
+  if (!s.alive) return ['', 'The agent is resting. Progress is saved.'];
+  return ['', s.paused ? 'Paused' : ''];
 }
 
 function activity(s) {
-  if (s.thinking) return `Model đang nghĩ, ${Math.max(0, Math.round(Date.now() / 1000 - s.thinking))} giây`;
-  if (s.context === 'IN_BATTLE') return s.trainer ? 'Đang đánh trainer' : 'Đang đánh Pokémon hoang';
-  return `Đang đi ở ${s.place || ''}`;
+  if (s.thinking) return `Thinking, ${Math.max(0, Math.round(Date.now() / 1000 - s.thinking))} s`;
+  if (s.context === 'IN_BATTLE') return s.trainer ? 'Battling a trainer' : 'Battling a wild Pokémon';
+  return `Exploring ${s.place || ''}`;
 }
 
 function draw() {
   drawControls(state);
+  paint();
   if (!state.party) return;
+  drawScene(state);
   drawProgress(state);
-  $('foe').hidden = !state.foe;
-  if (state.foe) setHtml('foe', `<h2>${state.trainer ? 'Đối thủ (trainer)' : 'Pokémon hoang'}</h2>${foeCard(state.foe)}`);
   setHtml('party', state.party.map(memberCard).join(''));
   drawBosses(state);
 }
@@ -150,9 +265,9 @@ function drawControls(s) {
   $('why').textContent = why;
   $('veil').classList.toggle('on', !!why);
   $('go').hidden = !!busy;
-  $('pause').textContent = s.alive && !s.paused ? 'Tạm dừng' : 'Tiếp tục';
+  $('pause').textContent = s.alive && !s.paused ? 'Pause' : 'Continue';
   $('pause').disabled = !!busy;
-  $('stop').textContent = s.stopping ? 'Dừng ngay' : 'Dừng hẳn';
+  $('stop').textContent = s.stopping ? 'Stop now' : 'Stop';
   $('stop').disabled = !s.alive || !!s.offline;
   setHtml(
     'speed',
@@ -160,19 +275,31 @@ function drawControls(s) {
   );
 }
 
+/** The team on its way, or our fighter face to face with the opponent. */
+function drawScene(s) {
+  const next = BOSSES.find(([name]) => name === s.cap_who);
+  setHtml('place', `<b>${esc(s.place)}</b>${s.next && `<span>Next: ${esc(s.next)}</span>`}`);
+  setHtml('cap', `${next ? portrait(next) : ''}<span>Level cap <b>${s.cap}</b><br>${esc(s.cap_who)}’s ace</span>`);
+  const fighter = s.foe && s.party.find((p) => p.id === s.active);
+  const walker = (p, i) => `<img class="${p.hp ? '' : 'out'}" style="--i:${i}" src="${sprite(p)}" alt="">`;
+  const plate = (p, whose) => `<div class="plate"><small>${whose}</small><div class="top"><b>${esc(p.name)}</b>${genderSign(p)}<em>Lv ${p.level}</em></div>${hpBar(p)}
+    <div class="about">${hpText(p)}${p.ability ? `<span class="extra">${esc(p.ability)}</span>` : ''}<span class="types">${typeTags(p)}</span></div></div>`;
+  const fight = () => `${plate(fighter, 'Ours')}<img class="us" src="${sprite(fighter)}" alt=""><strong>VS</strong>
+    <img src="${sprite(s.foe)}" alt="">${plate(s.foe, s.trainer ? 'Trainer’s' : 'Wild')}`;
+  setHtml('walk', fighter ? fight() : s.party.map(walker).join(''));
+  $('walk').className = `${fighter ? 'fight' : ''} ${s.alive && !s.paused ? 'go' : ''}`;
+}
+
 function drawProgress(s) {
   const badge = (i) => `<i class="${(s.badge_bits >> i) & 1 ? 'on' : ''}" style="background-position:-${i * 34}px 0"></i>`;
   setHtml('badges', [0, 1, 2, 3, 4, 5, 6, 7].map(badge).join(''));
-  setHtml('cap', `Trần level <b>${s.cap}</b><br><small>át chủ của ${esc(s.cap_who)}</small>`);
   const [hours, minutes] = s.time || [0, 0];
   const facts = {
-    'Đang ở': s.place,
-    'Bước cốt truyện': (s.next || 'chưa rõ').replace(/_/g, ' '),
-    'Thắng / thua / chạy': `${s.won} / ${s.lost} / ${s.fled}`,
-    Tiền: '¥' + (s.money || 0).toLocaleString('vi'),
-    'Loài đã bắt': `${s.dex} / 50`,
-    'Giờ trong game': `${hours}:${two(minutes)}`,
-    'Lượt model nghĩ': (s.calls || 0).toLocaleString('vi'),
+    Money: '¥' + (s.money || 0).toLocaleString('en'),
+    'Won / lost / fled': `${s.won} / ${s.lost} / ${s.fled}`,
+    'Species caught': `${s.dex} / 50`,
+    'Game time': `${hours}:${two(minutes)}`,
+    'Model turns': (s.calls || 0).toLocaleString('en'),
   };
   const fact = ([label, value]) => `<div><span>${label}</span><b>${esc(value)}</b></div>`;
   setHtml('facts', Object.entries(facts).map(fact).join(''));
@@ -188,43 +315,98 @@ const slug = (name) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-function cardTop(p, level, order = '') {
-  const status = p.status && p.status !== 'healthy' ? `<span class="st">${esc(STATUS[p.status] || p.status)}</span>` : '';
-  return `<div class="top"><img src="/sprite/${slug(p.name)}.png" alt=""><b>${esc(p.name)}</b>${status}${order}${level}</div>`;
+const sprite = (p) => `/sprite/${slug(p.name)}.png`;
+const portrait = ([, , file]) => `<img class="face" src="/trainer/${file}-gen3.png" alt="">`;
+const color = (type) => TYPES[type]?.[1] || 'var(--dim)';
+
+function typeTags(p) {
+  const tag = (type) => `<span class="ty" style="background:${color(type)}">${TYPES[type]?.[0] || type}</span>`;
+  return (p.types || []).map(tag).join('');
 }
+
+const genderSign = (p) => (p.gender ? `<span class="${p.gender === '♀' ? 'she' : 'he'}">${p.gender}</span>` : '');
 
 function hpBar(p) {
   const share = p.max ? Math.max(0, Math.min(100, (100 * p.hp) / p.max)) : 0;
   return `<div class="hp ${share <= 20 ? 'low' : share <= 50 ? 'mid' : ''}"><i style="width:${share}%"></i></div>`;
 }
 
-const numbers = (p) => `<div class="nums"><span>HP ${p.hp}/${p.max}</span><span>${esc(p.item || '')}</span></div>`;
+function hpText(p) {
+  const status = p.status && p.status !== 'healthy' ? ` <span class="st">${esc(p.status.replace(/_/g, ' '))}</span>` : '';
+  return `<span>HP <b>${p.hp}/${p.max}</b>${status}</span>`;
+}
 
-const foeCard = (p) => cardTop(p, `<em>Lv ${p.level}</em>`) + hpBar(p) + numbers(p);
+/** HP, ability, nature, item and types; a value the game does not report (yet) is left out. */
+function traits(p) {
+  const trait = ([label, value]) => (value ? `<span>${label} <b>${esc(value)}</b></span>` : '');
+  const about = [
+    ['Ability', p.ability],
+    ['Nature', p.nature],
+    ['IVs', p.ivs?.reduce((sum, iv) => sum + iv, 0)],
+    ['Item', p.item || 'none'],
+  ];
+  return `<div class="about">${hpText(p)}${about.map(trait).join('')}<span class="types">${typeTags(p)}</span></div>`;
+}
+
+const STATS = [
+  ['HP', 0],
+  ['Atk', 1],
+  ['Def', 2],
+  ['SpA', 4],
+  ['SpD', 5],
+  ['Speed', 3],
+]; // the order players know -> the order the game keeps
+
+function statRow(p) {
+  const [up, down] = p.nature_effect || [];
+  const stat = ([label, i]) => {
+    const iv = p.ivs?.[i];
+    const change = i === up ? 'up' : i === down ? 'down' : '';
+    const known = iv === undefined ? '' : `<i class="${iv === 31 ? 'best' : ''}">IV ${iv}</i>`;
+    const title = iv === undefined ? '' : `IV ${iv} of 31, EV ${p.evs[i]}${change ? `, ${change === 'up' ? 'raised' : 'lowered'} by its nature` : ''}`;
+    return `<span class="${change}" title="${title}"><u>${label}</u><b>${p.stats[i]}</b>${known}</span>`;
+  };
+  return `<div class="stats">${STATS.map(stat).join('')}</div>`;
+}
+
+function moveRow([name, pp, power, type, full]) {
+  return `<span class="${pp ? '' : 'no'}"><s style="background:${color(type)}" title="${TYPES[type]?.[0] || ''}"></s><u title="${esc(name)}">${esc(name)}</u>
+    <em>${power > 1 ? `Power ${power}` : power ? 'Power varies' : 'Status'}</em><i>${pp}/${Math.max(pp, full)}</i></span>`;
+}
 
 function memberCard(p) {
   const full = state.cap && p.level >= state.cap;
   const place = (state.order || []).indexOf(p.id) + 1;
-  const order = place ? `<span class="pr" title="Thứ tự ưu tiên train cho boss tiếp theo">#${place}</span>` : '';
-  const level = `<em class="${full ? 'full' : ''}">Lv ${p.level}${full ? ', chạm trần' : ''}</em>`;
-  const move = ([name, pp]) => `<span class="${pp ? '' : 'no'}"><u title="${esc(name)}">${esc(name)}</u><i>${pp}</i></span>`;
-  return `<div class="mon box ${state.active === p.id ? 'act' : ''} ${p.hp ? '' : 'out'}">
-    ${cardTop(p, level, order)}${hpBar(p)}<div class="xp"><i style="width:${100 * p.exp}%"></i></div>
-    ${numbers(p)}<div class="mv">${p.moves.map(move).join('')}</div></div>`;
+  const order = place ? `<span class="pr" title="Training priority for the next boss">#${place}</span>` : '';
+  const level = `<em class="${full ? 'full' : ''}">Lv ${p.level}${full ? ' cap' : ''}</em>`;
+  return `<div class="mon box ${state.active === p.id ? 'act' : ''} ${p.hp ? '' : 'out'}" style="--type:${color(p.types?.[0])}">
+    <div class="top"><img src="${sprite(p)}" alt=""><b>${esc(p.name)}</b>${genderSign(p)}${order}${level}</div>${hpBar(p)}<div class="xp" title="Experience to the next level"><i style="width:${100 * p.exp}%"></i></div>
+    ${traits(p)}${statRow(p)}<div class="mv">${p.moves.map(moveRow).join('')}</div></div>`;
 }
+
+// ── the bosses ──
+let bossPicked = '';
 
 function drawBosses(s) {
   const beaten = Object.fromEntries((s.bosses || []).map((b) => [b.boss, b]));
   const next = BOSSES.find(([name]) => name === s.cap_who && !beaten[name])?.[0];
-  const row = ([name, ace]) => {
+  const shown = beaten[bossPicked] || s.bosses?.at(-1);
+  const tile = (boss) => {
+    const [name, ace] = boss;
     const won = beaten[name];
-    const best = won ? won.best : name === next ? 'tiếp theo' : '';
-    const team = won ? won.team.map(([member, level]) => `${esc(member)} ${level}`).join(', ') : '';
-    return `<tr class="${name === next ? 'next' : ''}"><td class="n">${name.replace('(rematch)', '(tái đấu)')}</td>
-      <td>${ace}</td><td class="${won ? 'ok' : ''}">${best}</td><td>${team}</td></tr>`;
+    const result = won ? `won <b>${won.best}</b>` : name === next ? 'next' : '';
+    return `<button data-boss="${esc(name)}" class="${won ? 'won' : name === next ? 'next' : ''}" ${won ? '' : 'disabled'} aria-pressed="${won === shown && !!won}">
+      ${portrait(boss)}<strong>${name.replace('Champion ', '').replace('(rematch)', 'II')}</strong><p><span title="Level of its strongest Pokémon">Ace <b>${ace}</b></span>${result && `<span title="Our highest level in that fight">${result}</span>`}</p></button>`;
   };
-  setHtml('bt', BOSSES.map(row).join(''));
+  setHtml('bosses', BOSSES.map(tile).join(''));
+  const team = shown ? shown.team.map(([member, level]) => `${esc(member)} <b>${level}</b>`).join(', ') : '';
+  setHtml('bossTeam', shown ? `Team before ${esc(shown.boss)}: ${team}` : 'Our level and team are kept here after each win');
 }
+
+$('bosses').onclick = (event) => {
+  bossPicked = event.target.closest('button')?.dataset.boss || bossPicked;
+  drawBosses(state);
+};
 
 // ── the log ──
 let logRun = '';

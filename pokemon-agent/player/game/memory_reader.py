@@ -544,6 +544,15 @@ class LeafGreenReader:
         cls = text(c.read_range(Addr.TRAINER_CLASS_NAMES + 13 * raw[1], 13))
         return tid, cls, text(raw[4:16])
 
+    def read_traits(self, mon: PokemonStatus) -> tuple[str, str]:
+        """(ability, '♂' / '♀' / '') of a Pokémon, from the ROM's own species table: a randomized ROM may give a species other abilities than the original game."""
+        info = self.client.read_range(Addr.SPECIES_INFO + 28 * mon.species_id, 28)
+        ability = info[22 + mon.ability_slot] or info[22]
+        name = self.client.read_range(Addr.ABILITY_NAMES + 13 * ability, 13).split(b"\xff")[0]
+        ratio = info[16]                                 # 255: no gender · 254: always female · 0: always male
+        gender = "" if ratio == 255 else "♀" if ratio == 254 or mon.personality & 0xFF < ratio else "♂"
+        return "".join((GEN3_CHARSET.get(x) or "") for x in name).title() if ability else "", gender
+
     def read_wild_shiny(self) -> "PokemonStatus | None":
         """The SHINY wild Pokémon in front of us (still standing), or None — no battle, a trainer's, or an ordinary foe."""
         try:
