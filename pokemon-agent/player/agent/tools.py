@@ -148,7 +148,7 @@ TOOLS = [
         "description": "Use one of your active Pokémon's moves by name (the 'Your moves' list). Drives the whole "
                        "menu for you; prefer it to press_button.",
         "parameters": {"type": "object", "properties": {
-            "move": {"type": "string", "description": "Exact move name, e.g. 'Tackle'."},
+            "move": {"type": "string", "description": "A name from the latest 'Your moves' list."},
         }, "required": ["move"]},
     }},
     {"type": "function", "function": {

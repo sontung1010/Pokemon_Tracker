@@ -60,7 +60,7 @@ def forced_party_screen(mgba, reader) -> bool:
 
 def _healthy_roster(reader) -> str:
     party = reader.read_party()
-    alive = [f"{i + 1}:{p.species_name} (HP {p.current_hp}/{p.max_hp})"
+    alive = [f"{i + 1}:{p.species_name} (HP {p.current_hp}/{p.max_hp}; knows {', '.join(m for m, q in zip(p.move_names, p.pp) if m and q) or 'nothing with PP'})"
              for i, p in enumerate(party) if can_battle(p) and p.species_name]
     return ", ".join(alive) or "none"
 

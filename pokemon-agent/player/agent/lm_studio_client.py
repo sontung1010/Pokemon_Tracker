@@ -18,6 +18,7 @@ from knowledge.leafgreen_data import MILESTONES
 from config import (LLM_BASE_URL, LLM_API_KEY, MODEL_NAME, TEMPERATURE, MAX_TOKENS,
                     ENABLE_THINKING, SCREENSHOT_PATH, LLM_TIMEOUT, LLM_RETRIES, prompt_token_budget)
 from agent import events
+from agent.battle_brief import brief
 from agent.state_tail import TAIL_TOOLS, state_tail
 from agent.skills.base import NO_RESUME, SkillBase, call_text
 from knowledge.run_modes import HALL_OF_FAME, NUZLOCKE_HIDDEN, hidden_tools
@@ -253,6 +254,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
         last_reasoning = ""
         _, self._tail_sig = state_tail(getattr(self, "reader", None), None)     # the observation just told the model this much; tails only report what moves
 
+        self._fight_told = brief(getattr(self, "reader", None), None)[1]          # the observation lists the moves of the Pokémon that is out
+
         # Bounded tool-call loop: a model can otherwise keep calling tools forever
         # within a single decision (making MAX_STEPS meaningless and acting on a
         # stale screenshot). After MAX_TOOL_ROUNDS we return control so the main
@@ -347,6 +350,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                     result = self._failure_text(tc.function.name, tc.function.arguments, e)
                 _cost1 = self._cost()
                 result = self._with_state_tail(tc.function.name, result)
+                told, self._fight_told = brief(getattr(self, "reader", None), self._fight_told, self._catch_kind)
+                result = f"{result}{told}"
                 self._log_tool(tc.function.name, tc.function.arguments, result,
                                time.time() - _t0, cost=(_cost1[0] - _cost0[0], _cost1[1] - _cost0[1]))
                 events.tool(tc.function.name, tc.function.arguments, result, time.time() - _t0)

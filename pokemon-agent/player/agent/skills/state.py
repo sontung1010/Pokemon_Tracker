@@ -43,6 +43,7 @@ class SkillState:
     last_trip_stop = None        # {"reason", "target", "map"} of the last outermost trip (also emitted as a `trip` event)
     _live = ""                   # the changing part of the prompt, sent with the next observation
     _sent_tools: list = []       # the tool list of the last request: the run log keeps it with the decision
+    _fight_told = None           # which Pokémon, foe and moves the model was last told about in this battle (agent/battle_brief.py)
     _tail_sig = None             # the state the model last heard about, so a result's [state] tail reports only what moved (agent/state_tail.py)
     _go_to_last_end = None       # map where the previous trip ended …
     _go_to_stalls = 0            # … and how many consecutive trips ended there without arriving (story-gated stall detection)
