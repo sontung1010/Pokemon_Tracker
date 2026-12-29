@@ -2,7 +2,6 @@
 @font-face {
   font-family: 'Jersey 15';
   src: url(/jersey15.ttf);
-  unicode-range: U+0-2F, U+3A-10FFFF; /* not the digits: its 6 looks like an 8 */
 }
 :root {
   color-scheme: light;
@@ -249,7 +248,7 @@ button[aria-pressed='true'] {
 }
 #log div {
   display: grid;
-  grid-template-columns: 46px 1fr;
+  grid-template-columns: 62px 1fr;
   gap: 8px;
   padding: 3px 0;
   overflow-wrap: anywhere;
@@ -319,7 +318,7 @@ button[aria-pressed='true'] {
 }
 #place b {
   display: block;
-  font: 22px/1 var(--px);
+  font: 24px/1 var(--px); /* smaller, its 6 looks like an 8 */
 }
 #cap {
   right: 8px;

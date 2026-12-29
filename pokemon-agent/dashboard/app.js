@@ -332,7 +332,7 @@ function hpBar(p) {
 }
 
 function hpText(p) {
-  const status = p.status && p.status !== 'healthy' ? ` <span class="st">${esc(p.status.replace(/_/g, ' '))}</span>` : '';
+  const status = p.status && p.status !== 'healthy' ? ` <span class="st">${esc(p.status.replace(/ \(.*/, '').replace(/_/g, ' '))}</span>` : '';
   return `<span>HP <b>${p.hp}/${p.max}</b>${status}</span>`;
 }
 
