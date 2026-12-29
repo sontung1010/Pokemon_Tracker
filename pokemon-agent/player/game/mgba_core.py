@@ -165,6 +165,25 @@ class NativeMGBAClient:
         lib.pycore_set_keys(self._h, self._held)
         self.run_frames(frames)
 
+    def play_until(self, done) -> None:
+        """Let the game run on with no key pressed until the event `done` is set: a watched game never stands still while the model thinks. Nobody watching, or no
+        game loaded yet (the title screen would run off into its demo): just wait."""
+        v = self._viewer
+        try:
+            if v is None or getattr(v, "_closed", False) or not self.read8(Addr.PARTY_COUNT):
+                done.wait()
+                return
+            lib.pycore_set_keys(self._h, self._held)
+            while not done.is_set():
+                if getattr(v, "stop", False):
+                    self.flush_viewer()                      # ends the run
+                self.run_frames(1)
+                if not v.fps:
+                    done.wait(1 / 60)                        # "as fast as possible" is for playing, not for waiting
+        finally:
+            if v is not None:
+                v.thought = 0
+
     def wait_until_idle(self, max_frames: int = 300, stable: int = 8) -> bool:
         """Run frames (no input) until the screen stops changing — i.e. the game
         is waiting for input (a text box finished printing, or a menu is up).

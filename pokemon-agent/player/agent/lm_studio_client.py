@@ -1,7 +1,9 @@
 from agent.skills.base import log_once
 import base64
 import json
+import threading
 import time
+from contextlib import nullcontext
 from openai import OpenAI
 from agent.usage import cached_prompt_tokens
 from agent.llm_retry import call_with_retry, check_completion, fatal_reason, is_context_overflow, LLMFatalError
@@ -391,6 +393,36 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             return result
         return f"{result} {text}"
 
+    def _ask(self, call):
+        """call() in a thread of its own while this one, the only one that touches the emulator, lets the game run on. Returns or raises what call() did."""
+        play = getattr(getattr(self, "mgba", None), "play_until", None)
+        if play is None:
+            return call()
+        done, out = threading.Event(), {}
+
+        def work():
+            try:
+                out["reply"] = call()
+            except BaseException as e:
+                out["error"] = e
+            finally:
+                done.set()
+        threading.Thread(target=work, daemon=True, name="model-call").start()          # daemon: closing the window does not wait for the answer
+        with self._brake():
+            play(done)
+        if "error" in out:
+            raise out["error"]
+        return out["reply"]
+
+    def _brake(self):
+        """On the Cycling Road the bike rolls downhill unless B is held."""
+        from agent.skills.nav import FLAG_SYS_ON_CYCLING_ROAD
+        try:
+            rolling = self.reader.read_flag(FLAG_SYS_ON_CYCLING_ROAD)
+        except Exception:
+            rolling = False
+        return self.mgba.holding("B") if rolling else nullcontext()
+
     def _prompt_budget(self) -> int:
         """The prompt-token ceiling in force: the configured one (CONTEXT_TOKENS), the one learned from an overflow, or the smaller of the two; 0 = unknown."""
         known = [b for b in (prompt_token_budget(), self._learned_budget) if b]
@@ -413,7 +445,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                     events.emit("note", f"context: {', '.join(did)} to fit ~{budget} prompt tokens", log=False)
             raw_est = estimate_tokens(self.messages) + tool_tokens
             try:
-                resp = call_with_retry(
+                resp = self._ask(lambda: call_with_retry(
                     lambda: check_completion(self.llm.chat.completions.create(
                         model=MODEL_NAME, messages=self.messages, tools=tools, tool_choice="auto",
                         temperature=TEMPERATURE, max_tokens=MAX_TOKENS,
@@ -421,7 +453,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                     )),
                     tries=LLM_RETRIES,
                     on_retry=lambda e, n, wait: events.emit("note", f"LLM call failed ({type(e).__name__}) — retry {n}/{LLM_RETRIES} in {wait:.0f}s", log=False),
-                )
+                ))
             except Exception as e:
                 why = fatal_reason(e)
                 if why:

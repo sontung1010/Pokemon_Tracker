@@ -1,9 +1,8 @@
 """Live pygame window for watching the native backend play.
 
 The native emulator is headless, so this reads libmgba's framebuffer directly
-each frame and blits it to a scaled window. Because the game only advances when
-the agent runs frames, the window is smooth during actions/animations and holds
-the last frame still while the LLM is thinking.
+each frame and blits it to a scaled window. While the LLM is thinking the game
+runs on without input (NativeMGBAClient.play_until), so the picture never freezes.
 
 Playback is paced to `VIEWER_FPS` so it's watchable: while the window is open,
 `render()` sleeps so emulated frames are presented at up to VIEWER_FPS (default
@@ -27,6 +26,7 @@ class PygameViewer:
         self._pg = pygame
         self.w, self.h = width, height
         self.scale = scale
+        self.fps, self.thought = fps, 0
         self.min_frame_dt = (1.0 / fps) if fps > 0 else 0.0
         self.present_dt = 1.0 / max(1, present_hz)
         self._deadline = None         # pacing schedule (see render)

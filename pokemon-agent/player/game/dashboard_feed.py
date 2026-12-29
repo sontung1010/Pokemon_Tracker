@@ -30,6 +30,7 @@ class DashboardFeed:
         self._due = self._drawn = self._state_at = self._control_at = 0.0
         self._control_mtime = None
         self.snapshot = None                              # set by attach(): () -> dict
+        self.thought = 0                                  # since when the model thinks (0 = it does not); the game runs on meanwhile
         self.state = {"pid": os.getpid(), "started": time.time()}
 
     # ── called by the emulator ──────────────────────────────────────────
@@ -49,19 +50,21 @@ class DashboardFeed:
             self._map[:] = bytes(buf)
             self._drawn = now
         if now - self._state_at >= 0.4:
-            self._publish(thinking=False)
+            self._publish()
 
     def flush(self, buf) -> None:
-        """The emulator stops here to wait for the model."""
+        """The model starts to think (NativeMGBAClient.play_until ends it)."""
         self._map[:] = bytes(buf)
+        self.thought = time.time()
         self._control(buf)
-        self._publish(thinking=True)
+        self._publish()
         if self.stop:
             os.kill(os.getpid(), signal.SIGTERM)          # main.py saves a checkpoint and ends
 
     def close(self) -> None:
         self.state["ended"] = time.time()
-        self._publish(thinking=False)
+        self.thought = 0
+        self._publish()
 
     # ── inside ──────────────────────────────────────────────────────────
     def _control(self, buf) -> None:
@@ -78,7 +81,7 @@ class DashboardFeed:
                 return
             if not self.state.get("paused") or "party" not in self.state:
                 self._map[:] = bytes(buf)
-                self._publish(thinking=False)
+                self._publish()
             time.sleep(0.15)
 
     @staticmethod
@@ -89,14 +92,14 @@ class DashboardFeed:
         except OSError:
             return True
 
-    def _publish(self, thinking: bool) -> None:
+    def _publish(self) -> None:
         self._state_at = time.perf_counter()
         try:
             if self.snapshot:
                 self.state.update(self.snapshot(), read_error="")
         except Exception as e:                            # a half-loaded map must never stop the game
             self.state["read_error"] = type(e).__name__
-        self.state.update(paused=self.paused, fps=self.fps, thinking=time.time() if thinking else 0, at=time.time())
+        self.state.update(paused=self.paused, fps=self.fps, thinking=self.thought, at=time.time())
         try:
             _write(DIR / "state.json", self.state)
         except OSError:

@@ -50,8 +50,9 @@ state files.)
 **Watching it play (live window).** The emulator is headless by default. Set
 `SHOW_WINDOW=true` (needs `pip install pygame`) to open a window that renders
 libmgba's framebuffer each frame (`game/viewer.py`). It's smooth during actions and
-holds the last frame still while the LLM thinks (the game only advances when the
-agent runs frames). Tunables: `VIEWER_SCALE` (window size), `VIEWER_FPS` (playback
+keeps the game running, with no key pressed, while the LLM thinks
+(`NativeMGBAClient.play_until`; the model call has its own thread, the emulator only ever this one).
+Without a window the game only advances when the agent runs frames. Tunables: `VIEWER_SCALE` (window size), `VIEWER_FPS` (playback
 cap; 0 = full emulator speed). Close the window or press Esc to stop cleanly.
 The framebuffer is 32-bit color, laid out `[R,G,B,pad]` (RGBX) per pixel.
 

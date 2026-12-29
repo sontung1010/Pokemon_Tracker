@@ -265,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send({"error": "not found"}, code=404)
 
     def frame(self, have: str):
-        """The game's picture, or 204 when the page already shows it (the game stands still while the model thinks)."""
+        """The game's picture, or 204 when the page already shows it (a text box or menu that waits)."""
         try:
             pixels = (FEED / "frame").read_bytes()
         except OSError:
