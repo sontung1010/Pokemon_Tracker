@@ -31,7 +31,7 @@ DEFAULTS = {
     "league_losses": 0,   # whiteouts in the Elite Four's rooms (the optional LEAGUE_LOSS_RULE raises the recommended levels per loss)
     "league_ending": False,   # True while the credits / soft reset / recap after the Champion are being played out: a run resumed from inside them must finish them (game.league_ending)
     "saved_badges": None, "saved_battles": 0,    # badges / battles when the game was last saved to the cartridge (save_game)
-    "gym_losses": {},     # {"bank/id": party level total} — a blackout inside a gym blocks challenge_leader until the team grows (main._handle_blackout)
+    "gym_losses": {},     # {"bank/id": party level total} — a blackout inside a gym blocks challenge_leader until the team grows (main._record_battle)
     "hidden_taken": [],   # "bank/id/x/y" hidden-item tiles already searched (overworld._pick_hidden_here)
     "pc_visited": [],     # "bank,id" towns whose Pokémon Center was visited on first arrival (nav._maybe_visit_new_town)
     "model_milestones": [],  # milestones the MODEL recorded by hand (record_milestone), not derived from the game — startup drops any the cartridge contradicts (#379)

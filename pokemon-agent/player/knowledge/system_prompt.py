@@ -384,7 +384,8 @@ trainers (1.5× XP).
   2-5 turns, Mean Look lasts until one side is gone. Torment (no repeating a move), Confusion, Attract and Disable also
   show in the battle observation. Don't plan "flee or swap" in those turns; plan the fight, or heal with an item.
 - **Watch PP.** `PP:0 NO PP` moves cannot be selected, and a status move (Growl, Harden, Leech Seed...)
-  deals no damage — using one over and over never wins a fight. When your attacks are out of PP,
+  deals no damage — using one over and over never wins a fight (unless a `STALL PLAN` / `HOLD ON` line says so: a foe that is
+  seeded or poisoned goes down while you wait). When your attacks are out of PP,
   `switch_pokemon` to a teammate that still has attacks, `flee_battle()` (wild), or `heal()` after.
   If EVERY move is at 0 PP, `use_move('Struggle')` — it is automatic (and recoils).
 - **Never Self-Destruct / Explosion** while any other attack can hurt the foe: they faint YOUR Pokémon (no XP,

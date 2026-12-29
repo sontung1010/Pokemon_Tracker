@@ -67,6 +67,8 @@ class _F:
 
     def read_active_battle_moves(self): return [1] * 4, list(self.names), list(self.pp)
     def read_active_battle_species(self): return 1
+    def read_enemy_lead(self): return mon(74, 12, ["Tackle"], [35])
+    def is_seeded(self, battler): return False
     def read_party(self):
         return [mon(1, 19, self.names, self.pp), mon(25, 12, ["Thunder Shock"], [30], hp=15),
                 mon(14, 5, ["Harden"], [30])]
@@ -162,3 +164,13 @@ def test_heal_gate_sees_an_out_of_pp_team_at_full_hp():
     assert c._party_needs_heal() is True
     c.reader = SimpleNamespace(read_party=lambda: [mon(1, 19, ["Tackle", "Growl"], [20, 40])])
     assert c._party_needs_heal() is False
+
+
+def test_leech_seed_left_is_no_stalemate():
+    """Geodude goes down by itself once it is seeded: the battle is not played on without the model (knowledge/stall.py)."""
+    for names, pp, dead_end in ((["Leer", "Scratch"], [28, 0], True), (["Leer", "Leech Seed"], [28, 0], True), (["Leer", "Leech Seed"], [28, 5], False)):
+        f = _F(names, pp, trainer=True)
+        f.read_party = lambda names=names, pp=pp: [mon(322, 8, names, pp)]
+        c = _client(f, [])
+        c._in_battle = lambda: True
+        assert c._stalemate() is dead_end

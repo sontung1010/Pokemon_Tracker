@@ -372,6 +372,10 @@ class LeafGreenReader:
             out["cursed"] = True
         return out
 
+    def is_seeded(self, battler: int = 1) -> bool:
+        """Does Leech Seed drain this battler?"""
+        return bool(self.client.read32(Addr.STATUSES3 + 4 * battler) & Addr.STATUS3_LEECHSEED)
+
     def is_trapped(self, battler: int = 0) -> bool:
         v = self.read_battle_volatiles(battler)
         return bool(v.get("wrapped") or v.get("escape_prevention"))
@@ -484,7 +488,7 @@ class LeafGreenReader:
                         mon = replace(mon, true_id=mon.species_id, true_name=mon.species_name)      # a Ditto that transformed: still this Pokémon, in another form
                     mon = replace(mon, species_id=sp, species_name=SPECIES_NAMES.get(sp, f"#{sp}"),
                                   move_ids=[0] * 4, move_names=[""] * 4, pp=[0] * 4)
-                mon = replace(mon, current_hp=hp, max_hp=mx, level=lvl)
+                mon = replace(mon, current_hp=hp, max_hp=mx, level=lvl, status=decode_status(self.client.read32(bm + Addr.BATTLE_MON_STATUS1)))      # gEnemyParty[0] has the FIRST Pokémon's status
         except Exception:
             pass
         return mon

@@ -74,18 +74,17 @@ def test_native_client_tracks_only_the_slots_it_wrote(monkeypatch, tmp_path):
 
 
 def test_a_gym_loss_is_remembered_and_blocks_the_retry_until_the_team_grows():
-    ltm = SimpleNamespace(data={}, save=lambda: None)
-    party = [PokemonStatus(slot=i, level=lv, current_hp=0, max_hp=30, status="healthy", species_id=1, species_name="BULBASAUR")
-             for i, lv in enumerate((35, 20, 16, 17))]
-    state = SimpleNamespace(party=party)
-    reader = SimpleNamespace(read_party=lambda: [], read_current_map=lambda: (10, 16))      # Celadon Gym
-    main._handle_blackout(main._RunState(), state, FakeMgba(saved=[1]), reader, ltm)
-    assert ltm.data["gym_losses"] == {"10/16": 88}
-    # a loss on the overworld records nothing
-    ltm2 = SimpleNamespace(data={}, save=lambda: None)
-    main._handle_blackout(main._RunState(), state, FakeMgba(saved=[1]),
-                          SimpleNamespace(read_party=lambda: [], read_current_map=lambda: (3, 26)), ltm2)
-    assert "gym_losses" not in ltm2.data
+    party = [PokemonStatus(slot=i, level=lv, current_hp=30, max_hp=30, status="healthy", species_id=1, species_name="BULBASAUR")
+             for i, lv in enumerate((35, 20, 16, 17))]                                      # healed already: use_move played the whiteout to its end
+    reader = SimpleNamespace(read_party=lambda: party)
+
+    def lose(where):
+        ltm = SimpleNamespace(data={}, save=lambda: None)
+        main._record_battle({"outcome": "lost", "trainer": True, "map": where}, main._RunState(), reader, ltm, SimpleNamespace(log=lambda row: None))
+        return ltm
+    ltm = lose((10, 16))                                                                    # Celadon Gym
+    assert ltm.data["gym_losses"] == {"10/16": 88} and ltm.data["boss_losses"] == {"Brock": 1}      # no badge yet: Brock is the next boss
+    assert "gym_losses" not in lose((3, 26)).data                                           # a loss on the overworld records nothing
 
     c = AgentClient.__new__(AgentClient)
     c.ltm = ltm

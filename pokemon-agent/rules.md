@@ -28,11 +28,13 @@
 - LEVEL CAP: no Pokémon may go above the ace of the next gym leader (of the Champion when all 8 gyms are beaten). One level over ruins the whole run: such a battle is undone.
 - NEAR THE CAP: plan for it. Switch the lead to the next in the order, share experience by switching, move the Exp. Share. Two of the team near the cap: go straight to the gym, round the trainers, beat the leader, then come back and fight those trainers.
 - LOWEST LEVEL WINS: beat every boss, above all the Champion, at the lowest level you can. Think the team can win? Try the boss now, without more training.
-- AFTER A LOSS: first change the plan (lead, moves, TMs, held items). Keep the experience, do not load. Lost again: train as below, a few levels, then retry.
+# [CODE] Thua một thủ lĩnh gym là phải train trước: gym khóa tới khi đội đủ sức thắng (tính theo sát thương, Leech Seed và độc), hoặc cả đội đã lên tổng cộng 12 level cho mỗi lần thua.
+- AFTER A LOSS: keep the experience, do not load. Train first, in the TRAINING ORDER, until the team can win. Then change the plan too (lead, moves, TMs, held items) and retry.
 
 # --- Cách train ---
 - TRAINING is your choice: levels need not be even. Default plan: before each gym take the TRAINING ORDER below (best against that gym first). Train number 1; when it is near the cap, go on with the next.
-# grind() bị khóa; chỉ mở lại khi đã thua cùng một boss 2 lần.
+# Thứ tự do code tính: con nào một mình thắng được cả đội của boss ở level thấp nhất thì train trước. Trước trận đầu là gợi ý; sau khi thua, code tự đưa con đó lên đầu.
+# grind() bị khóa hẳn, kể cả sau khi thua.
 - TRAIN ON THE WAY: go where the story leads and fight every wild Pokémon that turns up. Never walk up and down in the grass to look for one.
 - SWITCH TRAINING: a trainee too weak to win alone leads, then switch to a strong teammate that finishes the fight. Both get experience. reorder_party(first=...) chooses who leads.
 

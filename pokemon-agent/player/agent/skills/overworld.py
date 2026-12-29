@@ -1459,7 +1459,13 @@ class OverworldMixin:
     def _set_boss_lead(self, trainer: str = "") -> None:
         """The best healthy matchup leads a gym leader / Elite Four / Champion fight: against a known trainer (`trainer`: "Lorelei", "Brock", "Gary" …) the Pokémon whose moves hit their team hardest
         and who takes least from their types (knowledge.party.boss_lead_vs); else the strongest healthy attacker."""
-        from knowledge.party import boss_lead_vs
+        from knowledge.party import _can_lead, boss_lead_vs
+        from knowledge.house_rules import cap, level_rule
+        if trainer and level_rule() and cap(self.ltm)[1] == trainer:            # at low levels the matchup alone is not enough: a L1 Wingull led against Brock
+            from knowledge.training_order import best_now
+            able = best_now([p for p in self.reader.read_party() if _can_lead(p)], trainer)
+            if able:
+                return self._set_lead_by(lambda party: next((i for i, p in enumerate(party) if p.personality == able[0].personality), None))
         self._set_lead_by((lambda party: boss_lead_vs(party, trainer)) if trainer else boss_lead_slot)
 
     def _set_story_boss_lead(self, boss: str) -> None:

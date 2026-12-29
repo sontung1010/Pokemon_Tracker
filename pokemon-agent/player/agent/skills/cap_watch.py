@@ -26,13 +26,13 @@ class CapWatchMixin:
         return [set().union(*views)] * bool(views) + [set().union(*views[:i], *views[i + 1:]) for i in range(len(views)) if len(views) > 1]
 
     def _road_lead(self) -> None:
-        """Nobody near the cap leads on the road: the next in the training order takes the front."""
+        """Nobody near the cap leads on the road: the next in the training order takes the front. After a loss the trainee itself leads (house_rules.train_first)."""
         if not house_rules.level_rule() or self.reader.detect_context() != GameContext.OVERWORLD:
             return
         from knowledge.party import _can_lead
         party = self.reader.read_party()
         top, _who = house_rules.cap(self.ltm)
-        if len(party) < 2 or not (cap_plan.near(party[0].level, top) or house_rules.is_helper(party[0])):
+        if len(party) < 2 or not (cap_plan.near(party[0].level, top) or house_rules.is_helper(party[0]) or house_rules.train_first(self.ltm, party)):
             return
         nxt = next((p for p in house_rules.training(self.ltm, party) if not cap_plan.near(p.level, top) and _can_lead(p)), None)
         if nxt is not None:

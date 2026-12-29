@@ -27,7 +27,7 @@ Switches for the rules in `../rules.md` that the code enforces (`knowledge/house
 | `DEX_CATCH` | With a locked team, new species may still be caught into the PC until 50 are owned (Amulet Coin at 40, Exp. Share at 50). |
 | `BATTLE_ITEMS` | `false` = no Bag item during a battle. |
 | `LEVEL_CAP` | Nobody goes past the next boss's best Pokémon. A battle that would is undone. |
-| `NO_PACING` | No `grind()` in the grass until the same boss has been lost to twice. |
+| `NO_PACING` | No `grind()` in the grass. After a loss to a gym leader the team trains on a walk past wild Pokémon first (`house_rules.train_first`). |
 | `POST_GAME` | Go on after the first Hall of Fame until the Elite Four and Blue are beaten again. |
 | `DASHBOARD` | The all-in-one window in `../dashboard` instead of the bare game window. |
 | `RULES_FILE` | Another rules file than `../rules.md`; `experience.md` is read from the same folder. |

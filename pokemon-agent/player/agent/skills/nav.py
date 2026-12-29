@@ -1993,7 +1993,10 @@ class NavMixin:
                     "the top of the gym and press A to challenge them.")
         if (first := self._gym_trainers_first(tuple(cur))):
             return first
-        # A previous loss in THIS gym (a blackout inside it, recorded by main._handle_blackout): do not walk in again until the team
+        from knowledge.leafgreen_data import GYM_MAP_LEADER
+        if wait := self._train_first(GYM_MAP_LEADER.get(tuple(cur), "")):
+            return wait
+        # A previous loss in THIS gym (a blackout inside it, recorded by main._record_battle): do not walk in again until the team
         # has actually grown. A watched run lost to Erika, reloaded its pre-gym save and could only have repeated the same fight.
         lost_at = ((getattr(getattr(self, "ltm", None), "data", None) or {}).get("gym_losses") or {}).get(f"{cur[0]}/{cur[1]}")
         from knowledge.house_rules import level_rule

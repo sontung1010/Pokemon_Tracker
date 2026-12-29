@@ -4,7 +4,8 @@ LOCK_TEAM=true      no swapping, and no catching but for DEX_CATCH. If the save 
 DEX_CATCH=true      with a locked team, new species may still be caught until 50 are owned: Oak's aides pay with the Amulet Coin (40) and the Exp. Share (50). They stay in the PC.
 BATTLE_ITEMS=false  no Bag item during a battle.
 LEVEL_CAP=true      nobody trains past the next boss's ace, and no advice to train before a boss has been lost to.
-NO_PACING=true      no walking up and down in grass for experience, until the same boss has been lost to twice.
+NO_PACING=true      no walking up and down in grass for experience: grind() stays shut.
+After a loss to a gym leader the team trains first, in the training order, on a walk past wild Pokémon (train_first): the gym is shut until it can win.
 POST_GAME=true      the run goes on after the first Hall of Fame until the Elite Four and Blue are beaten again with their stronger teams."""
 import os
 from pathlib import Path
@@ -15,10 +16,12 @@ LOCKED = "The player has locked the team: no swapping, and nothing to catch here
 RULES_HEAD, NOW_HEAD = "## THE PLAYER'S RULES", "## THE PLAYER'S RULES IN NUMBERS, right now"      # the second part changes as you play: system_prompt.split_live
 DEX_GOAL = 50                                       # species caught for the last aide's gift, the Exp. Share
 _main: set = set()                                  # the player's six, by personality value (journal: main_team)
-_losses = 0                                         # times the next boss was lost to (set by block())
 _wanted = ""                                       # the HM move a helper is still to be caught for
 _caught = 0                                         # set by block()
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
+RETRY_LEVELS = 12                                   # levels the team gains together after a loss before the gym opens again in any case
+WALKS = {"Brock": "Call go_to('Viridian City'), then go_to('Pewter City'): the way there and back leads through Viridian Forest."}
+WALK = "Walk with go_to through a route or cave with wild Pokémon to the place behind it, and back."
 CHAMPION_ACE, REMATCH_ACE = 63, 75                  # Blue's best Pokémon, first time and rematch (read from the ROM)
 FLAG_NETWORK_MACHINE = 0x844                        # the last Sevii Islands step: the League's stronger teams are open
 _cleared = False                                    # set by block() from the journal, for the callers that have no journal at hand
@@ -38,8 +41,8 @@ def dex_catch() -> bool:
 
 
 def no_pacing() -> bool:
-    """No grind() in the grass: the player fights what turns up on the way. Two losses to the same boss open it as the last resort."""
-    return _on("NO_PACING") and _losses < 2
+    """No grind() in the grass: the player fights what turns up on the way."""
+    return _on("NO_PACING")
 
 
 def legendary(species: int) -> bool:
@@ -139,13 +142,38 @@ def training(ltm, party) -> list:
     return order(party, who, min(top, 100))
 
 
+def train_first(ltm, party) -> str:
+    """Why the gym has to wait after a loss to its leader, and how to train ('' = go and fight): until the team can win by the estimate, or has gained
+    RETRY_LEVELS levels per loss (an estimate may be wrong), or stands at the cap."""
+    from knowledge.leafgreen_data import GYM_MAP_LEADER
+    from knowledge.training_order import can_win, trainee, win_level
+    data = getattr(ltm, "data", None) or {}
+    top, who = cap(ltm) if level_rule() and party else (0, "")
+    lost = (data.get("boss_losses") or {}).get(who, 0)
+    if not lost or who.startswith("Champion") or gym_run(ltm, party):
+        return ""
+    ranked = training(ltm, party)
+    now = trainee(ranked, top)
+    at = next((v for k, v in (data.get("gym_losses") or {}).items() if GYM_MAP_LEADER.get(tuple(map(int, k.split("/")))) == who), 0)
+    gained = sum(p.level for p in party) - at
+    if now is None or gained >= RETRY_LEVELS * lost or (gained > 0 and can_win(ranked, who)):
+        return ""
+    goal = win_level(now, who, top)
+    return (f"TRAIN FIRST: you lost to {who} and the team is still too weak. {now.species_name} L{now.level} leads and trains"
+            + (f" to L{goal}: there it can beat {who}'s whole team alone. " if goal else ". ") + WALKS.get(who, WALK)
+            + " Fight every wild Pokémon you meet; too strong for the lead: switch on turn 1, both gain. heal() when hurt, then go on.")
+
+
 def _training_line(ltm, party) -> str:
-    from knowledge.training_order import trainee
+    from knowledge.training_order import trainee, win_level
     top, who = cap(ltm)
     ranked = training(ltm, party)
     if not ranked:
         return ""
-    names = " > ".join(f"{p.species_name} L{p.level}" for p in ranked)
+    def goal(p) -> str:
+        alone = None if who.startswith("Champion") else win_level(p, who, top)
+        return f" (beats the whole team alone from L{alone})" if alone and alone > p.level else " (can beat the whole team alone now)" if alone else ""
+    names = " > ".join(f"{p.species_name} L{p.level}{goal(p)}" for p in ranked)
     line = f"- TRAINING ORDER for {who} (computed, best first; you may change it): {names}."
     now = trainee(ranked, top)
     if not now:
@@ -157,7 +185,7 @@ def _training_line(ltm, party) -> str:
 
 def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
     """The rules section, read again for every decision, so an edit counts at once. Lines that start with # are notes for the player."""
-    global _cleared, _caught, _losses, _main, _wanted
+    global _cleared, _caught, _main, _wanted
     if caught is not None:
         _caught = caught
     if ltm is not None:
@@ -175,7 +203,6 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         top, who = cap(ltm)
         full = [p.species_name for p in party if p.level >= top]
         now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of wild battles." if full else " Everyone is under it."))
-        _losses = ltm.data.get("league_losses", 0) if who.startswith("Champion") else (ltm.data.get("boss_losses") or {}).get(who, 0)
         if line := _training_line(ltm, party):
             now.append(line)
         if gym_run(ltm, party):
@@ -193,7 +220,9 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         now.append(f"- HM HELPER WANTED for {_wanted}: when you meet a wild Pokémon that the game says is worth a ball for it, catch it.")
     if no_battle_items():
         now.append("- Items in battle are switched off (a Poké Ball at a NEW wild species is the one exception). Ignore any advice to use one there.")
-    if step:
+    if wait := train_first(ltm, party):
+        now.append(f"- NEXT STEP: {wait}")
+    elif step:
         now.append(f"- NEXT STORY STEP: call quest('{step}'). It walks there and tells you what to do. Healthy team and nothing urgent: call it. Do not walk in and out of buildings.")
     if not lines and not now:
         return ""

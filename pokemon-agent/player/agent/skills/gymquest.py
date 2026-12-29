@@ -20,11 +20,18 @@ GYMS = {
 
 
 class GymQuestMixin:
+    def _train_first(self, leader: str) -> str:
+        """Why the fight with `leader` waits after a loss ('' = go on)."""
+        from knowledge import house_rules
+        return house_rules.train_first(self.ltm, self.reader.read_party()) if house_rules.level_rule() and house_rules.cap(self.ltm)[1] == leader else ""
+
     def _get_gym(self, key: str, auto_trainers: bool = False) -> str:
         town, gym, leader, badge = GYMS[key]
         call = f"quest('{key}')"
         if self.reader.detect_context() == GameContext.IN_BATTLE:
             return "You're in a battle — finish it first."
+        if wait := self._train_first(leader):
+            return wait
         for _ in range(12):
             here = tuple(self.reader.read_current_map())
             if here == gym:

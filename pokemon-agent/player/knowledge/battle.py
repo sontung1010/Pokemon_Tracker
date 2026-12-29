@@ -163,13 +163,14 @@ def battle_summary(move_names: list[str],
                    foe_hp: int = 0,
                    user_hp_frac: float = 1.0,
                    hidden_power: tuple | None = None,
-                   foe_ability: int = 0, catching: bool = False, acc_stage: int = 0) -> str:
+                   foe_ability: int = 0, catching: bool = False, acc_stage: int = 0, stall: str = "") -> str:
     """Full battle analysis block injected into the obs string during IN_BATTLE.
 
     `attacker_types` (the acting Pokémon's types) enables a STAB bonus when
     ranking the best move. `opponent_status` (from decode_status) drives the
     "don't re-apply a status" guidance. `acc_stage` (move_semantics.net_accuracy) ranks
-    the best move by its real chance to hit after accuracy / evasion changes.
+    the best move by its real chance to hit after accuracy / evasion changes. `stall` (knowledge.stall.advice)
+    leads the block: the lines that argue against a status move or against waiting are left out.
     """
     lines: list[str] = []
 
@@ -203,7 +204,7 @@ def battle_summary(move_names: list[str],
             lines.append("⚠ Self-Destruct/Explosion FAINT YOUR OWN Pokémon (no XP, it must be revived) — never use "
                          "one while another attack can hurt the foe; the 'Best move' line never suggests them.")
         has_pp = any(n and idx < len(pp_list) and pp_list[idx] > 0 for idx, n in enumerate(move_names))
-        if has_pp and not usable_attack:
+        if has_pp and not usable_attack and not stall:
             lines.append("⚠ NO ATTACKING MOVE WITH PP — status moves deal no damage and repeating one never "
                          "wins. " + (backup_hint or "switch_pokemon to a teammate that can attack, "
                                      "flee_battle() if wild, and heal() afterwards (restores PP). A trainer battle nobody can win any more: use_move plays it to its end."))
@@ -236,7 +237,9 @@ def battle_summary(move_names: list[str],
                 if score > 0 or eff == 0:          # an immune move stays in the list so the all-immune warning fires
                     scored.append((score, eff, name))
         best_move = None
-        if scored and not catching:               # catching: a "best" (hardest-hitting) move is the wrong advice
+        if stall:
+            lines.append(stall)
+        if scored and not catching and not stall.startswith("STALL PLAN"):               # catching: a "best" (hardest-hitting) move is the wrong advice
             scored.sort(reverse=True)
             _score, best_eff, best_move = scored[0]
             from knowledge.move_semantics import gets_stab
@@ -252,7 +255,7 @@ def battle_summary(move_names: list[str],
             lines.append("WARNING: all moves have 0 PP — Struggle will be used automatically")
         # If the opponent is ALREADY statused, a second status move is wasted —
         # steer hard to a damaging attack (the agent looped Sleep Powder for turns).
-        if opp_statused:
+        if opp_statused and not stall:
             steer = f" — attack with {best_move}" if best_move else ""
             lines.append(
                 f"NOTE: opponent is already {opponent_status.upper()} — do NOT use a "

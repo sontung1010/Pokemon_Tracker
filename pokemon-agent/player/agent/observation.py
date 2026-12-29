@@ -528,7 +528,8 @@ def _battle(t: Tick) -> list[str]:
     catching = _safe("catch_kind", lambda: _catch_kind(t, enemy), "")
     mine_st, foe_st = _safe("stages_mine", lambda: r.read_stat_stages(0), {}), _safe("stages_foe", lambda: r.read_stat_stages(1), {})
     acc_stage = net_accuracy(mine_st, foe_st)
-    out.append(battle_summary(move_names, run.current_enemy, me.hp_percent, pp_view, attacker_types=lead_types, catching=bool(catching),
+    stall = "" if catching or not enemy else _safe("stall", lambda: _stall_line(t, me, at, move_names, pp_view, d_slot, enemy, trapped), "")
+    out.append(battle_summary(move_names, run.current_enemy, me.hp_percent, pp_view, stall=stall, attacker_types=lead_types, catching=bool(catching),
                               opponent_status=enemy.status if enemy else "", disabled_slot=d_slot, disabled_turns=d_turns,
                               backup_hint=hint, wild=not run.battle_is_trainer, user_level=me.level, user_hp_frac=me.hp_percent,
                               foe_level=(enemy.level or 0) if enemy else 0, foe_hp=enemy.current_hp if enemy else 0,
@@ -595,6 +596,26 @@ def _battle(t: Tick) -> list[str]:
         if odds:
             out.append(odds)                                  # the per-ball chance, surfaced like the damage numbers
     return out
+
+
+def _stall_line(t: Tick, me, at, move_names, pp, disabled, enemy, trapped: bool) -> str:
+    """Leech Seed / poison and waiting, when that beats attacking (knowledge.stall), with the teammate that holds best."""
+    from knowledge import stall
+    from knowledge.data.species_data import SPECIES_DATA
+    from knowledge.training_order import hits
+    usable = [n for i, n in enumerate(move_names) if n and i < len(pp) and pp[i] and i != disabled]
+    foe = stall.FoeState(enemy.current_hp / enemy.max_hp, t.reader.is_seeded(1), stall.status_of(enemy.status))
+    foe_moves = t.reader.read_foe_battler().get("moves")            # the Pokémon that is out; enemy.move_names is empty from a trainer's second one on
+    if not foe_moves:
+        return ""                                                   # unknown moves would read as harmless
+
+    def against(p, moves) -> tuple:
+        return hits(p.species_id, moves, p.level, enemy.species_id, enemy.level, foe_moves)
+    deal, take, first, share = against(me, usable)
+    others = [(against(p, ())[1], p) for i, p in enumerate(t.state.party) if i != at and healthy_enough(p, 0.5)] if not trapped else []
+    hold = min(others, key=lambda o: o[0], default=None)
+    return stall.advice(enemy.species_name, me.hp_percent, foe, deal, take, first, share, usable, SPECIES_DATA[enemy.species_id][1],
+                        hold[1].species_name if hold else "", hold[0] if hold else 1.0)
 
 
 def _foe_down(t: Tick, enemy, active: int) -> list[str]:
@@ -849,7 +870,8 @@ def _field(t: Tick) -> list[str]:
         if buried:
             out.append(f"Hidden items here: {buried} not yet found — pick_up_items() collects them.")
     direction = get_travel_direction(state, t.ltm.data.get("milestones", []) if t.ltm else ())
-    if direction:
+    from knowledge.house_rules import train_first
+    if direction and not train_first(t.ltm, state.party):           # training after a loss leads away from the next goal
         passable = tm.passable_directions(state.player_x, state.player_y)
         if passable.get(direction):
             out.append(f"Suggested: press {DIRECTION_BUTTON[direction]} ({direction} is open, matches travel direction)")

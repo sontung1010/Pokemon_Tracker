@@ -32,8 +32,11 @@ class Addr:
     # gDisableStructs[4] (0x1C each): +4 u16 disabledMove, +0xB low nibble disableTimer (turns left).
     # Found live by forcing a foe to use Disable and diffing EWRAM (Tackle=33 appeared at +4, the
     # timer counted 5→0 then the field cleared).
+    BATTLE_MON_STATUS1 = 0x4C          # u32: sleep / poison / burn … of the Pokémon that is out
     STATUS2_TRANSFORMED = 1 << 21      # in BATTLE_MON_STATUS2: Transform copied the opponent's species, stats, moves and types over the battler's
     BATTLE_MON_STATUS2 = 0x50          # u32 within a BattlePokemon (gBattleMons[n] at BATTLE_MON0_SPECIES + 0x58*n)
+    STATUSES3 = 0x02023DFC             # gStatuses3[4] (u32 each), right before gDisableStructs; checked live 2026-12-29 with Leech Seed on Brock's Geodude
+    STATUS3_LEECHSEED = 1 << 2
     DISABLE_STRUCTS = 0x02023E0C
     DISABLE_STRUCT_SIZE = 0x1C
     # Live cursor (slotId) in the in-battle party menu, 0-based over party slots.

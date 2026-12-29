@@ -13,7 +13,7 @@ from knowledge.held_items import exp_share_plan
 from knowledge.matchup import Foe, better_matchup
 from knowledge.movelearn import choose_move_to_forget
 from knowledge.party import next_evolution_level
-from knowledge.training_order import foes, form_at, order, trainee
+from knowledge.training_order import best_now, can_win, foes, form_at, order, trainee, win_level
 
 SIX = ((309, "Wingull"), (118, "Goldeen"), (27, "Sandshrew"), (322, "Sableye"), (1, "Bulbasaur"), (104, "Cubone"))
 
@@ -34,7 +34,6 @@ def rules_on(monkeypatch):
     monkeypatch.setattr(hr, "_cleared", False)
     monkeypatch.setattr(hr, "_main", set())                   # block() sets these: put back after each test
     monkeypatch.setattr(hr, "_wanted", "")
-    monkeypatch.setattr(hr, "_losses", 0)
 
 
 def test_the_cap_follows_the_next_boss():
@@ -46,7 +45,7 @@ def test_the_cap_follows_the_next_boss():
 def test_the_order_puts_a_counter_first_and_a_victim_last():
     assert order(party(), "Brock", 14)[0].species_name == "Bulbasaur"
     surge = [p.species_name for p in order(party(), "Lt. Surge", 24)]
-    assert set(surge[:2]) == {"Cubone", "Sandshrew"} and surge[-1] == "Wingull"
+    assert surge[0] == "Cubone" and set(surge[:3]) == {"Cubone", "Sandshrew", "Bulbasaur"} and surge[-1] == "Wingull"      # Bulbasaur: Leech Seed
     assert len(foes("Champion Blue")) > 20
 
 
@@ -227,13 +226,41 @@ def test_the_older_point_with_more_room_is_used_in_the_end(tmp_path):
         assert w.six[0].level == expected
 
 
-def test_no_pacing_until_the_boss_has_won_twice(monkeypatch):
+def test_no_pacing_shuts_grind_even_after_losses(monkeypatch):
     monkeypatch.setenv("NO_PACING", "true")
-    book, names = journal(), lambda: {t["function"]["name"] for t in tools_for(GameContext.OVERWORLD)}
-    book.data["boss_losses"] = {"Brock": 1}
-    assert "reorder_party" in hr.block(book, party()) and "grind" not in names()
-    book.data["boss_losses"] = {"Brock": 2}
-    assert "grind(" in hr.block(book, party()) and "grind" in names()
+    book = journal()
+    book.data["boss_losses"] = {"Brock": 3}
+    assert "grind(" not in hr.block(book, party()) and "grind" not in {t["function"]["name"] for t in tools_for(GameContext.OVERWORLD)}
+
+
+def six_of_the_first_loss():
+    """The team that lost to Brock on 2026-12-29."""
+    six = party()
+    for p, lv, moves in zip(six, (1, 8, 4, 8, 2, 1), (["Growl", "Water Gun"], ["Peck", "Tail Whip", "Water Sport"], ["Scratch"], ["Leer", "Scratch", "Foresight"], ["Tackle"], ["Growl"])):
+        p.level, p.move_names = lv, moves
+    return six
+
+
+def test_who_can_beat_the_boss_alone_at_the_lowest_level_is_trained_first():
+    six = six_of_the_first_loss()
+    ranked = order(six, "Brock", 14)
+    assert ranked[0].species_name == "Bulbasaur" and win_level(ranked[0], "Brock", 14) == 10           # Vine Whip
+    alone = [win_level(p, "Brock", 14) for p in ranked]
+    assert alone == sorted(alone, key=lambda lv: lv or 99) and alone[-1] is None and not can_win(six, "Brock")
+    assert best_now(six, "Brock")[0].species_name == "Sableye"                                         # today the L1 Wingull must not lead
+
+
+def test_after_a_loss_the_gym_waits_until_the_team_can_win():
+    six, book = six_of_the_first_loss(), journal()
+    assert hr.train_first(book, six) == "" and "quest('brock')" in hr.block(book, six, "brock")          # no loss yet: try it
+    book.data.update(boss_losses={"Brock": 1}, gym_losses={"6/2": 24})
+    text = hr.block(book, six, "brock")
+    assert "TRAIN FIRST" in text and "Bulbasaur L2 leads and trains to L10" in text and "Viridian City" in text and "call quest('brock')" not in text
+    six[4].level, six[4].move_names = 10, ["Tackle", "Leech Seed", "Vine Whip"]
+    assert can_win(six, "Brock") and hr.train_first(book, six) == ""
+    six[4].level, six[4].move_names = 2, ["Tackle"]
+    six[2].level, six[5].level = 12, 5                                                                                    # the estimate still says no, but a lot was trained
+    assert not can_win(six, "Brock") and hr.train_first(book, six) == "" and hr.train_first(journal("Brock"), six) == ""
 
 
 def test_skipped_trainers_are_fought_after_the_badge():

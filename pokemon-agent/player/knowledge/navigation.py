@@ -356,7 +356,8 @@ ROUTE_GUIDE: dict[tuple[int, int], dict[str, str]] = {
         "post_giovanni_to_league": "Head WEST onto Route 22 → NORTH on Route 23 → Victory Road → Indigo Plateau. quest('victory_road') does it.",
     },
     (3, 20): {  # Route 2
-        "pre_brock": "Go NORTH. The Viridian Forest entrance is on the west side — enter and navigate north through the maze to reach Pewter City.",
+        "pre_brock": "The forest cuts this route in two. South part (y > 50): go NORTH into Viridian Forest by the gate at (5,51), then through the maze. "
+                     "North part (y < 14): Pewter City is just NORTH; the gate at (5,13) leads back SOUTH into the forest and its wild Pokémon.",
     },
     (1, 0): {  # Viridian Forest
         "pre_brock": "Navigate NORTH through the maze. Fight bug trainers for easy XP. Exit at the north gate onto Route 2 north → Pewter.",

@@ -398,11 +398,22 @@ class BattleMixin:
         return self._use_move(max(usable)[1])
 
     def _stalemate(self) -> bool:
-        """A trainer battle, so no running, in which nobody still standing has a damaging move with PP."""
+        """A trainer battle, so no running, in which nobody still standing has a damaging move with PP, nor Leech Seed or poison to win by waiting."""
         from game.constants import Addr
         from knowledge.party import can_attack
         return (self._in_battle() and bool(self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER)
-                and not any(can_battle(p) and can_attack(p) for p in self.reader.read_party()))
+                and not any(can_battle(p) and (can_attack(p) or self._can_drain(p)) for p in self.reader.read_party()))
+
+    def _can_drain(self, mon) -> bool:
+        """Can `mon` still win by waiting: the foe is seeded or poisoned already, or it has the move for it (knowledge.stall)?"""
+        from knowledge import stall
+        from knowledge.data.species_data import SPECIES_DATA
+        foe = self.reader.read_enemy_lead()
+        if foe is None or foe.species_id not in SPECIES_DATA:
+            return False
+        state = stall.FoeState(1.0, self.reader.is_seeded(1), stall.status_of(foe.status))
+        usable = [n for n, pp in zip(mon.move_names, mon.pp) if n and pp]
+        return state.draining or len(stall.openings(usable, SPECIES_DATA[foe.species_id][1], state)) > 1
 
     def _play_out_stalemate(self) -> str:
         """'' unless the battle is a stalemate. Then play it on without the model: it ends in Struggle or a loss, and a loss heals the party. A watched run stood in Brock's gym with

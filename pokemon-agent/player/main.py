@@ -504,6 +504,18 @@ def _record_battle(s: dict, run: "_RunState", reader: LeafGreenReader,
         if (beat := beat_for_map(s["map"])):
             n = ltm.add_beat_loss(beat)
             events.emit("note", f"lost in {beat} (#{n}) — a second loss raises its level bar", log=False)
+    if s["outcome"] == "lost" and s.get("map"):
+        # A loss INSIDE a gym is remembered (house_rules.no_pacing, challenge_leader). Booked here, not in _handle_blackout: a battle that use_move plays to its end
+        # comes back with the party already healed, so the main loop never sees it fainted (the first loss to Brock, 2026-12-29, went uncounted).
+        try:
+            from knowledge.map_graph import MAP_KIND
+            here = tuple(s["map"])
+            if MAP_KIND.get(here) == "gym":
+                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in reader.read_party())
+                boss, lost = house_rules.cap(ltm)[1], ltm.data.setdefault("boss_losses", {})
+                lost[boss] = lost.get(boss, 0) + 1
+        except Exception:
+            log_once("main.gym_loss", "main: recording the gym loss failed (challenge_leader will not hold off)")
     foe = (s.get("foe_name") or "").upper().strip()
     bits = [f"{'trainer' if s['trainer'] else 'wild'} {s.get('foe_name') or '?'}", s["outcome"]]
     if s.get("wiped"):
@@ -621,15 +633,6 @@ def _handle_blackout(run: _RunState, state: GameState, mgba, reader: LeafGreenRe
     if not run.blackout_active:
         run.blackout_active = True
         events.blackout("BLACKOUT — all party fainted")
-        try:                                  # a loss INSIDE a gym is remembered: challenge_leader won't be re-tried until the team grows
-            from knowledge.map_graph import MAP_KIND
-            here = reader.read_current_map()
-            if MAP_KIND.get(here) == "gym":
-                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in state.party)
-                boss = house_rules.cap(ltm)[1]
-                ltm.data["boss_losses"][boss] = ltm.data["boss_losses"].get(boss, 0) + 1
-        except Exception:
-            log_once("main.gym_loss", "main: recording the gym loss failed (challenge_leader will not hold off)")
         ltm.save()
     # A loss is NOT undone: the game's own whiteout (out of Pokémon → rushed to a Center → auto-heal) keeps every level and Exp the party
     # earned in the fight. Reloading a save used to rewind all of that (a watched run re-fought the Elite Four at the levels it had just lost
