@@ -29,12 +29,12 @@ def _signature_and_text(reader) -> tuple[tuple, str]:
     parts = [ctx, f"{where} ({s.player_x},{s.player_y})"]
     sig: tuple = (ctx, s.map_bank, s.map_id, s.player_x, s.player_y)
     if lead:
-        hp = "fainted" if lead.max_hp and not lead.current_hp else f"{lead.current_hp}/{lead.max_hp}"
+        hp = "fainted" if lead.max_hp and not lead.current_hp else f"HP {lead.current_hp}/{lead.max_hp}"
         parts.append(f"{lead.species_name or '?'} {hp}")
         sig += (lead.species_id, lead.current_hp)
     if foe:
         from game.state import shown_name
-        parts.append(f"foe {shown_name(foe) or '?'} {foe.current_hp}/{foe.max_hp}")
+        parts.append(f"foe {shown_name(foe) or '?'} HP {foe.current_hp}/{foe.max_hp}")
         sig += (foe.species_id, foe.current_hp)
     return sig, "[" + " · ".join(parts) + "]"
 

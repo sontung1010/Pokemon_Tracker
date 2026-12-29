@@ -27,7 +27,7 @@ def examples(run_dir: Path):
             parts[rec["id"]] = rec["part"]
             continue
         reply = rec["reply"]
-        if reply["finish"] == "length" or rec["tools"] not in parts or any(m not in parts for m in rec["messages"]):
+        if reply["finish"] in ("length", "circles") or rec["tools"] not in parts or any(m not in parts for m in rec["messages"]):
             continue
         answer = {"role": "assistant", "content": reply["content"], "reasoning_content": reply["reasoning"]}
         if reply["tool_calls"]:

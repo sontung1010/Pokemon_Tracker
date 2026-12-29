@@ -28,7 +28,7 @@ class _Reader:
 
 def test_first_tail_is_the_state_line():
     text, sig = state_tail(_Reader(), None)
-    assert text.startswith("[OVERWORLD · ") and "(5,6)" in text and "Squirtle 20/20" in text
+    assert text.startswith("[OVERWORLD · ") and "(5,6)" in text and "Squirtle HP 20/20" in text
     assert sig is not None
 
 
@@ -60,7 +60,7 @@ def test_battle_tail_names_the_active_battler_and_the_foe():
     r = _Reader("IN_BATTLE", party=[lead, active], foe=_mon(19, "Rattata", 4, 9))
     r.active = 25
     text, _ = state_tail(r, None)
-    assert "Pikachu 11/30" in text and "Squirtle" not in text and "foe Rattata 4/9" in text
+    assert "Pikachu HP 11/30" in text and "Squirtle" not in text and "foe Rattata HP 4/9" in text
 
 
 def test_fainted_active_battler():

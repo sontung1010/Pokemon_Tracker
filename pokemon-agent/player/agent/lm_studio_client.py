@@ -16,10 +16,11 @@ from memory.long_term import LongTermMemory
 from memory.run_log import NullRunLog
 from knowledge.leafgreen_data import MILESTONES
 from config import (LLM_BASE_URL, LLM_API_KEY, MODEL_NAME, TEMPERATURE, MAX_TOKENS,
-                    ENABLE_THINKING, SCREENSHOT_PATH, LLM_TIMEOUT, LLM_RETRIES, prompt_token_budget)
+                    ENABLE_THINKING, SCREENSHOT_PATH, LLM_TIMEOUT, LLM_RETRIES, prompt_token_budget, is_local_url)
 from agent import events
 from agent.battle_brief import brief
 from agent.state_tail import TAIL_TOOLS, state_tail
+from agent.thinking import complete, decide_now
 from agent.skills.base import NO_RESUME, SkillBase, call_text
 from knowledge.run_modes import HALL_OF_FAME, NUZLOCKE_HIDDEN, hidden_tools
 from knowledge.places import place_name
@@ -255,6 +256,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
         _, self._tail_sig = state_tail(getattr(self, "reader", None), None)     # the observation just told the model this much; tails only report what moves
 
         self._fight_told = brief(getattr(self, "reader", None), None)[1]          # the observation lists the moves of the Pokémon that is out
+        self._decide = None
 
         # Bounded tool-call loop: a model can otherwise keep calling tools forever
         # within a single decision (making MAX_STEPS meaningless and acting on a
@@ -265,7 +267,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             if flush:
                 flush()           # the window only presents ~60×/s: show the latest frame before we wait on the LLM
             try:
-                resp = self._chat()
+                asked, resp = self._decide, self._chat()
+                self._decide = None
             except LLMFatalError:
                 del self.messages[len(self.messages) - appended:]
                 raise
@@ -307,15 +310,20 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                 reasoning=(reasoning or "")[:1500], content=(clean_content or "")[:500],
                 tool_calls=[[tc.function.name, tc.function.arguments]
                             for tc in (msg.tool_calls or [])])
-            self.run_log.decision(self.llm_calls, self.messages, self._sent_tools, {
+            self.run_log.decision(self.llm_calls, self.messages + ([asked] if asked else []), self._sent_tools, {
                 "reasoning": reasoning or "", "content": clean_content or "", "finish": getattr(resp.choices[0], "finish_reason", None),
                 "tool_calls": [{"name": tc.function.name, "arguments": tc.function.arguments} for tc in (msg.tool_calls or [])]})
             for tc in msg.tool_calls or []:             # the log above keeps what the model wrote; it plays, and remembers, the call it meant
                 tc.function.name, tc.function.arguments = split_call(tc.function.name, tc.function.arguments, tool_schema)
-            if getattr(resp.choices[0], "finish_reason", None) == "length":
+            finish = getattr(resp.choices[0], "finish_reason", None)
+            if finish in ("length", "circles") and reasoning and not msg.tool_calls and not asked:
+                events.emit("note", "the thought went round in circles: asked for the action" if finish == "circles" else "the thought used up its length: asked for the action", log=False)
+                self._decide = decide_now(reasoning, finish)
+                continue
+            if finish == "length":
                 events.emit("note", f"the reply was cut off by MAX_TOKENS={MAX_TOKENS} — raise it (or turn thinking off) if this repeats", log=False)
-                if not clean_content and not msg.tool_calls:
-                    clean_content = "(my reply was cut off by the token limit before I acted)"    # the reasoning was dropped; keep the turn well-formed
+            if finish in ("length", "circles") and not clean_content and not msg.tool_calls:
+                clean_content = "(my reply was cut off before I acted)"    # the reasoning was dropped; keep the turn well-formed
             history_entry: dict = {"role": "assistant", "content": clean_content}
             if msg.tool_calls:
                 history_entry["tool_calls"] = [self._history_call(tc) for tc in msg.tool_calls]
@@ -449,10 +457,13 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                 if did:
                     events.emit("note", f"context: {', '.join(did)} to fit ~{budget} prompt tokens", log=False)
             raw_est = estimate_tokens(self.messages) + tool_tokens
+            decide = self._decide
+            extra = {"reasoning_effort": "none"} if decide and is_local_url(LLM_BASE_URL) else {}         # it has thought already
             try:
                 resp = self._ask(lambda: call_with_retry(
-                    lambda: check_completion(self.llm.chat.completions.create(
-                        model=MODEL_NAME, messages=self.messages, tools=tools, tool_choice="auto",
+                    lambda: check_completion(complete(
+                        self.llm.chat.completions.create, **extra,
+                        model=MODEL_NAME, messages=self.messages + ([decide] if decide else []), tools=tools, tool_choice="auto",
                         temperature=TEMPERATURE, max_tokens=MAX_TOKENS,
                         timeout=LLM_TIMEOUT or None,   # bound a single call (see config)
                     )),

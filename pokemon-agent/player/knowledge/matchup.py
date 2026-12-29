@@ -143,8 +143,8 @@ def _fighting(i: int, p, active_species: int, active_i: int | None) -> bool:
 
 
 def switch_options(party, active_species: int = 0, active_i: int | None = None) -> str:
-    """'Can switch to: 3:Kakuna (16/25), 4:Pidgey (7/22)' — the living, not-already-fighting teammates (for refusals)."""
-    opts = [f"{i + 1}:{label(p)} ({p.current_hp}/{p.max_hp})" for i, p in enumerate(party)
+    """'Can switch to: 3:Kakuna (L8, HP 16/25), 4:Pidgey (L6, HP 7/22)' — the living, not-already-fighting teammates (for refusals)."""
+    opts = [f"{i + 1}:{label(p)} (L{p.level}, HP {p.current_hp}/{p.max_hp})" for i, p in enumerate(party)
             if can_battle(p) and not _fighting(i, p, active_species, active_i)]
     return ("Can switch to: " + ", ".join(opts)) if opts else "Nobody else is able to fight."
 
@@ -165,14 +165,14 @@ def roster(party, active_species: int, foe_name: str = "", foe_level: int = 0, f
     foe = _foe(foe_name, foe_level, foe)
     bits = []
     for i, p in enumerate(party):
-        tag = f"{i + 1} {label(p)}"
+        tag = f"{i + 1} {label(p)} L{p.level}"                    # without the level the model took "GOLDEEN 27/27" for a Goldeen of level 27
         if getattr(p, "is_egg", False):
             bits.append(f"{i + 1} EGG (cannot battle)")
             continue
         if p.current_hp <= 0:
             bits.append(f"{tag} FAINTED")
             continue
-        state = f"ACTIVE {p.current_hp}/{p.max_hp}" if _fighting(i, p, active_species, active_i) else f"{p.current_hp}/{p.max_hp}"
+        state = ("ACTIVE " if _fighting(i, p, active_species, active_i) else "") + f"HP {p.current_hp}/{p.max_hp}"
         move, mult = best_attack(p, foe.types, foe.level, foe.ability)
         detail = ""
         if foe.types and move:

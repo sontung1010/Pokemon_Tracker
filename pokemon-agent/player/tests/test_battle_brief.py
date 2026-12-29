@@ -77,4 +77,4 @@ def test_outside_a_battle_and_on_a_bad_read_it_is_silent(reader):
 
 def test_the_replacements_are_listed_with_their_moves(reader):
     from game.menu import _healthy_roster
-    assert "2:Sableye (HP 28/28; knows Leer, Scratch, Foresight)" in _healthy_roster(reader)
+    assert "2:Sableye (L8, HP 28/28; knows Leer, Scratch, Foresight)" in _healthy_roster(reader)

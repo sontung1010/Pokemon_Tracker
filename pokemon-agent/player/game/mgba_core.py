@@ -177,9 +177,9 @@ class NativeMGBAClient:
             while not done.is_set():
                 if getattr(v, "stop", False):
                     self.flush_viewer()                      # ends the run
-                self.run_frames(1)
+                self.run_frames(1 if v.fps else 10)
                 if not v.fps:
-                    done.wait(1 / 60)                        # "as fast as possible" is for playing, not for waiting
+                    done.wait(1 / 60)                        # Max: 6 to 7x while it waits; flat out would take a processor core from the model
         finally:
             if v is not None:
                 v.thought = 0

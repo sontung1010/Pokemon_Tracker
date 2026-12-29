@@ -18,9 +18,9 @@ PID = mon("PIDGEY", 16, 7, 22, ["Gust", "Tackle"], nick="Sky High", level=6)
 
 def test_roster_marks_fainted_and_active_and_scores_the_rest():
     line = roster([IVY, PIKA, KAK, PID], active_species=14, foe_name="EKANS", foe_level=11)
-    assert "1 Ivysaur FAINTED" in line and "Zappy Boy(Pikachu) FAINTED" in line
-    assert "3 Sir Wiggle(Kakuna) ACTIVE 16/25" in line
-    assert "4 Sky High(Pidgey) 7/22" in line and "FAINTED ones cannot be switched in" in line
+    assert "1 Ivysaur L16 FAINTED" in line and "Zappy Boy(Pikachu) L6 FAINTED" in line
+    assert "3 Sir Wiggle(Kakuna) L8 ACTIVE HP 16/25" in line
+    assert "4 Sky High(Pidgey) L6 HP 7/22" in line and "FAINTED ones cannot be switched in" in line
     assert roster([KAK], 14, "EKANS") == ""                            # nobody to compare with
 
 
@@ -51,7 +51,7 @@ def test_better_matchup_names_the_switch_only_when_it_is_clearly_better():
 
 def test_switch_options_lists_only_the_living_and_not_the_active():
     out = switch_options([IVY, PIKA, KAK, PID], active_species=14)
-    assert out == "Can switch to: 4:Sky High(Pidgey) (7/22)"
+    assert out == "Can switch to: 4:Sky High(Pidgey) (L6, HP 7/22)"
     assert switch_options([IVY, PIKA], 14) == "Nobody else is able to fight."
     assert label(mon("RATTATA", 19, 1, 1)) == "Rattata"
 
@@ -94,7 +94,7 @@ def test_speed_shows_in_the_roster_and_paralysis_halves_it():
     slow = stat_mon("KAKUNA", 14, 20, 25, ["Poison Sting"], (25, 8, 12, 5, 6, 6))
     foe = Foe(name="EKANS", level=10, speed=20)
     line = roster([slow, fast], 14, foe=foe)
-    assert "Pidgey 20/22 — Gust ×1, takes ×1, outspeeds" in line and "ACTIVE 20/25" in line and "outsped" in line
+    assert "Pidgey L10 HP 20/22 — Gust ×1, takes ×1, outspeeds" in line and "ACTIVE HP 20/25" in line and "outsped" in line
     assert my_speed(stat_mon("PIDGEY", 16, 5, 5, [], (5, 1, 1, 30, 1, 1), status="paralyzed")) == 15
 
 

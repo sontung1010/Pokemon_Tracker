@@ -5,7 +5,8 @@ retries at one second apiece, so ~30 s of network trouble ended an hours-long ru
 backoff instead (2, 4, 8 … capped at 60 s); anything else — a 400, a bad key — still fails at once."""
 import time
 
-_TRANSIENT = ("APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError", "EmptyCompletion")
+_TRANSIENT = ("APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError", "EmptyCompletion",
+              "TransportError")          # httpx: the connection broke while the answer was being written
 
 
 class LLMFatalError(Exception):

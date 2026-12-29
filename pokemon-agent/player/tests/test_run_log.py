@@ -29,6 +29,7 @@ def test_a_decision_is_kept_word_for_word_and_each_part_is_stored_once(tmp_path)
     log.decision(1, [system], tools, reply)
     log.decision(2, [system, look], tools, reply)
     log.decision(3, [system], tools, {**reply, "finish": "length"})
+    log.decision(4, [system], tools, {**reply, "finish": "circles"})
     log.close()
     text = (tmp_path / "r" / "decisions.jsonl").read_text()
     assert text.count("s" * 5000) == 1 and "data:..." not in text

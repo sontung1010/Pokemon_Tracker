@@ -81,3 +81,19 @@ def test_closing_the_window_ends_the_wait_at_once(monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         client(m)._ask(never.wait)
     never.set()
+
+
+def test_at_max_the_wait_is_faster_than_normal_speed_but_not_flat_out(monkeypatch):
+    v = Viewer()
+    v.fps = 0
+    m = emulator(monkeypatch, v)
+    pauses = []
+
+    class Done:
+        def is_set(self):
+            return len(pauses) == 10
+
+        def wait(self, secs):
+            pauses.append(secs)
+    m.play_until(Done())
+    assert m.frames == 100 and pauses == [1 / 60] * 10         # 10 frames for each 1/60 s
