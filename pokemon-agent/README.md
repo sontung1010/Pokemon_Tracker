@@ -33,7 +33,7 @@ ROM phải là **LeafGreen bản US v1.1**.
 
 `mimo-v2.6:9b` (MiMo-V2.6-Distill-Qwen-9B, giấy phép MIT, bản nén Q4_K_M) chạy bằng Ollama 0.40.26. File nặng 5,6 GB nên không để trên GitHub được. `setup.sh` ghi mã hash của đúng bản đang dùng và link tới bản gốc đầy đủ, là bản cần khi train.
 
-Mặc định model nằm trong RAM thường, chỉ dùng khoảng 0,5 GB VRAM, nên nghĩ chậm. Muốn nhanh hơn thì cho thêm lớp sang card đồ họa khi khởi động, ví dụ `GPU_LAYERS=16 ./play.sh resume` (`99` là toàn bộ). Các mức đã đo ghi trong `setup/start-model.sh`.
+Model dùng tối đa 5 GB VRAM, phần còn lại nằm trong RAM thường. Card đồ họa đang bận thì nó tự lấy ít hơn. Muốn đổi mức này thì ghi khi khởi động, ví dụ `VRAM_MB=3000 ./play.sh resume` (`0` là gần như chỉ dùng RAM). Tốc độ từng mức ghi trong `setup/start-model.sh`.
 
 ## Dữ liệu để train
 
