@@ -1,0 +1,65 @@
+{
+  "model": "mimo-v2.6:9b",
+  "backend": "native",
+  "run_mode": "hall_of_fame",
+  "run_goal": "hall_of_fame",
+  "max_steps": 0,
+  "max_llm_calls": 0,
+  "token_budget": 0,
+  "start_from_save": "/home/st/Pokemon_Tracker/pokemon-agent/saves/leafgreen-firered-team-20261229-235735.sav",
+  "use_vision": false,
+  "temperature": 0.6,
+  "started": "2026-12-29 23:57:41",
+  "result": {
+    "reason": "interrupted",
+    "passed": false,
+    "steps": 10,
+    "llm_calls": 56,
+    "prompt_tokens": 675142,
+    "completion_tokens": 14059,
+    "final_map": [
+      1,
+      0
+    ],
+    "final_pos": [
+      5,
+      22
+    ],
+    "badges": 0,
+    "stats": {
+      "catches": 0,
+      "level_ups": 4,
+      "evolutions": 0,
+      "faints": 0,
+      "blackouts": 0,
+      "badges": 0,
+      "new_towns": 0,
+      "key_items": 1,
+      "heals": 2,
+      "shinies": 0,
+      "battles": {
+        "won": 3,
+        "caught": 1,
+        "fled": 5
+      },
+      "trainer_wins": 0
+    },
+    "milestones": [
+      "starter_chosen",
+      "national_dex",
+      "delivered_oaks_parcel"
+    ],
+    "stuck_ratio": 0.0,
+    "goal_desc": "the League beaten again with its stronger teams",
+    "cost_usd": 0.0,
+    "cached_tokens": 534138,
+    "post_game_steps": 0,
+    "dex_owned": 1,
+    "achievements": 4,
+    "achievement_points": 8,
+    "run_mode": "hall_of_fame",
+    "nuzlocke": {},
+    "total_tokens": 689201
+  },
+  "final_state": "/home/st/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261229-235741/checkpoints/final_interrupted_00010.ss1"
+}
