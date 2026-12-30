@@ -20,6 +20,7 @@ _wanted = ""                                       # the HM move a helper is sti
 _caught = 0                                         # set by block()
 _resting: set = set()                               # personality values of the Pokémon one more beaten foe takes over the cap (agent/skills/cap_watch.py)
 _away: list = []                                    # the main six that wait in the PC now (agent/skills/cap_bench.py)
+_pupils = 0                                         # trainers to beat in the boss's gym before he is challenged, set in his town (agent/skills/cap_bench.py)
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
 ROAD_LEVELS = 30                                    # levels the team gains together before the rival on the way to the next gym is fought in any case: the estimate may be wrong
 ROAD_RETRY = 6                                      # and after a battle with him that came to nothing
@@ -64,7 +65,7 @@ def gym_run(ltm, party) -> bool:
     from knowledge.cap_plan import gym_run as ready
     if road_wait(ltm, party):                         # somebody stands in between, and those who may still fight are not ready for him: no way round trainers
         return False
-    if benches() and train_first(ltm, party):              # who is at the cap waits in the PC: the others still train after a loss
+    if _pupils or benches() and train_first(ltm, party):              # who is at the cap waits in the PC: the others still train after a loss
         return False
     return ready([p.level for p in whole(party) if not is_helper(p)], cap(ltm)[0])
 
@@ -95,6 +96,11 @@ def rests(mon) -> bool:
 def set_away(mons) -> None:
     global _away
     _away = list(mons)
+
+
+def set_pupils(n: int) -> None:
+    global _pupils
+    _pupils = n
 
 
 def benches() -> bool:
@@ -276,6 +282,9 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
             now.append(f"- IN THE PC at the level cap: {', '.join(f'{p.species_name} L{p.level}' for p in wait_pc)}. The code fetches it by itself just before {who}. Play with the others until then.")
         elif full and swaps_locked() and _main and any(p.level < top for p in party):
             now.append(f"- heal() at a Pokémon Center also puts {', '.join(full)} into the PC until {who}, so that the others get the experience.")
+        if _pupils and not train_first(ltm, party) and not road_wait(ltm, party):
+            now.append(f"- THE GYM of {who}: beat its trainers first ({_pupils} left), they give the others experience. Then the code fetches who waits in the PC, heals, and {who} comes last. "
+                       "The gym's quest does all of it in this order: call it again after each battle.")
         if gym_run(ltm, party):
             now.append(f"- NEAR THE CAP: go straight to {who} now. Travel walks round trainers by itself; flee wild battles. The trainers are fought after the badge.")
         if (note := ltm.data.get("cap_note")) and note[0] == top:

@@ -92,6 +92,7 @@ class SkillState:
     _grind_run = None            # the grind session in progress (None = none); abandoned by any other travel tool
     _training_swapped = False    # the ace is benched behind a lagging lead until the session ends (see _grind_finish)
     _cap_safe = lazy(dict)       # {state file: the journal at that moment} for the level cap (agent/skills/cap_watch.py)
+    _leader_ready = False        # the gym quest has just put the team right (whole and healed) for the Leader
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
     _cap_reloads = 0             # battles taken back because somebody went over the cap
     _cap_told = lazy(set)        # (foe, own Pokémon) pairs the cap warning was already given for

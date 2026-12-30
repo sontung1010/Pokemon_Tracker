@@ -31,13 +31,24 @@ class GymQuestMixin:
         if self.reader.detect_context() == GameContext.IN_BATTLE:
             return "You're in a battle — finish it first."
         if wait := self._train_first(leader):
-            return wait
-        for _ in range(12):
+            return self._park_first(wait)
+        healed = False
+        for _ in range(14):
             here = tuple(self.reader.read_current_map())
             if here in (town, gym) and self._team_gap() and (here == gym or self._way_open(gym)):          # somebody waited in the PC at the level cap: now it is wanted
                 back = self._complete_team()
                 if self.reader.detect_context() == GameContext.IN_BATTLE or self._team_gap():
                     return f"{leader} is fought with the whole team, and fetching it from the PC did not work yet: {back} Call {call} again."
+                continue
+            if here == town and self._gym_pupils() and self._to_park():          # his trainers come first, for those who still need the experience
+                out = self._heal()
+                if not out.startswith("Healed"):
+                    return out
+                continue
+            if here == gym and not healed and self._hurt_before_leader():
+                healed, out = True, self._heal()
+                if not out.startswith(("Healed", "Party is already")):
+                    return f"Healing before {leader}: {out}"
                 continue
             if here == gym:
                 break
@@ -51,7 +62,11 @@ class GymQuestMixin:
                 return f"Can't get to {leader}'s Gym yet: {out}"
         if tuple(self.reader.read_current_map()) != gym:
             return f"Didn't reach {leader}'s Gym yet — call {call} again to continue (it resumes)."
-        out = self._challenge_leader()
+        self._leader_ready = True
+        try:
+            out = self._challenge_leader()
+        finally:
+            self._leader_ready = False
         from knowledge.gym_advice import brief
         tip = brief(leader)
         return f"{out} {tip}" if tip and "battle started" in out else out

@@ -28,6 +28,8 @@
 - LEVEL CAP: no Pokémon may go above the ace of the next gym leader (of the Champion when all 8 gyms are beaten). One level over ruins the whole run: such a battle is undone.
 - NEAR THE CAP: plan for it. Switch the lead to the next in the order, share experience by switching, move the Exp. Share. Two of the team near the cap: go straight to the gym, round the trainers, beat the leader, then come back and fight those trainers.
 - LOWEST LEVEL WINS: beat every boss, above all the Champion, at the lowest level you can. Think the team can win? Try the boss now, without more training.
+# [CODE] Trong gym: đánh hết trainer trước bằng những con còn cần exp, rồi mới lấy con ở level cap từ PC ra, hồi máu, và đánh thủ lĩnh.
+- IN A GYM: beat its trainers first, while who is at the level cap waits in the PC. Then fetch it, heal, and fight the leader.
 # [CODE] Thua một thủ lĩnh gym là phải train trước: gym khóa tới khi đội đủ sức thắng (tính theo sát thương, Leech Seed và độc), hoặc cả đội đã lên tổng cộng 12 level cho mỗi lần thua.
 - AFTER A LOSS: keep the experience, do not load. Train first, in the TRAINING ORDER, until the team can win. Then change the plan too (lead, moves, TMs, held items) and retry.
 

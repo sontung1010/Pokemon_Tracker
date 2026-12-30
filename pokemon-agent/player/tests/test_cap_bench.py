@@ -5,9 +5,11 @@ import pytest
 
 from agent.skills.cap_bench import CapBenchMixin
 from agent.skills.cap_watch import CapWatchMixin
+from agent.skills.gymquest import GymQuestMixin
 from game.state import GameContext
 from knowledge import cap_plan
 from knowledge import house_rules as hr
+from knowledge.sweeps import GYM_TRAINER_FLAGS
 
 CENTER, TOWN, GYM, FAR_CENTER = (9, 1), (3, 5), (9, 6), (7, 3)          # Vermilion's Center, Vermilion, Lt. Surge's gym, Cerulean's Center
 
@@ -18,14 +20,15 @@ def mon(pid, name, species, level, moves=("Scratch",)):
 
 class Player(CapBenchMixin, CapWatchMixin):
     """The PC as two lists; the menus themselves are tested on the real game."""
-    nuzlocke, _pc_bench_failed, cut = None, False, True
+    nuzlocke, _pc_bench_failed, cut, _gym_order_told, _leader_ready = None, False, True, None, False
 
     def __init__(self, where=CENTER, ivysaur=24):
         self.six = [mon(1, "Ivysaur", 2, ivysaur, ("Razor Leaf",)), mon(2, "Sableye", 302, 15), mon(3, "Wingull", 278, 20, ("Water Gun",)), mon(4, "Cubone", 104, 8, ("Bone Club",)),
                     mon(5, "Goldeen", 118, 7, ("Peck",)), mon(6, "Sandshrew", 27, 3)]
         self.party, self.box, self.where = list(self.six), [], where
+        self.beaten = set(GYM_TRAINER_FLAGS[2])                          # Lt. Surge's trainers
         self.ltm = NS(data={"gyms_beaten": ["Brock", "Misty"], "main_team": [1, 2, 3, 4, 5, 6], "milestones": []}, save=lambda: None)
-        self.reader = NS(read_party=lambda: list(self.party), read_current_map=lambda: self.where, detect_context=lambda: GameContext.OVERWORLD, read_party_exp=lambda: [100] * len(self.party),
+        self.reader = NS(read_party=lambda: list(self.party), read_flag=lambda f: f in self.beaten, read_current_map=lambda: self.where, detect_context=lambda: GameContext.OVERWORLD, read_party_exp=lambda: [100] * len(self.party),
                          read_boxes=lambda: [{**vars(p), "box": 0, "slot": i} for i, p in enumerate(self.box)])
         hr.block(self.ltm, self.party)
         self._read_away()
@@ -65,6 +68,7 @@ def rules(monkeypatch):
     yield
     hr.set_away(())
     hr.set_resting(())
+    hr.set_pupils(0)
     hr._main = set()
 
 
@@ -175,3 +179,81 @@ def test_the_steps_to_the_rival_are_shut_while_he_has_to_wait():
     wait[0] = ""
     p.at = (31, 9)
     assert not p._road_step("Up") and p._road_tiles(cap_plan.SHIP_RIVAL_MAP) == set()
+
+
+def test_a_quest_that_has_to_wait_takes_it_to_the_pc_at_once():
+    p = Player(TOWN)
+    p.ltm.data.update(road_boss="Rival on the S.S. Anne (Charmander)", road_from=77)
+
+    def heal():
+        p.where = CENTER
+        return "Healed the party. " + p._team_at_pc()
+    p._heal = heal
+    out = p._park_first("TRAIN FIRST")
+    assert "Ivysaur L24 waits in the PC" in out and out.endswith("TRAIN FIRST") and p._park_first("TRAIN FIRST") == "TRAIN FIRST"
+
+
+# ── the gym: its trainers, then the PC and the nurse, then the Leader (the player, 2026-12-31) ──────────────────────────────────────────────────────────────────────
+
+class GymDay(GymQuestMixin, Player):
+    """The gym quest as the model calls it: one call per battle. `log` = what happened, in order."""
+    def __init__(self, **kw):
+        super().__init__(TOWN, **kw)
+        self.beaten, self.log, self.hurt = set(), [], False
+
+    def _go_to(self, dest, **_kw):
+        self.where = GYM if dest == "map:9,6" else TOWN
+        return "Arrived."
+
+    def _party_needs_heal(self):
+        return self.hurt
+
+    def _heal(self):
+        self.where, self.hurt = CENTER, False
+        self.log.append("heal")
+        return "Healed the party. " + self._team_at_pc()
+
+    def _pc_withdraw(self, who):
+        self.where = CENTER
+        self.log.append("withdraw")
+        return super()._pc_withdraw(who)
+
+    def _challenge_leader(self):
+        assert self._leader_ready and self.where == GYM
+        left = self._gym_pupils()
+        self.log.append(("trainer" if left else "leader", "Ivysaur" in self.names()))
+        self.beaten |= set(left[:1])
+        self.hurt = bool(left)
+        return "A battle started."
+
+
+def test_the_gym_goes_trainers_then_pc_and_nurse_then_leader():
+    g = GymDay()
+    for _ in range(4):
+        g._get_gym("surge")
+    assert g.log == ["heal", ("trainer", False), ("trainer", False), ("trainer", False), "withdraw", "heal", ("leader", True)]
+
+
+def test_with_nobody_left_to_train_the_leader_comes_at_once():
+    g = GymDay()
+    for p in g.party:
+        p.level = max(p.level, 23)
+    assert g._gym_pupils() == []
+    g._get_gym("surge")
+    assert g.log == [("leader", True)]
+
+
+def test_gym_trainers_that_can_not_be_reached_do_not_hold_the_leader_up():
+    g = GymDay()
+    assert len(g._gym_pupils()) == 3
+    g._gym_order_told = GYM
+    assert g._gym_pupils() == []
+
+
+def test_the_prompt_says_the_order_and_not_to_run_past_the_trainers():
+    g = GymDay()
+    hr.set_pupils(3)
+    text = hr.block(g.ltm, g.party, "surge")
+    assert "beat its trainers first (3 left)" in text and "go straight to Lt. Surge" not in text and not hr.gym_run(g.ltm, g.party)
+    hr.set_pupils(0)
+    assert "beat its trainers first (" not in hr.block(g.ltm, g.party, "surge") and hr.gym_run(g.ltm, g.party)

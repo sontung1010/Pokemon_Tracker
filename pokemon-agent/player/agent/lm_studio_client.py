@@ -135,6 +135,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
         """What must be latched while it is still true: the last moment the game could be saved, a Nuzlocke's deaths, and which Gym trainers were fought before the Leader's script marks them all beaten. Called after every tool and every tick."""
         self.nuzlocke_tick()
         self._cap_rest()
+        self._count_pupils()
         if self.played_save:
             self.played_save.tick()
         try:
@@ -740,8 +741,10 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "go_to_map":
                 return self._go_to_map(args["direction"])
             case "go_to":
-                return self._go_to_tool(args.get("destination", ""), bool(args.get("force", False)),
-                                        bool(args.get("auto_trainers", False)))
+                out = self._go_to_tool(args.get("destination", ""), bool(args.get("force", False)),
+                                       bool(args.get("auto_trainers", False)))
+                team = self._team_at_pc()                    # in a Pokémon Center: before the next call of the same answer leaves it
+                return f"{out} {team}" if team else out
             case "quest":
                 return self._quest_tool(str(args.get("name", "") or ""), bool(args.get("auto_trainers", False)))
             case "inspect_pokemon":

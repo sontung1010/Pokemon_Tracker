@@ -1994,7 +1994,7 @@ class NavMixin:
         if (block := self._level_cap_block()):
             return block
         from knowledge.hm_policy import CUT_GYMS
-        if self._team_gap() and self._boss_place()[1] == tuple(cur):          # somebody still waits in the PC: the gym quest fetches it and comes back
+        if not self._leader_ready and self._pc_bench_on() and self._boss_place()[1] == tuple(cur) and (self._team_gap() or self._hurt_before_leader()):      # the gym quest fetches who waits in the PC, heals and comes back
             from agent.skills.gymquest import GYMS
             return self._get_gym(next(k for k, g in GYMS.items() if g[1] == tuple(cur)))
         if tuple(cur) not in CUT_GYMS and (first := self._full_team_first("The Leader")):
@@ -2061,7 +2061,7 @@ class NavMixin:
                 f"at {approach} facing them, then press A.")
 
     def _gym_trainers_first(self, gym: tuple) -> str:
-        """Completionist: fight this Gym's trainers before its Leader — beating the Leader marks them all beaten and they are gone. Sweeps them (each battle is handed back to the
+        """Completionist, or a team with somebody who still needs the experience (cap_bench): fight this Gym's trainers before its Leader — beating the Leader marks them all beaten and they are gone. Sweeps them (each battle is handed back to the
         model; challenge_leader() again resumes); '' when there are none left, in any other mode, or when they cannot be reached and the model has been told once. Never a wall: the
         model can still walk to the Leader and press A."""
         from agent.skills.sweep import LOW_HP
@@ -2069,7 +2069,7 @@ class NavMixin:
         from knowledge import sweeps
         from knowledge.objectives import GYM_MAPS, LEADERS
         from knowledge.run_modes import COMPLETIONIST
-        if self.run_mode != COMPLETIONIST or gym not in GYM_MAPS or self._gym_order_told == gym:
+        if self.run_mode != COMPLETIONIST and not (self._gym_pupils() and self._boss_place()[1] == gym) or gym not in GYM_MAPS or self._gym_order_told == gym:
             return ""
         bit = GYM_MAPS.index(gym)
 

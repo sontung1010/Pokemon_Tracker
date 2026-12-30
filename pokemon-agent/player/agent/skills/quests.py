@@ -674,7 +674,7 @@ class QuestMixin:
             if not self._has_ss_ticket():
                 return "You need the SS Ticket to board the S.S. Anne — call quest('ss_ticket') first."
             if wait := self._road_wait():
-                return wait
+                return self._park_first(wait)
             for _ in range(14):
                 if self.reader.read_current_map() == CAPTAIN_OFFICE:
                     break

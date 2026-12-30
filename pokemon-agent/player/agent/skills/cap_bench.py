@@ -21,19 +21,50 @@ class CapBenchMixin:
         return next(((town, gym) for town, gym, leader, _b in GYMS.values() if leader == who), (PLATEAU_CENTER, None))
 
     def _at_boss(self) -> bool:
-        """Is the boss next, with nothing to train first, and is this his town?"""
-        from knowledge.map_graph import nearest_of_kind, node_for
+        """Is the boss next, with nothing to train first and his gym's trainers beaten, and is this his town?"""
         party = self.reader.read_party()
         if house_rules.road_wait(self.ltm, party) or house_rules.train_first(self.ltm, party):
             return False
         town, gym = self._boss_place()
         here = tuple(self.reader.read_current_map())
-        if here != gym and not self._way_open(gym):
+        if here != gym and not self._way_open(gym) or self._gym_pupils():
             return False
+        return self._in_boss_town()
+
+    def _in_boss_town(self) -> bool:
+        """In the next boss's town, his gym, or the town's Pokémon Center?"""
+        from knowledge.map_graph import nearest_of_kind, node_for
+        town, gym = self._boss_place()
+        here = tuple(self.reader.read_current_map())
         if here in (town, gym):
             return True
         near = nearest_of_kind(node_for(*town, 0, 0), ("pokecenter",))
         return bool(near) and tuple(near[0]) == here
+
+    def _gym_pupils(self) -> list:
+        """The trainers of the next boss's gym who come before him: unbeaten, and somebody in the team can still use the experience. [] once they could not be reached."""
+        from knowledge.objectives import GYM_MAPS
+        from knowledge.sweeps import GYM_TRAINER_FLAGS
+        if not self._pc_bench_on():
+            return []
+        gym = self._boss_place()[1]
+        if gym not in GYM_MAPS or self._gym_order_told == gym:
+            return []
+        top = house_rules.cap(self.ltm)[0]
+        if not any(p.level < top and not cap_plan.near(p.level, top) and not house_rules.is_helper(p) for p in self.reader.read_party()):
+            return []
+        return [f for f in GYM_TRAINER_FLAGS[GYM_MAPS.index(gym)] if not self.reader.read_flag(f)]
+
+    def _count_pupils(self) -> None:
+        """Tell the rules how many of them are left, while we are in the town."""
+        try:
+            house_rules.set_pupils(len(self._gym_pupils()) if self._pc_bench_on() and self._in_boss_town() else 0)
+        except Exception:
+            log_once("cap_bench.count_pupils", "cap_bench: could not count the gym's trainers (the prompt does not name them)")
+            house_rules.set_pupils(0)
+
+    def _hurt_before_leader(self) -> bool:
+        return self._pc_bench_on() and not self._gym_pupils() and self._party_needs_heal()
 
     def _way_open(self, gym) -> bool:
         """Vermilion's and Celadon's gyms stand behind a Cut tree: without Cut in the party the boss is not next yet."""
@@ -52,6 +83,13 @@ class CapBenchMixin:
         except Exception:
             log_once("cap_bench.to_park", "cap_bench: could not tell who should wait in the PC (nobody is moved)")
             return []
+
+    def _park_first(self, wait: str) -> str:
+        """Training comes first (`wait` says how): take who is at the cap to the PC right now, then say it."""
+        if not self._to_park():
+            return wait
+        out = self._heal()
+        return f"{out} {wait}" if self.reader.detect_context() != GameContext.IN_BATTLE else out
 
     def _wanted_back(self, gym=None) -> list:
         """Who should come out of the PC, the most wanted first. `gym`: the boss is next (his gym's map, or the League's)."""
@@ -144,7 +182,7 @@ class CapBenchMixin:
 
     def _team_gap(self) -> bool:
         """Is somebody still in the PC who should be in the team for the boss?"""
-        return self._pc_bench_on() and bool(self._wanted_back(self._boss_place()[1] or PLATEAU_CENTER))
+        return self._pc_bench_on() and not self._gym_pupils() and bool(self._wanted_back(self._boss_place()[1] or PLATEAU_CENTER))
 
     # ── the rival on the S.S. Anne ───────────────────────────────────────────────
     def _road_tiles(self, here) -> set:
