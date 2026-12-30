@@ -446,3 +446,85 @@ def test_the_strongest_against_the_rival_leads_when_he_is_next(tmp_path):
     f._cap_rest()
     f._road_lead()
     assert picked == ["Sableye"]
+
+
+# ── a run that is closed in the middle of a battle and resumed (2026-12-31: the kept moment was gone, Ivysaur stayed L25 and went on to Lt. Surge) ─────────────────────
+
+class Resumed(Watch):
+    """The emulator with real files: a state is the levels, the PC and the screen."""
+    def __init__(self, run, levels, screen=GameContext.OVERWORLD, box=()):
+        run.mkdir(parents=True, exist_ok=True)
+        super().__init__(run)
+        self.now, self.pc, self._cap_searched, self._shift_offered, self._fled_from = screen, list(box), False, False, None
+        for p, lv in zip(self.six, levels):
+            p.level = lv
+        self.ltm.data.update(gyms_beaten=["Brock", "Misty"], main_team=[p.personality for p in party()])
+        self.reader.detect_context = lambda: self.now
+        self.reader.read_boxes = lambda: self.pc
+        self.mgba.read32 = lambda _a: 8
+
+    def _road_boss(self):
+        pass
+
+    def save(self, path):
+        import json
+        from pathlib import Path
+        Path(path).write_text(json.dumps([[p.level for p in self.six], self.now.name, self.pc]))
+        return True
+
+    def load(self, path):
+        import json
+        from pathlib import Path
+        levels, screen, self.pc = json.loads(Path(path).read_text())
+        for p, lv in zip(self.six, levels):
+            p.level = lv
+        self.now = GameContext[screen]
+        return True
+
+
+def closed_in_a_battle(tmp_path):
+    first = Resumed(tmp_path / "runs" / "1", [24, 9, 6, 22, 9, 20])
+    first._cap_watch()                                                     # on the field: kept
+    end = tmp_path / "runs" / "1" / "checkpoints" / "final_interrupted_00039.ss1"
+    end.parent.mkdir()
+    first.now = GameContext.IN_BATTLE
+    first.save(end)
+    return end
+
+
+def test_a_battle_is_taken_back_also_after_the_run_was_closed_in_it(tmp_path):
+    end = closed_in_a_battle(tmp_path)
+    second = Resumed(tmp_path / "runs" / "2", [25, 9, 6, 22, 9, 20], GameContext.IN_BATTLE)
+    second._cap_adopt(end, tmp_path / "runs" / "2")
+    assert second._cap_watch().startswith("LEVEL CAP") and second.six[0].level == 24 and second.now == GameContext.OVERWORLD
+
+
+def test_a_run_that_is_over_the_cap_already_finds_the_last_good_moment(tmp_path):
+    import json
+    closed_in_a_battle(tmp_path)
+    spoiled = Resumed(tmp_path / "runs" / "2", [25, 9, 6, 22, 9, 20])      # a version without the kept moment went on, and saved
+    late = tmp_path / "runs" / "2" / "checkpoints" / "final_interrupted_00003.ss1"
+    late.parent.mkdir()
+    spoiled.save(late)
+    late.with_name(late.name + ".ltm.json").write_text(json.dumps(spoiled.ltm.data))
+    third = Resumed(tmp_path / "runs" / "3", [25, 9, 6, 22, 9, 20], GameContext.IN_BATTLE)
+    third.opponent = 416                                                   # closed in Lt. Surge's own battle, where the cap is not watched
+    assert third._over_cap() == [] and third._cap_adopt(late, tmp_path / "runs" / "3").startswith("LEVEL CAP")
+    assert third.six[0].level == 24 and third.now == GameContext.OVERWORLD
+    assert third._cap_watch() == "" and not (tmp_path / "runs" / "3" / "cap_search.ss1").exists()
+
+
+def test_another_game_or_other_badges_are_no_way_back(tmp_path):
+    closed_in_a_battle(tmp_path)
+    other = Resumed(tmp_path / "runs" / "2", [25, 9, 6, 22, 9, 20])
+    other.ltm.data["main_team"] = [7, 8, 9]
+    assert "no earlier moment" in other._cap_watch() and other.six[0].level == 25
+
+
+def test_a_kept_moment_later_than_the_resumed_state_is_not_taken_over(tmp_path):
+    import os
+    end = closed_in_a_battle(tmp_path)
+    os.utime(end, (1, 1))
+    second = Resumed(tmp_path / "runs" / "2", [24, 9, 6, 22, 9, 20], GameContext.IN_BATTLE)
+    second._cap_adopt(end, tmp_path / "runs" / "2")
+    assert second._cap_safe == {}

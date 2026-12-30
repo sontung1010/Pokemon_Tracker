@@ -62,9 +62,23 @@ def _healthy_roster(reader) -> str:
     from knowledge.house_rules import rests
     party = reader.read_party()
     up = [(i, p) for i, p in enumerate(party) if can_battle(p) and p.species_name]
-    alive = [f"{i + 1}:{p.species_name} (L{p.level}, HP {p.current_hp}/{p.max_hp}; knows {', '.join(m for m, q in zip(p.move_names, p.pp) if m and q) or 'nothing with PP'})"
-             for i, p in ([(i, p) for i, p in up if not rests(p)] or up)]
-    return ", ".join(alive) or "none"
+    slots = [(i, p) for i, p in up if not rests(p)] or up
+    said, best = _against(reader, slots)
+    alive = [f"{i + 1}:{p.species_name} (L{p.level}, HP {p.current_hp}/{p.max_hp}; knows {', '.join(m for m, q in zip(p.move_names, p.pp) if m and q) or 'nothing with PP'}"
+             + ")" + (f" vs the foe: {said[i]}" if i in said else "") for i, p in slots]
+    return (", ".join(alive) or "none") + (f". {best}" if best else "")
+
+
+def _against(reader, slots) -> tuple:
+    """knowledge.matchup.replacements for the foe that is out now; ({}, '') when it cannot be read or is down too."""
+    from knowledge.matchup import Foe, replacements
+    try:
+        foe = reader.read_enemy_lead()
+        if foe is None or foe.current_hp <= 0 or not foe.species_name:
+            return {}, ""
+        return replacements(slots, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()))
+    except Exception:
+        return {}, ""
 
 
 class MenuDriver:

@@ -1,6 +1,8 @@
 """The level cap where the player cannot simply run: trainer battles. Go round trainers when the team is nearly at the cap, keep the ones at the cap
 out of the front slot and out of the fight, and take a battle back as soon as it lifted somebody over the cap."""
 import copy
+import json
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -10,9 +12,11 @@ from game.memory_reader import active_slot
 from game.state import GameContext, can_battle
 from knowledge import cap_plan, house_rules
 from knowledge.data.rom_extra import SHIP_RIVAL
+from memory.atomic import atomic_write_json
 
 FLAG_GOT_HM01, VAR_STARTER = 0x237, 0x4031
 RIVAL_BY_STARTER = {0: 428, 1: 427, 2: 426}             # the player's Bulbasaur / Squirtle / Charmander -> the ship's rival with the one that beats it
+SEARCH_RUNS = 6                 # earlier runs looked through for a moment with nobody over the cap
 ROOMY_AFTER = 3                 # reloads of the last safe point before the older one, with more room, is used
 
 
@@ -146,13 +150,88 @@ class CapWatchMixin:
         if not house_rules.level_rule():
             return []
         top, who = house_rules.cap(self.ltm)
-        over = [p for p in self._main_party() if p.level > top]
+        over = [p for p in house_rules.whole(self._main_party()) if p.level > top]          # one in the PC counts too
         return over if over and self._capped() and not self._boss_just_fell(who) else []
 
     def _boss_just_fell(self, who: str) -> bool:
         """The boss is beaten but the badge (and with it the new cap) is not booked yet."""
         last = self.mgba.read16(Addr.TRAINER_OPPONENT)
         return last in (cap_plan.LEADER_IDS.get(who), *cap_plan.CHAMPION_IDS) and self.reader.read_flag(cap_plan.TRAINER_FLAG_START + last)
+
+    def _cap_keep(self, state: Path, journal: dict) -> None:
+        """Remember the journal of a kept moment, also on disk: a run that is resumed in the middle of a battle needs the moment before it (2026-12-31: without it Ivysaur stayed L25)."""
+        self._cap_safe[state] = copy.deepcopy(journal)
+        try:
+            atomic_write_json(state.with_suffix(".ltm.json"), journal)
+        except Exception:
+            log_once("cap_watch.keep", "cap_watch: could not write the journal of the kept moment (a resumed run will look for another one)")
+
+    def _cap_adopt(self, resumed: Path, run_dir: Path) -> str:
+        """The run goes on from `resumed`: take over that run's kept moments, unless they are later than where it goes on. A run that kept none and has somebody over the cap went on after it
+        should have gone back: go back now, also out of the boss's battle. The note, or ''."""
+        if not house_rules.level_rule():
+            return ""
+        try:
+            for name in ("cap_safe.ss1", "cap_roomy.ss1"):
+                old = resumed.parent.parent / name
+                if old.is_file() and old.stat().st_mtime <= resumed.stat().st_mtime and (journal := self._journal_of(old)):
+                    shutil.copy2(old, run_dir / name)
+                    self._cap_keep(run_dir / name, journal)
+        except Exception:
+            log_once("cap_watch.adopt", "cap_watch: could not take over the kept moments of the resumed run")
+        safe = run_dir / "cap_safe.ss1"
+        if safe in self._cap_safe or self._boss_just_fell(house_rules.cap(self.ltm)[1]):
+            return ""
+        self._read_away()
+        over = [p for p in house_rules.whole(self._main_party()) if p.level > house_rules.cap(self.ltm)[0]]
+        return self._cap_back(over, safe) if over and self._cap_search(safe) else ""
+
+    @staticmethod
+    def _journal_of(state: Path) -> dict | None:
+        """The journal kept with a state; for a cap_*.ss1 of an older version that of the run's nearest checkpoint."""
+        own = [state.with_suffix(".ltm.json"), Path(f"{state}.ltm.json")]
+        near = sorted((state.parent / "checkpoints").glob("*.ltm.json"), key=lambda p: abs(p.stat().st_mtime - state.stat().st_mtime))
+        path = next((p for p in [*own, *near] if p.is_file()), None)
+        try:
+            return json.loads(path.read_text(encoding="utf-8")) if path else None
+        except ValueError:
+            return None
+
+    def _cap_search(self, safe: Path) -> bool:
+        """Nothing kept in this run, and somebody is over the cap: look through this run and the ones before it for the newest moment of the same game, with the same badges, on the field and with
+        nobody over the cap. Found: it becomes this run's kept moment. Looked for once."""
+        if self._cap_searched:
+            return False
+        self._cap_searched = True
+        here = safe.with_name("cap_search.ss1")
+        top, team = house_rules.cap(self.ltm)[0], set(self.ltm.data.get("main_team") or [])
+        if not team or not self.mgba.save_state_file(str(here)):
+            return False
+        found = None
+        try:
+            runs = sorted((d for d in safe.parent.parent.iterdir() if d.is_dir() and d.name <= safe.parent.name), reverse=True)[:SEARCH_RUNS]
+            for run in runs:
+                for state in sorted((f for f in [*run.glob("cap_*.ss1"), *run.glob("checkpoints/*.ss1")] if f != here), key=lambda f: f.stat().st_mtime, reverse=True):
+                    journal = self._journal_of(state)
+                    if not journal or set(journal.get("main_team") or []) != team or journal.get("gyms_beaten") != self.ltm.data.get("gyms_beaten") or not self.mgba.load_state_file(str(state)):
+                        continue
+                    self.reader.reset_caches()
+                    six = {p.personality: p.level for p in self.reader.read_party()} | {m["personality"]: m["level"] for m in self.reader.read_boxes()}
+                    if self.reader.detect_context() == GameContext.OVERWORLD and team <= set(six) and all(six[i] <= top for i in team):
+                        found = state, journal
+                        break
+                if found:
+                    break
+        finally:
+            self.mgba.load_state_file(str(here))
+            self.reader.reset_caches()
+            here.unlink(missing_ok=True)
+        if not found:
+            return False
+        if found[0] != safe:
+            shutil.copy2(found[0], safe)
+        self._cap_keep(safe, found[1])
+        return True
 
     def _cap_watch(self) -> str:
         """Called before every decision. On the field, with nobody over the cap: remember this moment. With somebody over it, wherever that is: go back to the last such moment and
@@ -169,13 +248,18 @@ class CapWatchMixin:
                 return ""
             self._road_boss()
             team = self._main_party()
-            if all(p.level <= top for p in team) and any(can_battle(p) for p in team) and self.mgba.save_state_file(str(safe)):
-                self._cap_safe[safe] = copy.deepcopy(self.ltm.data)
+            if all(p.level <= top for p in house_rules.whole(team)) and any(can_battle(p) for p in team) and self.mgba.save_state_file(str(safe)):
+                self._cap_keep(safe, self.ltm.data)
                 if not any(cap_plan.near(p.level, top) for p in team) and self.mgba.save_state_file(str(roomy)):
-                    self._cap_safe[roomy] = copy.deepcopy(self.ltm.data)
+                    self._cap_keep(roomy, self.ltm.data)
             return ""
-        if not field and safe not in self._cap_safe:
+        if safe not in self._cap_safe and not self._cap_search(safe) and not field:
             return ""
+        return self._cap_back(over, safe)
+
+    def _cap_back(self, over: list, safe: Path) -> str:
+        """Load the kept moment, with its journal. What happened, for the log."""
+        top, roomy = house_rules.cap(self.ltm)[0], safe.with_name("cap_roomy.ss1")
         self._cap_reloads += 1
         back = roomy if self._cap_reloads % ROOMY_AFTER == 0 and roomy in self._cap_safe else safe
         names = ", ".join(f"{p.species_name} L{p.level}" for p in over)

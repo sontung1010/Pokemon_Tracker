@@ -78,3 +78,35 @@ def test_outside_a_battle_and_on_a_bad_read_it_is_silent(reader):
 def test_the_replacements_are_listed_with_their_moves(reader):
     from game.menu import _healthy_roster
     assert "2:Sableye (L8, HP 28/28; knows Leer, Scratch, Foresight)" in _healthy_roster(reader)
+
+
+# ── the choice after a faint (2026-12-31: "Peck is super effective against Pidgeotto", and a L7 was sent in) ──────────────────────────────────────────────────────
+
+def _bench():
+    from types import SimpleNamespace as NS
+
+    def mon(name, sid, level, hp, full, *moves):
+        return NS(species_name=name, species_id=sid, nickname="", level=level, current_hp=hp, max_hp=full, move_names=list(moves), pp=[10] * len(moves), status="", stats=(), personality=sid, is_egg=False)
+    return [mon("Cubone", 104, 9, 0, 30, "Bone Club"), mon("Wingull", 278, 21, 54, 54, "Water Gun", "Wing Attack"), mon("Goldeen", 118, 7, 24, 24, "Peck", "Water Pulse"),
+            mon("Sableye", 302, 20, 49, 56, "Scratch", "Night Shade")]
+
+
+def _against_foe(name, species, level, moves):
+    from types import SimpleNamespace as NS
+    from game.menu import _healthy_roster
+    return _healthy_roster(NS(read_party=_bench, read_enemy_lead=lambda: NS(species_name=name, species_id=species, level=level, current_hp=50, max_hp=54),
+                              read_foe_battler=lambda: {"moves": moves, "speed": 0, "attack": 0, "sp_attack": 0, "ability": 0}))
+
+
+def test_the_choice_after_a_faint_shows_the_types_and_names_the_best():
+    text = _against_foe("Pidgeotto", 17, 19, ("Gust", "Quick Attack"))
+    assert "3:Goldeen (L7" in text and "Water Pulse ×1, takes ×1" in text and "Cubone" not in text
+    assert "BEST AGAINST Pidgeotto L19 [Normal/Flying]" in text and "switch_pokemon('3')" not in text
+    fire = _against_foe("Charmeleon", 5, 20, ("Ember", "Scratch"))
+    assert "Water Gun ×2, takes ×1" in fire and "BEST AGAINST Charmeleon L20 [Fire]" in fire and "switch_pokemon('3')" not in fire          # a L7 with a ×2 move is not the answer
+
+
+def test_without_a_foe_to_read_the_list_is_the_plain_one():
+    from types import SimpleNamespace as NS
+    from game.menu import _healthy_roster
+    assert "BEST" not in _healthy_roster(NS(read_party=_bench)) and "vs the foe" not in _healthy_roster(NS(read_party=_bench, read_enemy_lead=lambda: None))

@@ -1125,6 +1125,9 @@ def main():
                     start_from_save=START_FROM_SAVE, use_vision=USE_VISION,
                     temperature=TEMPERATURE, started=time.strftime("%Y-%m-%d %H:%M:%S"))
     console.print(f"[cyan]Run log: {rlog.dir}[/]")
+    if resume:
+        if undone := rt.client._cap_adopt(Path(resume), rlog.dir):
+            console.print(f"[yellow]{undone}[/]")
     if house_rules._on("DASHBOARD"):
         from game.dashboard_feed import attach
         attach(rt.mgba, rt.ltm, rt.client, rlog.dir, MODEL_NAME, next_step)

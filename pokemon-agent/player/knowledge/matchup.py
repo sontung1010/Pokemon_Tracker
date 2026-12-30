@@ -185,6 +185,49 @@ def roster(party, active_species: int, foe_name: str = "", foe_level: int = 0, f
     return _header(foe) + " (FAINTED ones cannot be switched in): " + " · ".join(bits)
 
 
+def _duel(mon, foe: Foe) -> tuple:
+    """(the share of the foe's present HP `mon` takes before it is down, the share of its own HP left when it wins). An estimate from species, level and moves (training_order.hits);
+    whoever comes in after a faint is not hit on the way in."""
+    from game.constants import SPECIES_NAMES
+    from knowledge.training_order import TURNS, hits
+    species = next((i for i, n in SPECIES_NAMES.items() if n.upper() == foe.name.upper()), 0)
+    known = {m for m, pp in zip(mon.move_names or [], mon.pp or []) if m and pp > 0 and m not in SUICIDE_MOVES}
+    try:
+        deal, take, _first, _bulk = hits(mon.species_id, known, mon.level, species, foe.level, tuple(m for m in foe.moves if m))
+    except KeyError:
+        return 0.0, 0.0
+    mine, theirs, fast = mon.current_hp / mon.max_hp, foe.hp_frac or 1.0, _outspeeds(mon, foe)
+    if ABILITY_IMMUNITY.get(foe.ability) and best_attack(mon, foe.types, foe.level, foe.ability)[1] == 0:
+        deal = 0.0
+    need = -int(-theirs // deal) if deal > 0 else TURNS + 1
+    last = -int(-mine // take) if take > 0 else TURNS
+    turns = min(TURNS, last if fast else last - 1)
+    if need <= turns:
+        return 1.0, max(0.0, mine - take * (need - 1 if fast else need))
+    return min(1.0, turns * deal / theirs), 0.0
+
+
+def replacements(slots, foe: Foe) -> tuple[dict, str]:
+    """For the choice after a faint: ({slot: its best move against the foe, how hard the foe hits it, who is faster}, which one is best and why). `slots`: [(slot, mon), …] that may be sent in.
+    The model guessed here ("Peck is super effective against Pidgeotto") and sent in a L7 (2026-12-31)."""
+    if not foe.types or not foe.level:
+        return {}, ""
+    said, ranked = {}, []
+    for i, p in slots:
+        move, mult = best_attack(p, foe.types, foe.level, foe.ability)
+        fast = _outspeeds(p, foe)
+        said[i] = ((f"{move} {_fmt(mult)}" if move else "no attack") + f", takes {_fmt(foe_pressure(foe.types, p, foe.moves))}" + ("" if fast is None else ", outspeeds" if fast else ", outsped"))
+        ranked.append((_duel(p, foe) if move else (0.0, 0.0), p.current_hp / max(1, p.max_hp), i, p))
+    if len(ranked) < 2:
+        return said, ""
+    (part, left), _hp, i, p = max(ranked, key=lambda r: (r[0], r[1]))
+    if part <= 0:
+        return said, ""
+    how = f"should beat it with about {left:.0%} HP left" if left > 0 else f"should take about {part:.0%} of its HP"
+    inner = "/".join(_type_label(t) for t in foe.types)
+    return said, f"BEST AGAINST {foe.name.title()} L{foe.level} [{inner}] (computed): switch_pokemon('{i + 1}') = {label(p)} L{p.level}, {how}"
+
+
 def better_matchup(party, active_species: int, foe_name: str = "", foe_level: int = 0, foe: Foe | None = None, active_i: int | None = None) -> str:
     """A switch suggestion, or '' — only when the active mon is badly placed (its best attack is resisted/useless, or the
     foe hits it super effectively) AND a healthy teammate hits better and takes less. Never for a marginal gain

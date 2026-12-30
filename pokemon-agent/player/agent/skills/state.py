@@ -94,6 +94,7 @@ class SkillState:
     _cap_safe = lazy(dict)       # {state file: the journal at that moment} for the level cap (agent/skills/cap_watch.py)
     _leader_ready = False        # the gym quest has just put the team right (whole and healed) for the Leader
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
+    _cap_searched = False        # earlier runs were looked through for a moment with nobody over the cap
     _cap_reloads = 0             # battles taken back because somebody went over the cap
     _cap_told = lazy(set)        # (foe, own Pokémon) pairs the cap warning was already given for
     _fled_from = None        # the wild Pokémon we last tried to run from (house_rules)
