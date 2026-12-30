@@ -276,7 +276,7 @@ class OverworldMixin:
 
     def _healer_kinds(self):
         from knowledge.map_graph import HEAL_KINDS
-        return HEAL_KINDS if self._home_heals() and not self.nuzlocke else ("pokecenter",)   # a Nuzlocke buries its dead at a Center's PC, which Mom's house lacks
+        return HEAL_KINDS if self._home_heals() and not self.nuzlocke and not self._to_park() else ("pokecenter",)   # a Nuzlocke buries its dead at a Center's PC, which Mom's house lacks
 
     def _dead_in_party(self) -> list:
         return self.nuzlocke.dead_in(self.reader.read_party()) if self.nuzlocke else []
@@ -381,7 +381,7 @@ class OverworldMixin:
             sealed = False                                   # a half-loaded screen: not the League
         if sealed:
             return self._league_heal()                       # sealed in: no Center, so the Bag's cures count too (a status is not "full HP and PP")
-        if not force and not self._party_needs_heal() and not self._dead_in_party():
+        if not force and not self._party_needs_heal() and not self._dead_in_party() and not self._to_park():
             return "Party is already at full HP and PP — no need to heal."
         # Inside Victory Road no Center is reachable (the way out south needs Surf over Route 23, the way on is the puzzle itself): a go_to from there only
         # wandered the cave pushing boulders out of place (chain run 8). Heal from the Bag and push on.
@@ -456,7 +456,8 @@ class OverworldMixin:
                 self._advance_after_heal()
                 from agent import events
                 events.emit("heal", "party healed at the Pokémon Center")
-                return "Healed the party to full HP at the Pokémon Center." + buried
+                team = self._team_at_pc()
+                return "Healed the party to full HP at the Pokémon Center." + buried + (f" {team}" if team else "")
             settle = getattr(self.mgba, "wait_until_idle", None)
             if settle is not None and not settle(max_frames=90) and waits < 2:
                 waits += 1               # an animation is playing (the jingle, the balls): a key would be dropped

@@ -6,7 +6,7 @@
 > deeper documentation is in [docs/](docs/README.md), with the Gen III data structures, the RAM map and game strategy in [docs/reference/](docs/reference/).
 
 **The user's rules come first.** `../rules.md` (rules) and `../experience.md` (tips) are the user's own files: the agent reads them before every decision. `knowledge/house_rules.py` holds the switches
-that enforce the rules in code (`.env`: LOCK_TEAM, DEX_CATCH, BATTLE_ITEMS, LEVEL_CAP, NO_PACING, POST_GAME). Around it: `knowledge/cap_plan.py` + `agent/skills/cap_watch.py` (never over the level cap: who stays out of a fight, a battle taken back at once, the ship's rival waits until the others can beat him),
+that enforce the rules in code (`.env`: LOCK_TEAM, DEX_CATCH, BATTLE_ITEMS, LEVEL_CAP, NO_PACING, POST_GAME). Around it: `knowledge/cap_plan.py` + `agent/skills/cap_watch.py` (never over the level cap: who stays out of a fight, a battle taken back at once, the ship's rival waits until the others can beat him) + `agent/skills/cap_bench.py` (who is at the cap waits in the PC while the others train: put away by heal() or on any visit to a Center, fetched before the boss),
 `knowledge/hm_policy.py` + `agent/skills/hm_helper.py` (HM moves), `knowledge/training_order.py`, `knowledge/thrift.py` (money), `knowledge/locked_team_prompt.py`, `game/dashboard_feed.py` (the window in `../dashboard`).
 
 ---

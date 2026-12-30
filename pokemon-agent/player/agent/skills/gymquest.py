@@ -34,6 +34,11 @@ class GymQuestMixin:
             return wait
         for _ in range(12):
             here = tuple(self.reader.read_current_map())
+            if here in (town, gym) and self._team_gap() and (here == gym or self._way_open(gym)):          # somebody waited in the PC at the level cap: now it is wanted
+                back = self._complete_team()
+                if self.reader.detect_context() == GameContext.IN_BATTLE or self._team_gap():
+                    return f"{leader} is fought with the whole team, and fetching it from the PC did not work yet: {back} Call {call} again."
+                continue
             if here == gym:
                 break
             # In the town: this quest's OWN gym by map, never the "Gym" waypoint — that one means the next gym owed in badge order, so quest('blaine') with Sabrina still owed

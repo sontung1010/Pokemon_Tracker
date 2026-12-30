@@ -350,7 +350,11 @@ class NavMixin:
         door = self._doorway_that_works((tx, ty))
         if door != (tx, ty):
             return f"({tx},{ty}) is part of a doorway but does nothing; its working tile is ({door[0]},{door[1]}). {self._walk_to(*door)}"
-        return self._with_reason(self._walk_to(tx, ty), (tx, ty))
+        gate = self._road_tiles(self.reader.read_current_map())
+        out = "" if (tx, ty) in gate else self._walk_to(tx, ty)
+        if gate and (not out or out.startswith("No walkable path")):
+            return self._road_wait()
+        return self._with_reason(out, (tx, ty))
 
     def _balls_seen(self) -> set:
         try:
@@ -430,6 +434,7 @@ class NavMixin:
             if self._advance_to_control(tries=12) == GameContext.IN_BATTLE:
                 return f"A battle started before walking (at {self.reader.read_player_pos()})."
         start_map = self.reader.read_current_map()
+        gate = self._road_tiles(start_map)      # the rival who has to wait
         warps = set(self.tilemap.read_warps())
         blocked: set[tuple[int, int]] = set()   # tiles a step failed to enter
         saw_path = False                        # ever found a route this call?
@@ -490,6 +495,8 @@ class NavMixin:
             avoid = self._walk_avoid or ()      # tiles a caller must not step on by accident (a gym's teleport pads)
             if isinstance(avoid, dict):         # {map: tiles}: only this map's (Silph Co.'s boss trigger tiles are on two floors)
                 avoid = avoid.get(tuple(start_map), ())
+            if gate:
+                avoid = {*avoid, *gate}
             from knowledge.data.puzzle_tiles import PUZZLE_TILES as _PT
             on_puzzle_map = start_map in _PT       # barrier maps: a wall goal is really blocked
             boulders = self._boulders_seen()       # a boulder ON the goal is not the goal: it has to be pushed off first (the solver below), never bumped
@@ -1987,6 +1994,9 @@ class NavMixin:
         if (block := self._level_cap_block()):
             return block
         from knowledge.hm_policy import CUT_GYMS
+        if self._team_gap() and self._boss_place()[1] == tuple(cur):          # somebody still waits in the PC: the gym quest fetches it and comes back
+            from agent.skills.gymquest import GYMS
+            return self._get_gym(next(k for k, g in GYMS.items() if g[1] == tuple(cur)))
         if tuple(cur) not in CUT_GYMS and (first := self._full_team_first("The Leader")):
             return first
         approach = GYM_LEADER_APPROACH.get(cur)

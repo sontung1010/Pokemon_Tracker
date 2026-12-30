@@ -68,6 +68,8 @@ class HMHelperMixin:
     def _helper_home(self, party, mine) -> str:
         main = set(self.ltm.data.get("main_team") or [])
         away = [m for m in self.reader.read_boxes() if m["personality"] in main]
+        if house_rules.level_rule():                             # who is at the cap stays there until the boss (cap_bench)
+            away = [m for m in away if m["level"] < house_rules.cap(self.ltm)[0]]
         if not mine and not away:
             return "The main team is complete, no HM helper is with you."
         if not away:

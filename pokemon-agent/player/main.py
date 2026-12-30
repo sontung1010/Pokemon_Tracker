@@ -514,7 +514,7 @@ def _record_battle(s: dict, run: "_RunState", reader: LeafGreenReader,
             from knowledge.map_graph import MAP_KIND
             here = tuple(s["map"])
             if MAP_KIND.get(here) == "gym":
-                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in reader.read_party())
+                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in house_rules.whole(reader.read_party()))
                 boss, lost = house_rules.cap(ltm)[1], ltm.data.setdefault("boss_losses", {})
                 lost[boss] = lost.get(boss, 0) + 1
         except Exception:
@@ -901,6 +901,9 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
             if house_rules.level_rule():                     # the level cap (agent/skills/cap_watch.py)
                 if undone := client._cap_watch():
                     events.emit("note", undone)
+                if note := client._team_at_pc():             # in a Pokémon Center: who is at the cap waits in the PC
+                    events.emit("note", note)
+                    state.party = reader.read_party()
                 if client._cap_lead():
                     state.party = reader.read_party()
 

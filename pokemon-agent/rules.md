@@ -8,7 +8,7 @@
 # Code cũng tự thêm vào cuối danh sách này các con số hiện tại: trần level, thứ tự ưu tiên train cho boss tiếp theo, số loài đã bắt, món đồ lấy được ngay.
 
 # --- Đội hình ---  [CODE]
-- TEAM: fight with the six Pokémon in the party, from the start to the end. Never swap them out (only an HM helper may take one place for a while), never give a nickname.
+- TEAM: fight with the six Pokémon in the party, from the start to the end. Never swap them out (two exceptions: an HM helper may take one place for a while, and who is at the level cap waits in the PC until the boss; the code does that by itself), never give a nickname.
 # Không có luật bắt hết Pokémon. Chỉ tiện đường gặp loài mới thì bắt, đủ 50 loài là thôi: game đòi 40 loài mới cho Amulet Coin, 50 loài mới cho Exp. Share.
 # Không muốn bắt con nào (và chấp nhận không có hai món đó): đặt DEX_CATCH=false trong player/.env, rồi xóa dòng dưới.
 - POKÉDEX: completing it is NOT a goal. Catch a new species only when you meet it on your way, until 50 are caught. Never travel to look for one. SHINY or LEGENDARY: always catch it, it goes to the PC.

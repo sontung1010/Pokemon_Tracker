@@ -19,6 +19,7 @@ _main: set = set()                                  # the player's six, by perso
 _wanted = ""                                       # the HM move a helper is still to be caught for
 _caught = 0                                         # set by block()
 _resting: set = set()                               # personality values of the Pokémon one more beaten foe takes over the cap (agent/skills/cap_watch.py)
+_away: list = []                                    # the main six that wait in the PC now (agent/skills/cap_bench.py)
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
 ROAD_LEVELS = 30                                    # levels the team gains together before the rival on the way to the next gym is fought in any case: the estimate may be wrong
 ROAD_RETRY = 6                                      # and after a battle with him that came to nothing
@@ -63,7 +64,9 @@ def gym_run(ltm, party) -> bool:
     from knowledge.cap_plan import gym_run as ready
     if road_wait(ltm, party):                         # somebody stands in between, and those who may still fight are not ready for him: no way round trainers
         return False
-    return ready([p.level for p in party if not is_helper(p)], cap(ltm)[0])
+    if benches() and train_first(ltm, party):              # who is at the cap waits in the PC: the others still train after a loss
+        return False
+    return ready([p.level for p in whole(party) if not is_helper(p)], cap(ltm)[0])
 
 
 def swaps_locked() -> bool:
@@ -87,6 +90,22 @@ def set_resting(ids) -> None:
 def rests(mon) -> bool:
     """Must this one stay out of the fight? One more beaten foe would take it over the level cap, and a share is enough: whoever was sent in against a foe gets one."""
     return getattr(mon, "personality", None) in _resting
+
+
+def set_away(mons) -> None:
+    global _away
+    _away = list(mons)
+
+
+def benches() -> bool:
+    """Can one at the cap wait in the PC (a locked, full team)? Then the others go on training after a loss."""
+    return level_rule() and swaps_locked() and bool(_main)
+
+
+def whole(party) -> list:
+    """The party and those of the six that wait in the PC: a level total must not drop because somebody was put away."""
+    here = {getattr(p, "personality", None) for p in party}
+    return [*party, *(p for p in _away if p.personality not in here)]
 
 
 def next_boss(ltm) -> str:
@@ -165,7 +184,7 @@ def training(ltm, party) -> list:
 
 def road_again(ltm, party) -> None:
     """The battle with that rival was lost, or won only with one who went over the cap: not again before the team has gained ROAD_RETRY levels, whatever the estimate says."""
-    ltm.data["road_need"] = sum(p.level for p in party if not is_helper(p)) + ROAD_RETRY
+    ltm.data["road_need"] = sum(p.level for p in whole(party) if not is_helper(p)) + ROAD_RETRY
 
 
 def road_wait(ltm, party) -> str:
@@ -176,7 +195,7 @@ def road_wait(ltm, party) -> str:
     if not who or not level_rule() or not party:
         return ""
     top = cap(ltm)[0]
-    six = [p for p in party if not is_helper(p)]
+    six = [p for p in whole(party) if not is_helper(p)]
     ranked = training(ltm, party)
     now = trainee(ranked, top)
     levels = sum(p.level for p in six)
@@ -198,13 +217,13 @@ def train_first(ltm, party) -> str:
     data = getattr(ltm, "data", None) or {}
     top, who = cap(ltm) if level_rule() and party else (0, "")
     lost = (data.get("boss_losses") or {}).get(who, 0)
-    if not lost or who.startswith("Champion") or gym_run(ltm, party):
+    if not lost or who.startswith("Champion") or not benches() and gym_run(ltm, party):
         return ""
     ranked = training(ltm, party)
     now = trainee(ranked, top)
     at = next((v for k, v in (data.get("gym_losses") or {}).items() if GYM_MAP_LEADER.get(tuple(map(int, k.split("/")))) == who), 0)
-    gained = sum(p.level for p in party) - at
-    if now is None or gained >= RETRY_LEVELS * lost or (gained > 0 and can_win(ranked, who)):
+    gained = sum(p.level for p in whole(party)) - at
+    if now is None or gained >= RETRY_LEVELS * lost or (gained > 0 and can_win([*ranked, *(p for p in whole(party) if p not in party)], who)):
         return ""
     goal = win_level(now, who, top)
     return (f"TRAIN FIRST: you lost to {who} and the team is still too weak. {now.species_name} L{now.level} leads and trains"
@@ -253,6 +272,10 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of every battle but {who}'s: one more beaten foe and it is undone." if full else " Everyone is under it."))
         if line := _training_line(ltm, party):
             now.append(line)
+        if wait_pc := [p for p in _away if p.level >= top]:
+            now.append(f"- IN THE PC at the level cap: {', '.join(f'{p.species_name} L{p.level}' for p in wait_pc)}. The code fetches it by itself just before {who}. Play with the others until then.")
+        elif full and swaps_locked() and _main and any(p.level < top for p in party):
+            now.append(f"- heal() at a Pokémon Center also puts {', '.join(full)} into the PC until {who}, so that the others get the experience.")
         if gym_run(ltm, party):
             now.append(f"- NEAR THE CAP: go straight to {who} now. Travel walks round trainers by itself; flee wild battles. The trainers are fought after the badge.")
         if (note := ltm.data.get("cap_note")) and note[0] == top:

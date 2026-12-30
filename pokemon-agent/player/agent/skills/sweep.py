@@ -55,6 +55,10 @@ class SweepMixin(SweepRoutesMixin):
             return (f"Which area? {len(hits)} match {query!r}: {', '.join(hits)}." if hits else f"No area called {query!r}.") + f" Areas: {names}."
         if self.reader.detect_context() != GameContext.OVERWORLD:
             return "Sweeping works from the open field — finish what is on screen first (advance_dialog / close_menus / the battle)."
+        if self._to_park():                          # trainers ahead and somebody at the level cap: into the PC first
+            out = self._heal()
+            if not out.startswith("Healed"):
+                return out
         flag = self.reader.read_flag
         done, skipped, notes = [], set(), []
         pocketed: set = set()                         # targets whose sealed pocket we already tried to enter

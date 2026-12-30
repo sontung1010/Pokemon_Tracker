@@ -2,6 +2,7 @@
 out of the front slot and out of the fight, and take a battle back as soon as it lifted somebody over the cap."""
 import copy
 from pathlib import Path
+from types import SimpleNamespace
 
 from agent.skills.base import log_once
 from game.constants import Addr
@@ -18,6 +19,15 @@ ROOMY_AFTER = 3                 # reloads of the last safe point before the olde
 class CapWatchMixin:
     def _main_party(self, party=None) -> list:
         return [p for p in (party or self.reader.read_party()) if not house_rules.is_helper(p)]
+
+    def _read_away(self) -> list:
+        """The main six that are in the PC now, each with the fields of a party member that the training plan needs. Tells house_rules too."""
+        main = set(self.ltm.data.get("main_team") or [])
+        away = []
+        if main and house_rules.swaps_locked() and main - {p.personality for p in self.reader.read_party()}:
+            away = [SimpleNamespace(**m) for m in self.reader.read_boxes() if m["personality"] in main]
+        house_rules.set_away(away)
+        return away
 
     def _trainer_sight(self, passable) -> list:
         """What walk_to stays out of, if it can, on the run to the gym, best first: every trainer's view, then every view but one (a corridor somebody watches from wall to wall)."""
@@ -79,6 +89,7 @@ class CapWatchMixin:
         if not house_rules.level_rule():
             return house_rules.set_resting(())
         try:
+            self._read_away()
             top, _who = house_rules.cap(self.ltm)
             party, exps = self._main_party(), {}
             for p, e in zip(self.reader.read_party(), self.reader.read_party_exp()):
@@ -121,7 +132,7 @@ class CapWatchMixin:
         if house_rules.cap(self.ltm)[1] == "Lt. Surge" and not self.reader.read_flag(FLAG_GOT_HM01) and not any(self.reader.read_flag(cap_plan.TRAINER_FLAG_START + i) for i in SHIP_RIVAL):
             ahead = SHIP_RIVAL[RIVAL_BY_STARTER.get(self.reader.read_var(VAR_STARTER), 428)][0]
         if ahead and ahead != self.ltm.data.get("road_boss"):
-            self.ltm.data.update(road_from=sum(p.level for p in self._main_party()), road_need=0)
+            self.ltm.data.update(road_from=sum(p.level for p in house_rules.whole(self._main_party())), road_need=0)
         self.ltm.data["road_boss"] = ahead
 
     def _road_wait(self) -> str:

@@ -26,6 +26,7 @@ from knowledge.run_modes import HALL_OF_FAME, NUZLOCKE_HIDDEN, hidden_tools
 from knowledge.places import place_name
 from knowledge.system_prompt import STATUS_HEAD, split_live
 from agent.skills.gamecorner import GameCornerMixin
+from agent.skills.cap_bench import CapBenchMixin
 from agent.skills.cap_watch import CapWatchMixin
 from agent.skills.hm_helper import HMHelperMixin
 from agent.skills.selling import SellMixin
@@ -80,7 +81,7 @@ if TYPE_CHECKING:
     from game.mgba_core import NativeMGBAClient
 
 
-class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixin, SellMixin, LegendBallsMixin, MoveDeleterMixin, LinkPartnerMixin, LeagueMixin, FishingMixin, BikeMixin, TutorMixin, GymQuestMixin, LegendsMixin, NewGameMixin, ServicesMixin, GameCornerMixin, PCMixin, PartyMixin, QuestMixin, LongTailMixin, GiftsMixin, HuntMixin, TrainerTowerMixin, FerryMixin, SeviiMixin, SafariMixin, FossilMixin, GiftNicknameMixin, TradeMixin, FameMixin, RematchMixin, HideoutMixin, ErrandsMixin, TowerMixin, MansionMixin, SilphMixin, VictoryMixin, GymPuzzleMixin, NavMixin, OverworldMixin, BattleMixin, MoveLearnMixin, EvolutionMixin, MenuMixin, FieldItemMixin, HMMixin, TMHMMixin):
+class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixin, CapBenchMixin, SellMixin, LegendBallsMixin, MoveDeleterMixin, LinkPartnerMixin, LeagueMixin, FishingMixin, BikeMixin, TutorMixin, GymQuestMixin, LegendsMixin, NewGameMixin, ServicesMixin, GameCornerMixin, PCMixin, PartyMixin, QuestMixin, LongTailMixin, GiftsMixin, HuntMixin, TrainerTowerMixin, FerryMixin, SeviiMixin, SafariMixin, FossilMixin, GiftNicknameMixin, TradeMixin, FameMixin, RematchMixin, HideoutMixin, ErrandsMixin, TowerMixin, MansionMixin, SilphMixin, VictoryMixin, GymPuzzleMixin, NavMixin, OverworldMixin, BattleMixin, MoveLearnMixin, EvolutionMixin, MenuMixin, FieldItemMixin, HMMixin, TMHMMixin):
 
     def __init__(self, mgba: "NativeMGBAClient", reader: LeafGreenReader, ltm: LongTermMemory):
         self.llm    = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY, max_retries=0)      # agent.llm_retry does the retrying: the SDK's own two on top made LLM_RETRIES=0 send three requests
@@ -717,6 +718,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                 times = max(1, min(int(args.get("times", 1)), 10))
                 # Accept compass synonyms (West→Left, N→Up, …) the model emits.
                 button = normalize_button(args["button"])
+                if wait := self._road_step(button):
+                    return wait
                 # In battle, short taps are dropped during text printing/animations —
                 # the game only accepts input once idle. Use the reliable path so
                 # the model's FIGHT/move/A presses actually register.

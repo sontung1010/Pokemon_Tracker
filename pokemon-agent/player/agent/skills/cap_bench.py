@@ -1,0 +1,166 @@
+"""A Pokémon at the level cap waits in the PC while the others train, and comes back just before the boss: in the PC it gets no experience at all.
+
+At a Pokémon Center the code puts the team right by itself (_team_at_pc): who is at the cap goes in, who is wanted again comes out. The way to a gym leader or the League first leads past the
+PC when somebody still waits there (_complete_team). Where the PC can not take it (nobody else can fight, or nobody else knows its HM move) it stays, and cap_watch keeps it out of the fights."""
+from agent.skills.base import log_once
+from game.state import GameContext
+from knowledge import cap_plan, hm_policy, house_rules
+from knowledge.tmhm import HM_MOVE_NAMES
+
+PLATEAU_CENTER = (13, 0)
+
+
+class CapBenchMixin:
+    def _pc_bench_on(self) -> bool:
+        return house_rules.level_rule() and house_rules.swaps_locked() and not self.nuzlocke and len(self.ltm.data.get("main_team") or []) == 6
+
+    def _boss_place(self) -> tuple:
+        """(town map, gym map) of the next boss; the Plateau's Center for the League."""
+        from agent.skills.gymquest import GYMS
+        who = house_rules.cap(self.ltm)[1]
+        return next(((town, gym) for town, gym, leader, _b in GYMS.values() if leader == who), (PLATEAU_CENTER, None))
+
+    def _at_boss(self) -> bool:
+        """Is the boss next, with nothing to train first, and is this his town?"""
+        from knowledge.map_graph import nearest_of_kind, node_for
+        party = self.reader.read_party()
+        if house_rules.road_wait(self.ltm, party) or house_rules.train_first(self.ltm, party):
+            return False
+        town, gym = self._boss_place()
+        here = tuple(self.reader.read_current_map())
+        if here != gym and not self._way_open(gym):
+            return False
+        if here in (town, gym):
+            return True
+        near = nearest_of_kind(node_for(*town, 0, 0), ("pokecenter",))
+        return bool(near) and tuple(near[0]) == here
+
+    def _way_open(self, gym) -> bool:
+        """Vermilion's and Celadon's gyms stand behind a Cut tree: without Cut in the party the boss is not next yet."""
+        return gym not in hm_policy.CUT_GYMS or self._knows_cut()
+
+    def _to_park(self) -> list:
+        """Who should go into the PC now: at the cap, not needed for the boss yet, and somebody else has room to grow."""
+        if not self._pc_bench_on():
+            return []
+        try:
+            party, top = self.reader.read_party(), house_rules.cap(self.ltm)[0]
+            full = [p for p in party if p.level >= top and not house_rules.is_helper(p)]
+            if not full or not any(p.level < top and not house_rules.is_helper(p) for p in party) or self._at_boss():
+                return []
+            return [p for p in full if not self._deposit_problem(party, party.index(p))]
+        except Exception:
+            log_once("cap_bench.to_park", "cap_bench: could not tell who should wait in the PC (nobody is moved)")
+            return []
+
+    def _wanted_back(self, gym=None) -> list:
+        """Who should come out of the PC, the most wanted first. `gym`: the boss is next (his gym's map, or the League's)."""
+        away, party = self._read_away(), self.reader.read_party()
+        top = house_rules.cap(self.ltm)[0]
+        full = [p for p in away if p.level >= top]
+        if gym is None:
+            return [p for p in away if p.level < top] if len(party) < 6 else []
+        if len(party) < 6 or self._strays(party, gym):
+            return full + [p for p in away if p.level < top]
+        return full if any(house_rules.is_helper(p) for p in party) else []
+
+    def _strays(self, party, gym=None) -> list:
+        """Who is not of the six and has no work here: caught while there was room in the party, or an HM helper before a boss whose gym needs no Cut."""
+        others = [p for p in party if house_rules.is_helper(p)]
+        if gym is None:
+            return [p for p in others if not HM_MOVE_NAMES & set(p.move_names or [])]
+        return [p for p in others if gym not in hm_policy.CUT_GYMS or "Cut" not in (p.move_names or [])]
+
+    def _slot_of(self, mon) -> str:
+        return str(next(i for i, p in enumerate(self.reader.read_party()) if p.personality == mon.personality) + 1)
+
+    def _box_of(self, mon) -> str:
+        at = next(m for m in self.reader.read_boxes() if m["personality"] == mon.personality)
+        return f"{at['box'] + 1}:{at['slot']}"
+
+    def _team_at_pc(self) -> str:
+        """In a Pokémon Center: put the team right. A note for the model ('' = nothing to do)."""
+        from knowledge.map_graph import MAP_KIND
+        if not self._pc_bench_on() or self.reader.detect_context() != GameContext.OVERWORLD or MAP_KIND.get(self.reader.read_current_map()) != "pokecenter":
+            self._pc_bench_failed = self._pc_bench_failed and MAP_KIND.get(self.reader.read_current_map()) == "pokecenter"
+            return ""
+        if self._pc_bench_failed:
+            return ""
+        if self._at_boss():
+            out = self._complete_team()
+            self._pc_bench_failed = self._team_gap()
+            return out
+        notes, who = [], house_rules.cap(self.ltm)[1]
+        for _ in range(8):
+            party = self.reader.read_party()
+            if stray := next(iter(self._strays(party)), None):
+                out = self._pc_deposit(self._slot_of(stray), force=True)
+                note = f"{stray.species_name} is not one of the six: it went to the PC."
+            elif park := next(iter(self._to_park()), None):
+                out = self._pc_deposit(self._slot_of(park))
+                note = f"LEVEL CAP: {park.species_name} L{park.level} waits in the PC, where it gets no experience. It comes back by itself before {who}."
+            elif back := next(iter(self._wanted_back()), None):
+                out = self._pc_withdraw(self._box_of(back))
+                note = f"{back.species_name} L{back.level} is back in the team."
+            else:
+                break
+            if not out.startswith(("Deposited", "Withdrew")):
+                self._pc_bench_failed = True
+                notes.append(out)
+                break
+            notes.append(note)
+        self._read_away()
+        self._road_lead()
+        return " ".join(notes)
+
+    def _complete_team(self) -> str:
+        """Before the boss: fetch who waits in the PC, walking to the nearest one. '' = nobody was missing; else what happened (self._team_gap() says whether it worked)."""
+        if not self._pc_bench_on():
+            return ""
+        notes, gym = [], self._boss_place()[1] or PLATEAU_CENTER
+        for _ in range(8):
+            back = next(iter(self._wanted_back(gym)), None)
+            if back is None:
+                break
+            party = self.reader.read_party()
+            if stray := next(iter(self._strays(party, gym)), None):
+                out = self._pc_deposit(self._slot_of(stray), force=True)
+            elif len(party) < 6:
+                out = self._pc_withdraw(self._box_of(back))
+                notes.append(f"{back.species_name} L{back.level} is back from the PC for {house_rules.cap(self.ltm)[1]}.")
+            else:                                                 # the Cut helper has to come along: the last in the training order makes room
+                top = house_rules.cap(self.ltm)[0]
+                rooted = {p.personality for p, xp in zip(party, self.reader.read_party_exp()) if xp == 0}
+                rest = [p for p in party if p.level < top]
+                leaver = hm_policy.leaver(rest, house_rules.training(self.ltm, rest), rooted)
+                if leaver is None or house_rules.is_helper(leaver):
+                    break
+                out = self._pc_swap(self._slot_of(leaver), self._box_of(back), force=True)
+                notes.append(f"{back.species_name} L{back.level} is back from the PC, {leaver.species_name} waits there while the Cut helper is in the team.")
+            if "Withdrew" not in out and not out.startswith("Deposited"):
+                return out
+        self._read_away()
+        return " ".join(notes)
+
+    def _team_gap(self) -> bool:
+        """Is somebody still in the PC who should be in the team for the boss?"""
+        return self._pc_bench_on() and bool(self._wanted_back(self._boss_place()[1] or PLATEAU_CENTER))
+
+    # ── the rival on the S.S. Anne ───────────────────────────────────────────────
+    def _road_tiles(self, here) -> set:
+        """The tiles where the rival steps in, while he has to wait: walk_to goes round them."""
+        return set(cap_plan.SHIP_RIVAL_TILES) if tuple(here) == cap_plan.SHIP_RIVAL_MAP and self._road_wait() else set()
+
+    def _road_step(self, button: str) -> str:
+        """Why this one step by hand is refused ('' = go)."""
+        d = {"Up": (0, -1), "Down": (0, 1), "Left": (-1, 0), "Right": (1, 0)}.get(button)
+        if not d or self.reader.detect_context() != GameContext.OVERWORLD:
+            return ""
+        here = tuple(self.reader.read_current_map())
+        if here != cap_plan.SHIP_RIVAL_MAP:
+            return ""
+        x, y = self.reader.read_player_pos()
+        row = cap_plan.SHIP_RIVAL_TILES[0][1]
+        near = y == row if d[0] else d[1] < 0 and y > row and any(x == tx for tx, _ty in cap_plan.SHIP_RIVAL_TILES)
+        return self._road_wait() if near and self._road_tiles(here) else ""
+

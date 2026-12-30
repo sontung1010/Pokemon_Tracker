@@ -6,6 +6,7 @@ from knowledge.training_order import NEAR
 LEADER_IDS = {"Giovanni": 350, "Brock": 414, "Misty": 415, "Lt. Surge": 416, "Erika": 417, "Koga": 418, "Blaine": 419, "Sabrina": 420}
 CHAMPION_IDS = (438, 439, 440, 739, 740, 741)
 TRAINER_FLAG_START = 0x500
+SHIP_RIVAL_MAP, SHIP_RIVAL_TILES = (1, 6), ((30, 6), (31, 6), (32, 6))          # S.S. Anne 2F: stepping there brings the rival (coord events in the ROM)
 _FACING = {7: ((0, -1),), 8: ((0, 1),), 9: ((-1, 0),), 10: ((1, 0),)}          # MOVEMENT_TYPE_FACE_UP / DOWN / LEFT / RIGHT
 _ALL_WAYS = ((0, -1), (0, 1), (-1, 0), (1, 0))
 

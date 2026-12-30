@@ -216,6 +216,7 @@ class LeagueMixin:
                         self._advance_to_control(tries=25)
                 continue
             if here == CENTER_1F:
+                self._complete_team()                                # who waited in the PC at the level cap
                 if self._full_team_first("The League"):              # the PC is right here, so the full six go in
                     home = self._hm_helper("")
                     if self._full_team_first("The League"):
