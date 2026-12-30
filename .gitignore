@@ -40,6 +40,7 @@ __pycache__/
 # Thư mục giữ lại, file bên trong thì không
 /pokemon-agent/roms/*
 /pokemon-agent/saves/*
+/pokemon-agent/agent-saves/
 /pokemon-agent/player/saves/*
 !/pokemon-agent/roms/.gitkeep
 !/pokemon-agent/saves/.gitkeep

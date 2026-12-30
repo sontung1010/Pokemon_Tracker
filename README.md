@@ -42,6 +42,8 @@ A window opens. Press **Continue** and the agent plays. Close the window and the
 | `./play.sh resume` | go on where the last run stopped |
 | `./play.sh window` | only open the window again |
 
+**Want to play on yourself?** `agent-saves/my-team.sav` is the agent's progress as a normal save file, under the name of the save you gave it. It is updated about once a minute and when you close the window; open it in any GBA emulator. A game cannot be saved during a battle, so if you close in one, the file is from just before it. If you played on that file, or start a second game from the same save, the older file is renamed and never overwritten.
+
 **Starting a new game?** Set `LOCK_TEAM=false` in `player/.env` first and change the `TEAM` rule in `rules.md`. The defaults are made for a save that already has its six Pokémon, and they stop the agent from adding more.
 
 ### Speed and graphics memory

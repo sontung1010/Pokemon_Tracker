@@ -21,6 +21,7 @@ DEFAULTS = {
     "battles_lost": 0,
     "battles_fled": 0,    "battles_caught": 0,
     "beat_losses": {},    # story beat -> whiteouts inside it (Silph Co., the Hideout, the Tower…): a 2nd loss raises its level bar and removes "call again to go anyway"
+    "played_game": "",          # which game this is, <save>-<date>-<time>: names its file in agent-saves (agent/played_save.py)
     "main_team": [],            # the personality values of the player's six; anyone else in the party is an HM helper
     "helper_wanted": "",        # the HM move a helper must still be caught for
     "boss_losses": {},          # {boss: times lost to}

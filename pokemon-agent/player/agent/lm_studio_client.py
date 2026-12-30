@@ -128,9 +128,13 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
     run_log = NullRunLog()   # class default; main.run_episode swaps in a real RunLog
     run_mode = HALL_OF_FAME  # class default; main.build_runtime sets the run's mode (and `nuzlocke` with it)
 
+    played_save = None       # main() sets it: the .sav file in agent-saves (agent/played_save.py)
+
     def poll_state(self) -> None:
-        """What must be latched while it is still true: a Nuzlocke's deaths, and which Gym trainers were fought before the Leader's script marks them all beaten. Called after every tool and every tick."""
+        """What must be latched while it is still true: the last moment the game could be saved, a Nuzlocke's deaths, and which Gym trainers were fought before the Leader's script marks them all beaten. Called after every tool and every tick."""
         self.nuzlocke_tick()
+        if self.played_save:
+            self.played_save.tick()
         try:
             from knowledge.sweeps import gym_trainers_beaten_now
             seen = gym_trainers_beaten_now(self.reader.read_badges()[1], self.reader.read_flag)

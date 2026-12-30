@@ -3,6 +3,7 @@
 # ./play.sh new           start a new game
 # ./play.sh resume        carry on from where the last run stopped
 # ./play.sh window        only open the window again
+# While it plays, agent-saves/ always has its progress as a normal .sav with the name of your file, to play on yourself.
 # The game plays only while you have pressed "Continue" and the window is open.
 # Closing the window saves and ends everything: the game, the model and the window's server.
 set -e
@@ -33,8 +34,8 @@ case "${1:-}" in
   resume) export RESUME=latest ;;
   "") sed -n 2,6p "$0"; exit 1 ;;
   *) [ -f "$1" ] || { echo "No such save: $1"; exit 1; }
-     name="$(basename "${1%.*}")-$(date +%Y%m%d-%H%M%S).sav"; cp -- "$1" "$here/saves/$name"
-     export START_FROM_SAVE="$here/saves/$name"; echo "Playing on a copy: $START_FROM_SAVE" ;;
+     name="$(basename "${1%.*}")"; export START_FROM_SAVE="$agent/saves/$name-$(date +%Y%m%d-%H%M%S).sav"; mkdir -p "$agent/saves"
+     cp -- "$1" "$START_FROM_SAVE"; echo "Your file is never changed. The agent's progress: $here/agent-saves/$name.sav" ;;
 esac
 up() { curl -sf http://127.0.0.1:11434/api/version >/dev/null; }
 up || { echo "Starting the model..."; nohup setsid "$here/setup/start-model.sh" > "$here/setup/ollama/serve.log" 2>&1 < /dev/null & for _ in $(seq 30); do up && break; sleep 1; done; }

@@ -1111,6 +1111,8 @@ def main():
     if house_rules._on("DASHBOARD"):
         from game.dashboard_feed import attach
         attach(rt.mgba, rt.ltm, rt.client, rlog.dir, MODEL_NAME, next_step)
+    from agent.played_save import PlayedSave, game_id
+    rt.client.played_save = PlayedSave(rt.mgba, rt.reader, game_id(rt.ltm, "" if START_NEW_GAME else START_FROM_SAVE, resume or ("" if START_NEW_GAME else START_FROM_STATE)), rlog.dir)
     import signal
 
     def _terminated(signum, frame):                                  # a kill / the app's Stop button: end like Ctrl-C does (progress saved, a final state written) instead of dying mid-frame
@@ -1128,6 +1130,7 @@ def main():
             goal, desc = _cleared_this_run(rt.ltm), "Hall of Fame (the game is cleared)"
         result = run_episode(rt, max_steps=MAX_STEPS, verbose=True, run_log=rlog, goal=goal, goal_desc=desc)
     finally:
+        rt.client.played_save.close()
         rlog.close()
     # run_episode already printed the stop line. The exit status says WHY it stopped (see EXIT_CODES) so a wrapping shell/CI can tell a bounded run that
     # reached its cap from one that broke.

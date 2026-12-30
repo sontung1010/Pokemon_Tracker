@@ -14,6 +14,8 @@ Một agent AI tự chơi Pokémon LeafGreen bằng đội hình của bạn, th
 
 Game chỉ chạy khi bạn đã bấm **Continue** và cửa sổ đang mở. Đóng cửa sổ thì khoảng 15 giây sau mọi thứ tắt hẳn: game được lưu, model trả lại bộ nhớ card đồ họa. Chơi tiếp bằng `./play.sh resume`.
 
+**Muốn tự chơi tiếp?** Lấy `agent-saves/doi-cua-toi.sav`: tiến độ của agent dưới dạng file save thường, cùng tên với file gốc, mở được bằng mọi trình giả lập GBA. File được cập nhật khoảng mỗi phút một lần và lúc đóng cửa sổ. Trong trận đấu game không cho lưu, nên nếu đóng giữa trận thì file là lúc ngay trước trận. Bạn đã chơi tiếp trên file đó, hoặc bắt đầu ván khác từ cùng file gốc, thì file cũ được đổi tên chứ không bị ghi đè.
+
 ## Thư mục
 
 | | |
@@ -25,6 +27,7 @@ Game chỉ chạy khi bạn đã bấm **Continue** và cửa sổ đang mở. �
 | `player/logs/` | Dữ liệu từng lượt chơi (xem phần dưới) |
 | `dashboard/` | Cửa sổ xem game, đội hình và nhật ký. Màu và phong cảnh lấy từ `../team-tracker` (`themes.js`, `bg/`), đổi theo nơi đang chơi. Font Jersey 15, giấy phép OFL ở `jersey15-license.txt` |
 | `roms/`, `saves/` | Chép ROM và file save của bạn vào đây. GitHub chỉ giữ thư mục rỗng |
+| `agent-saves/` | File `.sav` do agent chơi ra, tách khỏi `saves/` của bạn. Tự tạo khi chơi, không đưa lên GitHub |
 | `setup/` | Cài đặt và khởi động model. `setup.sh` tạo ra `models/`, `ollama/`, `mgba/` ở trong này; GitHub không giữ ba thư mục đó |
 
 ROM phải là **LeafGreen bản US v1.1**.

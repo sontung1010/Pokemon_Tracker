@@ -100,6 +100,7 @@ Pokemon_LeafGreen.gba
    ├── memory/short_term.py     Current context (in-process)
    ├── memory/long_term.py      Persistent progress → logs/progress.json
    ├── memory/battle_journal.py JSONL log + retrieval
+   ├── agent/played_save.py     The progress as a normal .sav in ../agent-saves, for the user to play on: a second process saves a kept field state through the game's own menu
    ├── agent/exits.py           Which doors / stairs of this map work, where they lead, which one goes outside (the EXITS line; walk_to and go_to_map use it too)
    ├── agent/obstacles.py       Why a tile cannot be reached (boulder, Cut tree, rock, water, person, other part of the map) and what it takes: ONE answer for walk_to, pick_up_items, sweeps and the observation
    ├── agent/objectives.py      Reads the game state for knowledge/objectives.py

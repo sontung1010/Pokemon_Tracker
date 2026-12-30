@@ -104,7 +104,7 @@ def test_main_exits_with_the_reason_code(monkeypatch, tmp_path):
     import types
     for reason, expect in (("max_steps", None), ("error_budget", 1)):
         monkeypatch.setattr(main, "_resume_state", lambda: "")
-        monkeypatch.setattr(main, "build_runtime", lambda **k: types.SimpleNamespace(ltm=types.SimpleNamespace(data={"milestones": []})))
+        monkeypatch.setattr(main, "build_runtime", lambda **k: types.SimpleNamespace(mgba=None, reader=None, client=types.SimpleNamespace(), ltm=types.SimpleNamespace(data={"milestones": []})))
         monkeypatch.setattr(main, "PROGRESS_PATH", tmp_path / "logs" / "progress.json")
         monkeypatch.setattr(main, "run_episode", lambda *a, **k: types.SimpleNamespace(reason=reason))
         if expect is None:
