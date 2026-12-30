@@ -26,6 +26,7 @@ DEFAULTS = {
     "helper_wanted": "",        # the HM move a helper must still be caught for
     "boss_losses": {},          # {boss: times lost to}
     "skipped_trainers": [],     # defeat flags of trainers walked round on the run to a gym: they are fought after the badge
+    "road_boss": "", "road_from": 0, "road_need": 0,    # the rival on the way to the next gym while he is not beaten, and the team's levels together when he came next / that it needs to try him again (house_rules.road_wait)
     "cap_note": None,           # [cap, text]: the last battle taken back for the level cap
     "boss_levels": [],          # the team's levels when each boss was beaten (shown in the dashboard)
     "hof_before_rematch": None,   # Hall of Fame count when the League's stronger teams opened (house_rules)

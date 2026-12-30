@@ -34,6 +34,7 @@ def rules_on(monkeypatch):
     monkeypatch.setattr(hr, "_cleared", False)
     monkeypatch.setattr(hr, "_main", set())                   # block() sets these: put back after each test
     monkeypatch.setattr(hr, "_wanted", "")
+    monkeypatch.setattr(hr, "_resting", set())
 
 
 def test_the_cap_follows_the_next_boss():
@@ -298,3 +299,150 @@ def test_the_prompt_allows_status_moves_and_wild_fights():
     text = locked_team_prompt.lock(getsource(system_prompt.build_system_prompt), levels=True)
     assert "use ONE at most" not in text and "chip damage" not in text and "Leech Seed + Toxic" in text
     assert "2× type advantage" not in text and "fight them" in text and "The \"Party vs" in text
+
+
+# ── who has to stay out of the fight (2026-12-30: Ivysaur, 28 experience under L25, was sent in nine times and nine battles were undone) ──────────────────────────────
+
+def six_before_the_ship():
+    six = party()
+    for p, lv, moves in zip(six, (20, 7, 3, 15, 24, 8), (["Growl", "Water Gun", "Supersonic", "Wing Attack"], ["Peck", "Tail Whip", "Water Sport"], ["Scratch"],
+                                                         ["Astonish", "Scratch", "Foresight", "Night Shade"], ["Razor Leaf", "Poison Powder", "Leech Seed", "Vine Whip"], ["Growl", "Tail Whip"])):
+        p.level, p.move_names = lv, moves
+    six[4].species_id, six[4].species_name, six[4].nickname = 2, "Ivysaur", "IVYSAUR"
+    return six
+
+
+IVYSAUR, RIVAL = 1, "Rival on the S.S. Anne (Charmander)"           # the personality value party() gives it
+
+
+def ship_journal(**more):
+    book = journal("Brock", "Misty")
+    book.data.update({"road_boss": RIVAL, "road_from": 77, **more})
+    return book
+
+
+class Fight(Watch):
+    """A trainer battle at the ship: experience, foes and the opponent's number on top of the levels."""
+    def __init__(self, tmp_path, exp=11707, opponent=428):
+        super().__init__(tmp_path)
+        self.six, self.context, self.opponent = six_before_the_ship(), GameContext.IN_BATTLE, opponent
+        self.exp = [exp if p.personality == IVYSAUR else 100 for p in self.six]
+        self.ltm.data["gyms_beaten"] = ["Brock", "Misty"]
+        foe = NS(species_id=17, level=19, current_hp=54)
+        vars(self.reader).update(detect_context=lambda: self.context, read_party_exp=lambda: self.exp, read_enemy_party=lambda: [foe], read_enemy_lead=lambda: foe, read_var=lambda _n: 0)
+        self.mgba.read32 = lambda _a: 8                              # a trainer battle
+
+
+def test_a_pokemon_that_a_share_takes_over_the_cap_stays_out(tmp_path):
+    f = Fight(tmp_path)
+    why = f._cap_bench(f.six, 4)
+    assert "Ivysaur L24 stays out" in why and "Wingull L20" in why
+    assert f._cap_bench(f.six, 0) == ""
+
+
+def test_it_may_fight_when_nobody_else_is_left_or_there_is_room_or_against_the_leader(tmp_path):
+    f = Fight(tmp_path)
+    for p in f.six:
+        p.current_hp = p.current_hp if p.personality == IVYSAUR else 0
+    assert f._cap_bench(f.six, 4) == ""
+    assert Fight(tmp_path, exp=9800)._cap_bench(six_before_the_ship(), 4) == ""
+    assert Fight(tmp_path, opponent=416)._cap_bench(six_before_the_ship(), 4) == ""                  # Lt. Surge himself
+
+
+def test_no_advice_names_the_one_that_stays_out(monkeypatch):
+    from game.menu import _healthy_roster
+    from knowledge.matchup import roster, switch_options
+    from knowledge.party import low_hp_switch_hint
+    six = six_before_the_ship()
+    for p in six:
+        p.pp = [10] * len(p.move_names)
+    reader = NS(read_party=lambda: six)
+    assert "Ivysaur" in _healthy_roster(reader) and "IVYSAUR" in low_hp_switch_hint(six, 3, 2, 20, 21)
+    monkeypatch.setattr(hr, "_resting", {IVYSAUR})
+    assert "Ivysaur" not in _healthy_roster(reader) and "IVYSAUR" not in low_hp_switch_hint(six, 3, 2, 20, 21) and "vysaur" not in switch_options(six, 322).lower()
+    assert "STAYS OUT" in roster(six, 322, foe=Foe("PIDGEOTTO", 19, 54, 54))
+    for p in six:
+        p.current_hp = p.current_hp if p.personality == IVYSAUR else 0
+    assert "Ivysaur" in _healthy_roster(reader)                                                      # the game forces somebody out
+
+
+def test_the_battle_is_taken_back_in_the_middle(tmp_path):
+    f = Fight(tmp_path)
+    f.context = GameContext.OVERWORLD
+    assert f._cap_watch() == ""
+    f.context, f.six[4].level = GameContext.IN_BATTLE, 25
+    assert [p.species_name for p in f._over_cap()] == ["Ivysaur"]
+    assert f._cap_watch().startswith("LEVEL CAP") and f.six[4].level == 24
+    f.six[4].level, f.opponent = 25, 416
+    assert f._over_cap() == [] and f._cap_watch() == "" and f.six[4].level == 25                      # the leader's own battle goes on
+
+
+def test_the_rival_waits_until_the_others_can_beat_him():
+    six = six_before_the_ship()
+    assert "sweep S.S. Anne" in hr.road_wait(ship_journal(), six) and "Ivysaur must stay out" in hr.road_wait(ship_journal(), six)
+    assert "TRAIN FIRST" in hr.block(ship_journal(), six, "cut") and "round trainers" not in hr.block(ship_journal(), six, "cut")
+    assert "Ivysaur" not in [p.species_name for p in hr.training(ship_journal(), six)]
+    assert hr.road_wait(ship_journal(road_from=47), six) == ""                                       # 30 levels gained: an estimate may be wrong
+    six[0].level, six[3].level = 23, 23
+    assert hr.road_wait(ship_journal(), six) == ""
+    assert hr.road_wait(journal("Brock", "Misty"), six_before_the_ship()) == ""                       # he is beaten
+
+
+def test_the_journal_knows_when_the_rival_is_next(tmp_path):
+    f = Fight(tmp_path)
+    f._road_boss()
+    assert (f.ltm.data["road_boss"], f.ltm.data["road_from"]) == (RIVAL, 77)
+    f.flags.add(0x500 + 428)
+    f._road_boss()
+    assert f.ltm.data["road_boss"] == ""
+
+
+def test_the_autopilot_of_a_wild_battle_is_told_to_flee_not_to_share():
+    assert "or switch_pokemon" in hr.capped_wild(ship_journal(), 24, False) and "switch_pokemon" not in hr.capped_wild(ship_journal(), 24, False, True)
+
+
+def test_after_a_rival_battle_that_came_to_nothing_the_team_trains_on():
+    book, six = ship_journal(), six_before_the_ship()
+    six[0].level, six[3].level = 23, 23                                                              # strong enough by the estimate
+    hr.road_again(book, six)
+    assert "TRAIN FIRST" in hr.road_wait(book, six)
+    six[5].level += hr.ROAD_RETRY
+    assert hr.road_wait(book, six) == ""
+
+
+def test_a_rival_battle_that_was_taken_back_counts_as_one(tmp_path):
+    f = Fight(tmp_path)
+    f.context = GameContext.OVERWORLD
+    f._cap_watch()
+    f.context, f.six[4].level = GameContext.IN_BATTLE, 25
+    f._cap_watch()
+    assert f.ltm.data["road_need"] == 77 + hr.ROAD_RETRY
+
+
+def test_without_an_attack_the_autopilot_never_waits_for_the_one_that_stays_out(tmp_path, monkeypatch):
+    from agent.skills.battle import BattleMixin
+
+    class Out(Fight, BattleMixin):                                   # Cubone knows Growl and Tail Whip only, and everybody else is down
+        _active_moves_view = lambda self: ([], ["Growl", "Tail Whip"], [40, 30], None, 0)
+        _use_move = lambda self, name, guard=False: f"used {name}"
+        _switch_pokemon = lambda self, target: f"switch to {target}"
+    f = Out(tmp_path)
+    monkeypatch.setattr("agent.skills.battle.active_slot", lambda _r, party: 5)
+    for p in f.six:
+        p.pp, p.current_hp = [10] * len(p.move_names), p.current_hp if p.personality in (IVYSAUR, 104) else 0
+    assert f._no_attack_turn().startswith("used")
+    f.six[0].current_hp = 20
+    assert f._no_attack_turn() == "switch to 1"
+
+
+def test_the_strongest_against_the_rival_leads_when_he_is_next(tmp_path):
+    f = Fight(tmp_path)
+    f.context, picked = GameContext.OVERWORLD, []
+    f._set_lead_by = lambda pick: picked.append(f.six[pick(f.six)].species_name)
+    for p in f.six:
+        p.pp = [10] * len(p.move_names)
+    f.six[0].level, f.six[3].level = 23, 23
+    f.ltm.data.update(road_boss=RIVAL, road_from=77)
+    f._cap_rest()
+    f._road_lead()
+    assert picked == ["Sableye"]

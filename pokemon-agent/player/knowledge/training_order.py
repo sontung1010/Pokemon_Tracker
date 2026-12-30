@@ -9,10 +9,11 @@ from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.leafgreen_data import GEN3_CATEGORY, MOVE_TYPE
 from knowledge.data.levelup_learnsets import LEVEL_UP
 from knowledge.move_semantics import accuracy_of, move_score
-from knowledge.data.rom_extra import EVOLUTIONS
+from knowledge.data.rom_extra import EVOLUTIONS, SHIP_RIVAL
 from knowledge.data.species_data import SPECIES_DATA
 from knowledge.stall import FoeState, best
 
+TEAMS = {**TRAINER_TEAMS, **dict(SHIP_RIVAL.values())}
 LEAGUE = ("Lorelei", "Bruno", "Agatha", "Lance")
 TURNS = 25                                                  # one Pokémon fights no longer than this in the estimate: its PP run out
 LOW_ROLL = 0.85                                             # the lowest damage roll
@@ -21,8 +22,8 @@ NEAR = 1                                                    # this many levels u
 
 def foes(boss: str, rival: str = "") -> list:
     """The boss's party. For the Champion: the Elite Four too, they are fought in one go."""
-    if boss in TRAINER_TEAMS:
-        return TRAINER_TEAMS[boss]
+    if boss in TEAMS:
+        return TEAMS[boss]
     out = [m for n in LEAGUE for m in TRAINER_TEAMS[n]]
     return out + TRAINER_TEAMS.get(rival or "Gary (Charmander)", [])
 
@@ -114,7 +115,7 @@ def order(party, boss: str, level: int) -> list:
     """The party, best against `boss` first. The League is no fight for one Pokémon: there the matchup score decides."""
     def key(p):
         fit = -score(p.species_id, tuple(p.move_names or ()), boss, level)
-        if boss not in TRAINER_TEAMS:
+        if boss not in TEAMS:
             return (fit,)
         alone = win_level(p, boss, level)
         return (0, alone, fit) if alone else (1, -beaten((_member(p, max(level, p.level)),), boss), fit)

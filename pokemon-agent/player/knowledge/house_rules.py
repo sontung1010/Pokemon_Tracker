@@ -18,7 +18,10 @@ DEX_GOAL = 50                                       # species caught for the las
 _main: set = set()                                  # the player's six, by personality value (journal: main_team)
 _wanted = ""                                       # the HM move a helper is still to be caught for
 _caught = 0                                         # set by block()
+_resting: set = set()                               # personality values of the Pokémon one more beaten foe takes over the cap (agent/skills/cap_watch.py)
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
+ROAD_LEVELS = 30                                    # levels the team gains together before the rival on the way to the next gym is fought in any case: the estimate may be wrong
+ROAD_RETRY = 6                                      # and after a battle with him that came to nothing
 RETRY_LEVELS = 12                                   # levels the team gains together after a loss before the gym opens again in any case
 WALKS = {"Brock": "Call go_to('Viridian City'), then go_to('Pewter City'): the way there and back leads through Viridian Forest."}
 WALK = "Walk with go_to through a route or cave with wild Pokémon to the place behind it, and back."
@@ -58,6 +61,8 @@ def always_catch(foe) -> bool:
 def gym_run(ltm, party) -> bool:
     """Close to the cap: go straight to the boss, round the trainers (knowledge.cap_plan)."""
     from knowledge.cap_plan import gym_run as ready
+    if road_wait(ltm, party):                         # somebody stands in between, and those who may still fight are not ready for him: no way round trainers
+        return False
     return ready([p.level for p in party if not is_helper(p)], cap(ltm)[0])
 
 
@@ -72,6 +77,21 @@ def no_battle_items() -> bool:
 def is_helper(mon) -> bool:
     """Is this party member not one of the player's six (an HM helper)?"""
     return bool(_main) and getattr(mon, "personality", None) not in _main
+
+
+def set_resting(ids) -> None:
+    global _resting
+    _resting = set(ids)
+
+
+def rests(mon) -> bool:
+    """Must this one stay out of the fight? One more beaten foe would take it over the level cap, and a share is enough: whoever was sent in against a foe gets one."""
+    return getattr(mon, "personality", None) in _resting
+
+
+def next_boss(ltm) -> str:
+    """Whose team to train for: the rival on the way to the next gym while he is not beaten (journal: road_boss, set in cap_watch), else the boss."""
+    return (getattr(ltm, "data", None) or {}).get("road_boss") or cap(ltm)[1]
 
 
 def helper_wanted(species: int) -> bool:
@@ -98,14 +118,15 @@ def cap(ltm) -> tuple[int, str]:
     return (GYM_ACE_LEVEL[nxt], nxt) if nxt else (CHAMPION_ACE, "Champion Blue")
 
 
-def capped_wild(ltm, level: int, tried_to_flee: bool) -> str:
+def capped_wild(ltm, level: int, tried_to_flee: bool, rest: bool = False) -> str:
     """Why the active Pokémon may not fight on in a WILD battle ('' = it may): it is at the cap already."""
     if not level_rule() or tried_to_flee:
         return ""
     top, who = cap(ltm)
     if level < top:
         return ""
-    return f"LEVEL CAP: your active Pokémon is L{level} and the cap is L{top} ({who}'s ace). Call flee_battle(), or switch_pokemon to a teammate under L{top}."
+    return (f"LEVEL CAP: your active Pokémon is L{level} and the cap is L{top} ({who}'s ace). Call flee_battle()"
+            + (": even a share of this foe's experience takes it over." if rest else f", or switch_pokemon to a teammate under L{top}."))
 
 
 def capped_candy(ltm, mon) -> str:
@@ -137,9 +158,36 @@ def training(ltm, party) -> list:
     if not level_rule() or ltm is None or not party:
         return []
     from knowledge.training_order import order
-    top, who = cap(ltm)
-    party = [p for p in party if not is_helper(p)]
+    top, who = cap(ltm)[0], next_boss(ltm)
+    party = [p for p in party if not is_helper(p) and (who == cap(ltm)[1] or p.level < top)]          # only the boss himself is worth the last step over the cap
     return order(party, who, min(top, 100))
+
+
+def road_again(ltm, party) -> None:
+    """The battle with that rival was lost, or won only with one who went over the cap: not again before the team has gained ROAD_RETRY levels, whatever the estimate says."""
+    ltm.data["road_need"] = sum(p.level for p in party if not is_helper(p)) + ROAD_RETRY
+
+
+def road_wait(ltm, party) -> str:
+    """Why the rival on the way to the next gym has to wait, and how to train ('' = go): until those under the cap can beat him without the others, or have gained ROAD_LEVELS."""
+    from knowledge.training_order import can_win, trainee, win_level
+    data = getattr(ltm, "data", None) or {}
+    who = data.get("road_boss")
+    if not who or not level_rule() or not party:
+        return ""
+    top = cap(ltm)[0]
+    six = [p for p in party if not is_helper(p)]
+    ranked = training(ltm, party)
+    now = trainee(ranked, top)
+    levels = sum(p.level for p in six)
+    if now is None or levels >= data.get("road_need", 0) and (levels - data.get("road_from", 0) >= ROAD_LEVELS or can_win(ranked, who)):
+        return ""
+    out = ", ".join(p.species_name for p in six if p.level >= top)
+    goal = win_level(now, who, top)
+    return (f"TRAIN FIRST for the {who.split(' (')[0]}" + (f": {out} must stay out of that fight (level cap), and the others are too weak without it. " if out else ": the team is too weak for him. ")
+            + f"{now.species_name} L{now.level} leads and trains" + (f" to L{goal}: there it can beat his whole team alone. " if goal else ". ")
+            + "Fight the trainers near him: quest('sweep S.S. Anne'), then quest('sweep Routes 6-8'). A foe too strong for the lead: switch on turn 1, both gain. heal() when hurt. "
+              "quest('cut') opens by itself when the team is ready.")
 
 
 def train_first(ltm, party) -> str:
@@ -166,7 +214,7 @@ def train_first(ltm, party) -> str:
 
 def _training_line(ltm, party) -> str:
     from knowledge.training_order import trainee, win_level
-    top, who = cap(ltm)
+    top, who = cap(ltm)[0], next_boss(ltm)
     ranked = training(ltm, party)
     if not ranked:
         return ""
@@ -202,7 +250,7 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
     if level_rule() and ltm is not None:
         top, who = cap(ltm)
         full = [p.species_name for p in party if p.level >= top]
-        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of wild battles." if full else " Everyone is under it."))
+        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of every battle but {who}'s: one more beaten foe and it is undone." if full else " Everyone is under it."))
         if line := _training_line(ltm, party):
             now.append(line)
         if gym_run(ltm, party):
@@ -220,7 +268,7 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         now.append(f"- HM HELPER WANTED for {_wanted}: when you meet a wild Pokémon that the game says is worth a ball for it, catch it.")
     if no_battle_items():
         now.append("- Items in battle are switched off (a Poké Ball at a NEW wild species is the one exception). Ignore any advice to use one there.")
-    if wait := train_first(ltm, party):
+    if wait := train_first(ltm, party) or (road_wait(ltm, party) if step == "cut" else ""):
         now.append(f"- NEXT STEP: {wait}")
     elif step:
         now.append(f"- NEXT STORY STEP: call quest('{step}'). It walks there and tells you what to do. Healthy team and nothing urgent: call it. Do not walk in and out of buildings.")

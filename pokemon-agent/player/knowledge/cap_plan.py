@@ -19,6 +19,11 @@ def over_after(species: int, exp: int, gain: int, top: int) -> bool:
     return level_from_exp(species, exp + gain) > top
 
 
+def rests(species: int, exp: int, foes, top: int) -> bool:
+    """Would beating one of `foes` ((species, level), …) alone take it over the cap? Alone, although a fight is mostly shared: who is out when a foe falls has a share in the next one too."""
+    return any(over_after(species, exp, exp_gain(s, lv), top) for s, lv in foes)
+
+
 def near(level: int, top: int) -> bool:
     return level >= top - NEAR
 

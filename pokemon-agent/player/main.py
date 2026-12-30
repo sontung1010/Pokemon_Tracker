@@ -3,6 +3,7 @@ from datetime import datetime
 from config import (endpoint_host, is_local_url, redact_endpoint, LLM_API_KEY, PER_SAVE_JOURNALS, START_NEW_GAME, RESUME, CHECKPOINT_EVERY, MODEL_NAME, TEMPERATURE, START_FROM_SAVE, START_FROM_STATE, SAVE_IN_PLACE, MAX_STEPS,
                     USE_VISION, BATTLE_STYLE, PROGRESS_PATH, MAX_LLM_CALLS, TOKEN_BUDGET,
                     LLM_BASE_URL, MAX_WALL_SECONDS, LOG_LEVEL, STATUS_EVERY, RUN_GOAL, RUN_MODE, NUZLOCKE_OPTIONS)
+from knowledge.data.rom_extra import SHIP_RIVAL
 from knowledge.run_modes import COMPLETIONIST, HALL_OF_FAME, NUZLOCKE, NuzlockeOptions, completionist_text, rules_text
 from agent.nuzlocke import NuzlockeRun
 from memory.nuzlocke_ledger import NuzlockeLedger, new_run_id
@@ -504,6 +505,8 @@ def _record_battle(s: dict, run: "_RunState", reader: LeafGreenReader,
         if (beat := beat_for_map(s["map"])):
             n = ltm.add_beat_loss(beat)
             events.emit("note", f"lost in {beat} (#{n}) — a second loss raises its level bar", log=False)
+    if s["outcome"] == "lost" and s["trainer"] and house_rules.level_rule() and reader.client.read16(Addr.TRAINER_OPPONENT) in SHIP_RIVAL:
+        house_rules.road_again(ltm, reader.read_party())
     if s["outcome"] == "lost" and s.get("map"):
         # A loss INSIDE a gym is remembered (house_rules.no_pacing, challenge_leader). Booked here, not in _handle_blackout: a battle that use_move plays to its end
         # comes back with the party already healed, so the main loop never sees it fainted (the first loss to Brock, 2026-12-29, went uncounted).
@@ -717,6 +720,11 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
                badges=_s0.badges, party=_party_brief(_s0), goal=goal_desc)
 
     def _result(reason: str, passed: bool, s: Optional[GameState] = None) -> EpisodeResult:
+        try:
+            if house_rules.level_rule() and client._over_cap():          # closed before the battle could be taken back: a resumed run has no earlier moment of its own
+                client._cap_watch()
+        except Exception:
+            log_once("main.cap_at_end", "main: could not take the last battle back before the run ended")
         res = _result_inner(reason, passed, s)
         final = _save_final_state(ckpt, reason, run.step_count, res, client.llm_calls)
         if final and verbose:
@@ -751,6 +759,12 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
 
     while True:
         try:
+            if house_rules.level_rule() and client._over_cap() and (undone := client._cap_watch()).startswith("LEVEL CAP"):      # at once, also in the middle of the battle
+                events.forget_battle()
+                events.emit("note", undone)
+                run.prev_map_key, run.battle_was_active, run.transitioning_steps = None, False, 0
+                client._cap_lead()
+                continue
             # A level-up can trigger an evolution scene on return to the field. It
             # flickers between TRANSITIONING and IN_MENU, so the model kept cancelling
             # it with B and the lead never evolved. Complete it here (advance with A,
@@ -884,11 +898,11 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
                 except Exception:
                     log_once("main.exp_share", "main: the Exp. Share upkeep failed (continuing without it)")
 
-            if house_rules.level_rule() and (undone := client._cap_watch()):                     # the level cap (agent/skills/cap_watch.py)
-                events.emit("note", undone)
-                if undone.startswith("LEVEL CAP"):
-                    run.prev_map_key, run.battle_was_active = None, False
-                    continue
+            if house_rules.level_rule():                     # the level cap (agent/skills/cap_watch.py)
+                if undone := client._cap_watch():
+                    events.emit("note", undone)
+                if client._cap_lead():
+                    state.party = reader.read_party()
 
             # ── Build observation string ─────────────────────────────────────
             obs = build_observation(state=state, diff=diff, in_battle=in_battle,
@@ -968,7 +982,7 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
                        llm_calls=client.llm_calls, tokens=client.total_tokens)
             if STATUS_EVERY and run.step_count and run.step_count % STATUS_EVERY == 0:
                 events.emit("status", _status_line(state, ltm, client, reader, run.step_count, t_start), major=False)
-            if ckpt and CHECKPOINT_EVERY > 0:
+            if ckpt and CHECKPOINT_EVERY > 0 and not (house_rules.level_rule() and client._over_cap()):          # a moment that is about to be taken back is no place to resume from
                 saved = ckpt.maybe(run.step_count, state.badges, state.context.name,
                                    meta={"map": [state.map_bank, state.map_id], "badges": state.badges,
                                          "party": _party_brief(state), "llm_calls": client.llm_calls})
@@ -1112,7 +1126,7 @@ def main():
         from game.dashboard_feed import attach
         attach(rt.mgba, rt.ltm, rt.client, rlog.dir, MODEL_NAME, next_step)
     from agent.played_save import PlayedSave, game_id
-    rt.client.played_save = PlayedSave(rt.mgba, rt.reader, game_id(rt.ltm, "" if START_NEW_GAME else START_FROM_SAVE, resume or ("" if START_NEW_GAME else START_FROM_STATE)), rlog.dir)
+    rt.client.played_save = PlayedSave(rt.mgba, rt.reader, game_id(rt.ltm, "" if START_NEW_GAME else START_FROM_SAVE, resume or ("" if START_NEW_GAME else START_FROM_STATE)), rlog.dir, lambda: rt.client._over_cap())
     import signal
 
     def _terminated(signum, frame):                                  # a kill / the app's Stop button: end like Ctrl-C does (progress saved, a final state written) instead of dying mid-frame

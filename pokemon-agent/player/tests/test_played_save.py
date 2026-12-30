@@ -152,3 +152,10 @@ def test_a_failure_never_reaches_the_run(tmp_path, monkeypatch):
     r.save.tick()
     r.save.close()
     assert len(r.started) == 1                                    # what was kept before is still written
+
+
+def test_a_moment_that_will_be_taken_back_is_not_kept(tmp_path, monkeypatch):
+    r = Run(tmp_path, monkeypatch)
+    r.save.over = lambda: ["Ivysaur"]
+    r.save.tick()
+    assert r.kept == 0

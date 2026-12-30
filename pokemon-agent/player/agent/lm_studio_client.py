@@ -133,6 +133,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
     def poll_state(self) -> None:
         """What must be latched while it is still true: the last moment the game could be saved, a Nuzlocke's deaths, and which Gym trainers were fought before the Leader's script marks them all beaten. Called after every tool and every tick."""
         self.nuzlocke_tick()
+        self._cap_rest()
         if self.played_save:
             self.played_save.tick()
         try:
@@ -337,6 +338,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             if not msg.tool_calls:
                 return last_reasoning, actions
 
+            broken = ""
             skipped_for = ""                # what stopped the rest of this message's calls ("" = nothing did)
             for tc in msg.tool_calls:
                 if skipped_for:
@@ -383,6 +385,10 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                     actions.append(tc.function.name)
                 if not _was_battle and self._in_battle():
                     skipped_for = f"{tc.function.name} ended in a battle."
+                if self._cap_safe and self._over_cap():
+                    skipped_for = broken = "a Pokémon went over the level cap, so the game goes back to before this battle."
+            if broken:
+                return last_reasoning, actions          # nothing done from here on would count: the main loop takes the battle back (_cap_watch)
 
         return last_reasoning, actions
 

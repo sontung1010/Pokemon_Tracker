@@ -49,5 +49,28 @@ out = (
 )
 T = D.find(bytes([45, 49, 49, 45, 65, 65, 12, 3])) - 28  # the species table, found by Bulbasaur's stats: 28 bytes each, the experience yield at +9
 out += "\nEXP_YIELD = " + repr({i: D[T + 28 * i + 9] for i in range(1, 412)}) + "\n"
+
+
+# The rival's teams that no other table has: gTrainers, 40 bytes each, checked against Brock's and Misty's parties. Without moves of their own they know the last four they learn by their level.
+TRAINERS = 0x23EB14
+sys.path.insert(0, A)
+from game.constants import MOVE_NAMES
+from knowledge.data.gym_teams import TRAINER_TEAMS
+
+
+def trainer(i):
+    flags, size, at = D[TRAINERS + 40 * i], D[TRAINERS + 40 * i + 32], struct.unpack_from("<I", D, TRAINERS + 40 * i + 36)[0] - 0x08000000
+    team = []
+    for k in range(size):
+        o = at + k * (16 if flags & 1 else 8)
+        _iv, lv, sp = struct.unpack_from("<3H", D, o)
+        moves = struct.unpack_from("<4H", D, o + (8 if flags & 2 else 6)) if flags & 1 else list(dict.fromkeys(m for at_lv, m in learn(sp) if at_lv <= lv))[-4:]
+        team.append((sp, lv, tuple(MOVE_NAMES[m] for m in moves if m)))
+    return team
+
+
+assert trainer(414) == TRAINER_TEAMS["Brock"] and trainer(415) == TRAINER_TEAMS["Misty"], "the trainer table is somewhere else"
+out += "\n# The rival on the S.S. Anne, by the starter he has: his trainer number and his team\nSHIP_RIVAL = " + repr(
+    {426: ("Rival on the S.S. Anne (Squirtle)", trainer(426)), 427: ("Rival on the S.S. Anne (Bulbasaur)", trainer(427)), 428: ("Rival on the S.S. Anne (Charmander)", trainer(428))}) + "\n"
 open(A + "/knowledge/data/rom_extra.py", "w").write(out)
 print({i: name(i) for i in (278, 309, 322, 411)}, learn(309)[:4])

@@ -57,8 +57,9 @@ def target(game: str) -> Path:
 
 class PlayedSave:
     """Keeps the file up to date while a run plays. Never raises: a missing copy must not end a run."""
-    def __init__(self, mgba, reader, game: str, run_dir):
-        self.mgba, self.reader, self.game, self.field = mgba, reader, game, Path(run_dir) / "field.ss1"
+    def __init__(self, mgba, reader, game: str, run_dir, over=lambda: False):
+        """`over()`: is this moment going to be taken back (somebody went over the level cap)?"""
+        self.mgba, self.reader, self.game, self.field, self.over = mgba, reader, game, Path(run_dir) / "field.ss1", over
         self._at, self._fresh, self._child = time.monotonic(), False, None
 
     def tick(self) -> None:
@@ -84,7 +85,7 @@ class PlayedSave:
 
     def _keep(self) -> None:
         from game.state import GameContext
-        if self.reader.detect_context() == GameContext.OVERWORLD and not self.reader.trainer_approaching() and self.mgba.save_state_file(str(self.field)):
+        if self.reader.detect_context() == GameContext.OVERWORLD and not self.reader.trainer_approaching() and not self.over() and self.mgba.save_state_file(str(self.field)):
             self._fresh = True
 
     def _export(self) -> None:

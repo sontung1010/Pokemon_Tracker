@@ -1,13 +1,17 @@
 """The level cap where the player cannot simply run: trainer battles. Go round trainers when the team is nearly at the cap, keep the ones at the cap
-out of the front slot, and take a battle back when it lifted somebody over the cap."""
+out of the front slot and out of the fight, and take a battle back as soon as it lifted somebody over the cap."""
 import copy
 from pathlib import Path
 
+from agent.skills.base import log_once
 from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext, can_battle
 from knowledge import cap_plan, house_rules
+from knowledge.data.rom_extra import SHIP_RIVAL
 
+FLAG_GOT_HM01, VAR_STARTER = 0x237, 0x4031
+RIVAL_BY_STARTER = {0: 428, 1: 427, 2: 426}             # the player's Bulbasaur / Squirtle / Charmander -> the ship's rival with the one that beats it
 ROOMY_AFTER = 3                 # reloads of the last safe point before the older one, with more room, is used
 
 
@@ -32,7 +36,12 @@ class CapWatchMixin:
         from knowledge.party import _can_lead
         party = self.reader.read_party()
         top, _who = house_rules.cap(self.ltm)
-        if len(party) < 2 or not (cap_plan.near(party[0].level, top) or house_rules.is_helper(party[0]) or house_rules.train_first(self.ltm, party)):
+        if (rival := self.ltm.data.get("road_boss")) and not house_rules.road_wait(self.ltm, party):          # he is next, and starts his battle in passing: the strongest against him leads
+            from knowledge.training_order import best_now
+            able = best_now([p for p in party if _can_lead(p) and not house_rules.is_helper(p) and not house_rules.rests(p)], rival)
+            if able:
+                return self._set_lead_by(lambda now: next((i for i, p in enumerate(now) if p.personality == able[0].personality), None))
+        if len(party) < 2 or not (cap_plan.near(party[0].level, top) or house_rules.is_helper(party[0]) or house_rules.train_first(self.ltm, party) or house_rules.road_wait(self.ltm, party)):
             return
         nxt = next((p for p in house_rules.training(self.ltm, party) if not cap_plan.near(p.level, top) and _can_lead(p)), None)
         if nxt is not None:
@@ -60,39 +69,117 @@ class CapWatchMixin:
         return (f"LEVEL CAP: if {me.species_name} beats this foe alone it goes over L{top} and the battle will be undone. Call switch_pokemon('{mate.species_name}') and finish with it: "
                 "the experience is then split.")
 
+    def _capped(self) -> bool:
+        """Is this a battle in which experience has to stop at the cap? Not the boss's own."""
+        return not (self.mgba.read16(Addr.TRAINER_OPPONENT) in (cap_plan.LEADER_IDS.get(house_rules.cap(self.ltm)[1]), *cap_plan.CHAMPION_IDS)
+                    and self.reader.detect_context() != GameContext.OVERWORLD and self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER)
+
+    def _cap_rest(self) -> None:
+        """Work out who has to stay out of the fight (house_rules.rests): in a battle by the foes still standing, else by an ordinary one."""
+        if not house_rules.level_rule():
+            return house_rules.set_resting(())
+        try:
+            top, _who = house_rules.cap(self.ltm)
+            party, exps = self._main_party(), {}
+            for p, e in zip(self.reader.read_party(), self.reader.read_party_exp()):
+                exps[p.personality] = e
+            foes = [(0, top)]
+            if self.reader.detect_context() != GameContext.OVERWORLD:
+                if self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER:
+                    foes = [(f.species_id, f.level) for f in self.reader.read_enemy_party() if f.current_hp > 0] or foes
+                elif foe := self.reader.read_enemy_lead():
+                    foes = [(foe.species_id, foe.level)]
+            house_rules.set_resting(p.personality for p in party if self._capped() and cap_plan.rests(p.species_id, exps.get(p.personality, 0), foes, top))
+        except Exception:
+            log_once("cap_watch.rest", "cap_watch: could not tell who has to stay out of the fight (nobody is held back)")
+            house_rules.set_resting(())
+
+    def _cap_bench(self, party, slot: int) -> str:
+        """Why party[slot] must not be sent in ('' = it may, also when nobody else is left)."""
+        self._cap_rest()
+        mon = party[slot]
+        rest = [p for p in party if can_battle(p) and p is not mon and not house_rules.is_helper(p) and not house_rules.rests(p)]
+        if not house_rules.rests(mon) or not rest:
+            return ""
+        top, who = house_rules.cap(self.ltm)
+        return (f"LEVEL CAP: {mon.species_name} L{mon.level} stays out of this fight. One more beaten foe takes it over L{top}, even if it only shares the experience, and the battle would be "
+                f"undone. It fights again against {who}. Send in one of: " + ", ".join(f"{p.species_name} L{p.level} (HP {p.current_hp}/{p.max_hp})" for p in rest) + ".")
+
+    def _cap_lead(self) -> bool:
+        """The one in front meets every trainer first: change it when it has to stay out. True = the order changed."""
+        self._cap_rest()
+        party = self.reader.read_party()
+        if not party or not house_rules.rests(party[0]) or self.reader.detect_context() != GameContext.OVERWORLD:
+            return False
+        self._road_lead()
+        now = self.reader.read_party()
+        return bool(now) and now[0].personality != party[0].personality
+
+    def _road_boss(self) -> None:
+        """Keep in the journal whether the rival stands between the team and the next gym: on the S.S. Anne he guards Cut, and Lt. Surge's gym is behind a Cut tree."""
+        ahead = ""
+        if house_rules.cap(self.ltm)[1] == "Lt. Surge" and not self.reader.read_flag(FLAG_GOT_HM01) and not any(self.reader.read_flag(cap_plan.TRAINER_FLAG_START + i) for i in SHIP_RIVAL):
+            ahead = SHIP_RIVAL[RIVAL_BY_STARTER.get(self.reader.read_var(VAR_STARTER), 428)][0]
+        if ahead and ahead != self.ltm.data.get("road_boss"):
+            self.ltm.data.update(road_from=sum(p.level for p in self._main_party()), road_need=0)
+        self.ltm.data["road_boss"] = ahead
+
+    def _road_wait(self) -> str:
+        if not house_rules.level_rule():
+            return ""
+        self._road_boss()
+        return house_rules.road_wait(self.ltm, self.reader.read_party())
+
+    def _over_cap(self) -> list:
+        """Who is over the cap, in a battle that will be taken back. [] in the boss's own battle, and until his badge is booked."""
+        if not house_rules.level_rule():
+            return []
+        top, who = house_rules.cap(self.ltm)
+        over = [p for p in self._main_party() if p.level > top]
+        return over if over and self._capped() and not self._boss_just_fell(who) else []
+
     def _boss_just_fell(self, who: str) -> bool:
         """The boss is beaten but the badge (and with it the new cap) is not booked yet."""
         last = self.mgba.read16(Addr.TRAINER_OPPONENT)
         return last in (cap_plan.LEADER_IDS.get(who), *cap_plan.CHAMPION_IDS) and self.reader.read_flag(cap_plan.TRAINER_FLAG_START + last)
 
     def _cap_watch(self) -> str:
-        """Called before every decision. On the field, with nobody over the cap: remember this moment. With somebody over it: go back to the last such moment and return the note."""
+        """Called before every decision. On the field, with nobody over the cap: remember this moment. With somebody over it, wherever that is: go back to the last such moment and
+        return the note."""
         run_dir = getattr(self.run_log, "dir", None)
-        if not house_rules.level_rule() or not run_dir or self.reader.detect_context() != GameContext.OVERWORLD or self.reader.trainer_approaching():
+        if not house_rules.level_rule() or not run_dir:
             return ""
-        team = self._main_party()
-        top, who = house_rules.cap(self.ltm)
-        over = [p for p in team if p.level > top]
+        field = self.reader.detect_context() == GameContext.OVERWORLD and not self.reader.trainer_approaching()
         safe, roomy = Path(run_dir) / "cap_safe.ss1", Path(run_dir) / "cap_roomy.ss1"
+        top, _who = house_rules.cap(self.ltm)
+        over = self._over_cap()
         if not over:
-            if any(can_battle(p) for p in team) and self.mgba.save_state_file(str(safe)):
+            if not field:
+                return ""
+            self._road_boss()
+            team = self._main_party()
+            if all(p.level <= top for p in team) and any(can_battle(p) for p in team) and self.mgba.save_state_file(str(safe)):
                 self._cap_safe[safe] = copy.deepcopy(self.ltm.data)
                 if not any(cap_plan.near(p.level, top) for p in team) and self.mgba.save_state_file(str(roomy)):
                     self._cap_safe[roomy] = copy.deepcopy(self.ltm.data)
             return ""
-        if self._boss_just_fell(who):
+        if not field and safe not in self._cap_safe:
             return ""
         self._cap_reloads += 1
         back = roomy if self._cap_reloads % ROOMY_AFTER == 0 and roomy in self._cap_safe else safe
         names = ", ".join(f"{p.species_name} L{p.level}" for p in over)
+        rival = self.mgba.read16(Addr.TRAINER_OPPONENT) in SHIP_RIVAL
         if back not in self._cap_safe or not self.mgba.load_state_file(str(back)):
             return f"{names}: over the cap of L{top}, and there is no earlier moment to go back to"
         self.reader.reset_caches()
         self.tilemap.refresh()
         self._cap_told.clear()
+        self._shift_offered, self._fled_from = False, None
         self.ltm.data.clear()
         self.ltm.data.update(copy.deepcopy(self._cap_safe[back]))
+        if rival:
+            house_rules.road_again(self.ltm, self.reader.read_party())
         self.ltm.data["cap_note"] = [top, f"- UNDONE: the last battle took {names} over the cap of L{top}, so the game went back to before it. Do it differently: "
-                                          f"keep {', '.join(p.species_name for p in over)} out of trainer battles, lead with somebody lower, go round trainers."]
+                                          f"never send {', '.join(p.species_name for p in over)} into a trainer battle, a share of the experience is enough; lead with somebody lower."]
         self.ltm.save()
         return f"LEVEL CAP: {names} went over L{top}: the game is back at the moment before that battle"

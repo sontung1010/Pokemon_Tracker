@@ -110,6 +110,11 @@ def note_move(name: str) -> None:
         b["moves"].append(name)
 
 
+def forget_battle() -> None:
+    """The game went back to before it: it was neither won nor lost, and the party is what it was."""
+    _S.update(battle=None, party=None)
+
+
 def current_foe() -> str | None:
     """'Rattata L4' for the battle the observer is tracking, else None."""
     b = _S["battle"]

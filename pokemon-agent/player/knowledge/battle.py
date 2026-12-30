@@ -346,10 +346,11 @@ def _next_foe_note(party, me, next_foe) -> str:
 def shift_switch_offer(party, active_idx: int, foes_left: int, foe_level: int = 0, next_foe=None) -> str:
     """The text for the trainer's 'Will you change POKéMON?' box (Battle Style SHIFT): a switch now is FREE (no turn lost). Names the lagging
     teammate worth sending in, or says to stay. '' when there is nobody healthy to switch to. Pure."""
+    from knowledge.house_rules import rests
     from knowledge.party import lagging_mons
     if not 0 <= active_idx < len(party):
         return ""
-    fit = [(i, p) for i, p in enumerate(party) if i != active_idx and p.max_hp and can_battle(p)]
+    fit = [(i, p) for i, p in enumerate(party) if i != active_idx and p.max_hp and can_battle(p) and not rests(p)]
     if not fit:
         return ""
     head = (f"FREE SWITCH: the trainer is about to send out its next Pokémon"

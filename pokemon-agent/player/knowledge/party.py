@@ -82,8 +82,9 @@ def pick_finisher(party, trainee_idx: int, foe_level: int = 0, bench=()):
     (>= 40% HP), not the trainee, and CAPABLE (level >= the foe's). Among the capable ones the LOWEST level is
     chosen, so the finishing XP rotates through the whole team instead of always feeding the ace; with no
     capable teammate it is simply the strongest healthy one. None when nobody is fit."""
+    from knowledge.house_rules import rests
     fit = [(i, q) for i, q in enumerate(party)
-           if i != trainee_idx and q.max_hp and can_battle(q) and q.current_hp / q.max_hp >= 0.4]
+           if i != trainee_idx and q.max_hp and can_battle(q) and q.current_hp / q.max_hp >= 0.4 and not rests(q)]
     if not fit:
         return None
     benched = set(bench)
@@ -204,7 +205,9 @@ def story_boss_lead(party, boss: str, player_starter: str = "") -> int | None:
     from knowledge.team import _attack_mult, _damaging_move_types, _types
     ids = {name: sid for sid, name in SPECIES_NAMES.items()}
     foes = [ids[n] for n, _l in boss_team(boss, player_starter) if n in ids]
+    from knowledge.house_rules import rests
     able = [(i, p) for i, p in enumerate(party) if _can_lead(p)]
+    able = [(i, p) for i, p in able if not rests(p)] or able
     if not able:
         return None
     if not foes:

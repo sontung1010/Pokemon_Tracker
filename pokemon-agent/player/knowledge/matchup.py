@@ -144,8 +144,9 @@ def _fighting(i: int, p, active_species: int, active_i: int | None) -> bool:
 
 def switch_options(party, active_species: int = 0, active_i: int | None = None) -> str:
     """'Can switch to: 3:Kakuna (L8, HP 16/25), 4:Pidgey (L6, HP 7/22)' — the living, not-already-fighting teammates (for refusals)."""
+    from knowledge.house_rules import rests
     opts = [f"{i + 1}:{label(p)} (L{p.level}, HP {p.current_hp}/{p.max_hp})" for i, p in enumerate(party)
-            if can_battle(p) and not _fighting(i, p, active_species, active_i)]
+            if can_battle(p) and not rests(p) and not _fighting(i, p, active_species, active_i)]
     return ("Can switch to: " + ", ".join(opts)) if opts else "Nobody else is able to fight."
 
 
@@ -162,6 +163,7 @@ def roster(party, active_species: int, foe_name: str = "", foe_level: int = 0, f
     hard the foe hits it, and (when known) who is faster. '' with fewer than two Pokémon."""
     if len(party) < 2:
         return ""
+    from knowledge.house_rules import rests
     foe = _foe(foe_name, foe_level, foe)
     bits = []
     for i, p in enumerate(party):
@@ -179,7 +181,7 @@ def roster(party, active_species: int, foe_name: str = "", foe_level: int = 0, f
             fast = _outspeeds(p, foe)
             detail = (f" — {move} {_fmt(mult)}, takes {_fmt(foe_pressure(foe.types, p, foe.moves))}"
                       + ("" if fast is None else ", outspeeds" if fast else ", outsped"))
-        bits.append(f"{tag} {state}{detail}")
+        bits.append(f"{tag} {state}{detail}" + (" — STAYS OUT (level cap)" if rests(p) else ""))
     return _header(foe) + " (FAINTED ones cannot be switched in): " + " · ".join(bits)
 
 
@@ -194,12 +196,12 @@ def better_matchup(party, active_species: int, foe_name: str = "", foe_level: in
     me = party[me_i]
     my_move, my_mult = best_attack(me, foe.types, foe.level, foe.ability)
     my_take = foe_pressure(foe.types, me, foe.moves)
-    from knowledge.house_rules import swaps_locked
+    from knowledge.house_rules import rests, swaps_locked
     if my_mult >= 1 and (my_take <= 1 or swaps_locked()):          # the player decides switches by the fight, not by one bad type match-up
         return ""
     best = None
     for i, p in enumerate(party):
-        if i == me_i or not can_battle(p) or not p.max_hp or p.current_hp / p.max_hp < SWITCH_HP_FLOOR:
+        if i == me_i or rests(p) or not can_battle(p) or not p.max_hp or p.current_hp / p.max_hp < SWITCH_HP_FLOOR:
             continue
         move, mult = best_attack(p, foe.types, foe.level, foe.ability)
         take = foe_pressure(foe.types, p, foe.moves)
@@ -242,8 +244,9 @@ def low_hp_advice(party, active_species: int, foe: Foe, heals=(), wild: bool = F
     if foe.max_hp and foe.hp_frac <= FINISH_FRAC and move and mult > 0 and (fast or not ko):
         ways.append(f"the foe is nearly down ({foe.hp}/{foe.max_hp}): use_move('{move}') may finish it first")
     cands = []
+    from knowledge.house_rules import no_battle_items, rests
     for i, p in ([] if trapped else enumerate(party)):
-        if _fighting(i, p, active_species, active_i) or p.current_hp <= 0 or not p.max_hp or p.current_hp / p.max_hp < SWITCH_HP_FLOOR:
+        if _fighting(i, p, active_species, active_i) or rests(p) or p.current_hp <= 0 or not p.max_hp or p.current_hp / p.max_hp < SWITCH_HP_FLOOR:
             continue
         hit = foe_hit(foe, p)
         cands.append((hit is not None and hit >= p.current_hp, foe_pressure(foe.types, p, foe.moves), -p.current_hp, p))
@@ -252,7 +255,6 @@ def low_hp_advice(party, active_species: int, foe: Foe, heals=(), wild: bool = F
         ways.append(f"switch_pokemon('{p.nickname or p.species_name}') (foe hits it {_fmt(take)}; it has {p.current_hp}/{p.max_hp})"
                     + (" — the only way to keep this one alive" if ko else ""))
     usable = [(n, a) for n, a in sorted(heals, key=lambda h: h[1]) if not ko or me.current_hp + a > dmg]
-    from knowledge.house_rules import no_battle_items
     if no_battle_items():
         pass
     elif usable:

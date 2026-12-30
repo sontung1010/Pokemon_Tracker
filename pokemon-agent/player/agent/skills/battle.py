@@ -64,14 +64,17 @@ class BattleMixin:
         """The player's level cap: '' or why this WILD fight is not for the active Pokémon."""
         from game.constants import Addr
         from game.state import GameContext
-        from knowledge.house_rules import capped_wild, level_rule
+        from knowledge.house_rules import capped_wild, level_rule, rests
         if not level_rule() or self.reader.detect_context() != GameContext.IN_BATTLE:
             return ""
         if self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER:
             return self._cap_switch()
         foe = self.reader.read_enemy_lead()
         level = self.mgba.read8(Addr.BATTLE_MON0_SPECIES + 0x2A)               # BattlePokemon.level
-        return capped_wild(self.ltm, level, self._fled_from == getattr(foe, "personality", 0))
+        self._cap_rest()
+        party = self.reader.read_party()
+        at = active_slot(self.reader, party)
+        return capped_wild(self.ltm, level, self._fled_from == getattr(foe, "personality", 0), at is not None and rests(party[at]))
 
     def _use_move(self, name: str, guard: bool = False) -> str:
         """Use a move (see _use_move_inner), then let the event stream notice what the turn did (a KO, a level-up,
@@ -385,11 +388,13 @@ class BattleMixin:
         _ids, names, pp, _d, _t = self._active_moves_view()
         if not any(n and q > 0 for n, q in zip(names, pp)):
             return self._struggle()
+        from knowledge.house_rules import rests
+        self._cap_rest()
         party = self.reader.read_party()
         active = active_slot(self.reader, party)
         cands = [(q.level, i) for i, q in enumerate(party)
                  if i != active and q.max_hp and q.current_hp / q.max_hp >= 0.3
-                 and can_attack(q)]
+                 and can_attack(q) and not rests(q)]
         if cands:
             return self._switch_pokemon(str(max(cands)[1] + 1))
         if not (self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER):
@@ -1397,6 +1402,9 @@ class BattleMixin:
         from game.constants import Addr
         if self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_DOUBLE:      # two battlers are out (party slots 1-2 at the start): bring in someone on the bench
             alive = [(i, p) for i, p in alive if i >= 2] or alive
+        from knowledge.house_rules import rests
+        self._cap_rest()
+        alive = [(i, p) for i, p in alive if not rests(p)] or alive
         i, _p = max(alive, key=lambda ip: (ip[1].current_hp / max(ip[1].max_hp, 1), ip[1].level))
         return self._switch_pokemon(str(i + 1))
 
@@ -1541,6 +1549,8 @@ class BattleMixin:
         picked = self._pick_party(str(target), party)[0]
         if picked is not None and is_helper(party[picked]) and any(can_battle(p) and not is_helper(p) for p in party):
             return f"{party[picked].species_name} is the HM helper: it never fights. Send in one of the main team."
+        if picked is not None and (why := self._cap_bench(party, picked)):
+            return why
         if not forced and not shift and self._battle_trapped():
             return self._trapped_message("switch")
         if not forced and not shift and (held := self._switch_blocker()):
@@ -1953,6 +1963,8 @@ class BattleMixin:
         Jigglypuff at accuracy -6 missing with Rollout until the watchdog stopped grind; switching out restores it, and that is the model's call."""
         from game.constants import Addr
         from game.state import GameContext
+        if self._cap_safe and self._over_cap():
+            return "Automatic fighting stopped: a Pokémon went over the level cap, so this battle is taken back."
         try:
             if self.reader.detect_context() != GameContext.IN_BATTLE or self.mgba.read32(Addr.BATTLE_MAIN_FUNC) != Addr.BATTLE_MAIN_ACTION_SELECT:
                 return ""                # only at a turn: until ours is sent out, the stages are still the last battle's

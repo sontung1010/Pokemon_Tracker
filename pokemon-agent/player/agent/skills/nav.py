@@ -1475,6 +1475,8 @@ class NavMixin:
         if depth >= self.MAX_TRIP_DEPTH:
             return self._stop("nested", f"Travel to {shown!r} is nested {depth} deep (a heal or a first-visit "
                                         "stop led back into travel) — stopping so it can't loop. Call it again from here.")
+        if shown == "S.S. Anne Captain's Office" and (wait := self._road_wait()):          # the rival stands before it
+            return self._stop("gated", wait)
         self._go_depth = depth + 1
         self._stop_reason = None
         if depth == 0:

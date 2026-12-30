@@ -59,9 +59,11 @@ def forced_party_screen(mgba, reader) -> bool:
 
 
 def _healthy_roster(reader) -> str:
+    from knowledge.house_rules import rests
     party = reader.read_party()
+    up = [(i, p) for i, p in enumerate(party) if can_battle(p) and p.species_name]
     alive = [f"{i + 1}:{p.species_name} (L{p.level}, HP {p.current_hp}/{p.max_hp}; knows {', '.join(m for m, q in zip(p.move_names, p.pp) if m and q) or 'nothing with PP'})"
-             for i, p in enumerate(party) if can_battle(p) and p.species_name]
+             for i, p in ([(i, p) for i, p in up if not rests(p)] or up)]
     return ", ".join(alive) or "none"
 
 
