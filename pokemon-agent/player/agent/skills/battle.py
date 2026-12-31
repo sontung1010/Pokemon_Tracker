@@ -279,8 +279,8 @@ class BattleMixin:
                 if (self.reader.read_active_battle_hp() == 0
                         or (species_before and self.reader.read_active_battle_species() != species_before)):
                     return (f"Your lead fainted before {move_label} could resolve — "
-                            f"the foe was faster. Send out your next Pokémon with "
-                            f"switch_pokemon.")
+                            f"the foe was faster. Send out your next Pokémon: call "
+                            f"switch_pokemon('<name or slot>'). Healthy: {_healthy_roster(self.reader)}.")
                 self._wait_idle()
                 self.mgba.hold("A", 18)
         if forced_party_screen(self.mgba, self.reader):

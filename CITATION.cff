@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, its logs or its observations, please cite it as below.
+title: "Pokémon Agent: a small local LLM plays LeafGreen by your rules"
+type: software
+authors:
+  - given-names: Tung
+    alias: sontung1010
+repository-code: https://github.com/sontung1010/Pokemon_Tracker
+license: MIT
+keywords: [llm-agent, tool-calling, local-llm, agent-harness, pokemon]

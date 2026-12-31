@@ -110,3 +110,13 @@ def test_without_a_foe_to_read_the_list_is_the_plain_one():
     from types import SimpleNamespace as NS
     from game.menu import _healthy_roster
     assert "BEST" not in _healthy_roster(NS(read_party=_bench)) and "vs the foe" not in _healthy_roster(NS(read_party=_bench, read_enemy_lead=lambda: None))
+
+
+def test_whoever_asks_for_the_next_pokemon_after_a_faint_shows_the_list():
+    """The commonest message, "Your lead fainted before X could resolve", once asked without it: the model sent in three wrong ones before the right one."""
+    import re
+    from pathlib import Path
+
+    from agent.skills import battle
+    asks = re.findall(r"fainted before \{move_label\} could resolve.{0,400}", Path(battle.__file__).read_text(), re.S)
+    assert len(asks) == 1 and "_healthy_roster(self.reader)" in asks[0]

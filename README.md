@@ -2,9 +2,13 @@
 
 Pick six Pokémon, write your rules in a text file, press **Continue**, and watch a 9B model play Pokémon LeafGreen on your own computer. No API key, no cloud, no cost per token.
 
-![The agent's window: the game on the left, the team on the right, the model's thoughts below](docs/pokemon-agent.png)
+![The agent's window during a battle: the game on the left, the team on the right, the model's thoughts below](docs/agent.gif)
+
+*A real battle in Lt. Surge's gym, every choice made by the model; only the waiting is cut short ([still picture](docs/pokemon-agent.png)). It is not its finest hour: Magnemite beats three of its Pokémon before it thinks of Cubone, whose Ground move was the answer all along.*
 
 **Where it stands:** the agent started with six level 1 Pokémon, lost its first fight against Brock, trained in Viridian Forest, and came back to beat him with a level 10 Bulbasaur. That took about an hour on a laptop RTX 4060. It has since beaten Misty and Lt. Surge, so it holds three badges, and it is on Route 10 on the way to Erika. Nobody has seen it finish the game yet. This is a hobby project in progress, and ideas are welcome.
+
+**For researchers:** [a case study](docs/study.md) with method, numbers, limits and related work. Every prompt, thought and answer behind it is in this repository, and one command computes the numbers again.
 
 ## How it works
 
@@ -78,16 +82,20 @@ A small model forgets things, so the most important rules are also enforced in c
 
 ## What a 9B model taught us
 
-Most of the work went into what the model gets to see. These problems came out of the run logs:
+The question behind this project: **what does ordinary code have to do so that a small local model makes progress in a long game?** Most of the answer so far lies in what the model gets to see. These problems came out of the run logs:
 
-| What went wrong | Why | What helped |
-|---|---|---|
-| It called moves its Pokémon didn't know: 13 of 168 calls | After a switch it saw the new Pokémon's name but not its moves, so it guessed from the species | List the real moves whenever the fight changes. Since then: 2 of 226 |
-| It thought until the token limit and then did nothing. In two long runs this took 30 to 40% of the thinking time | It repeated one plan and one doubt: "Switch to Goldeen. Wait, let me reconsider…" | End a thought once half of its last 150 words are repeated phrases, then ask for one action |
-| It took a level 8 Goldeen for level 27 | The party list said `GOLDEEN 27/27`, which was its HP | Write `GOLDEEN L8 HP 27/27` |
-| It walked straight back into the gym it had just lost to | The navigation text still named the gym as the next step | Keep the gym shut until the team can win, and say whom to train |
+| What went wrong | Why | What helped | Before → after |
+|---|---|---|---|
+| It called moves its Pokémon didn't know | After a switch it saw the new Pokémon's name but not its moves, so it guessed from the species | List the real moves whenever the fight changes | 13 of 168 calls (7.7%) → 13 of 1,094 (1.2%) |
+| It thought until the token limit and then did nothing | It repeated one plan and one doubt: "Switch to Goldeen. Wait, let me reconsider…" | End a thought once half of its last 150 words are repeated phrases, then ask for one action | 39% → 10% of the waiting time |
+| It took a level 8 Goldeen for level 27 | The party list said `GOLDEEN 27/27`, which was its HP | Write `GOLDEEN L8 HP 27/27` | not counted |
+| It walked straight back into the gym it had just lost to | The navigation text still named the gym as the next step | Keep the gym shut until the team can win, and say whom to train | not counted |
 
-These numbers come from a few runs of one model. They are observations, not a benchmark.
+These are observations from one playthrough, in which the code changed between the runs. They are not a benchmark or a controlled experiment; [the case study](docs/study.md#6-what-this-cannot-tell) says what they cannot show.
+
+```sh
+cd pokemon-agent/player && .venv/bin/python -m tools.study     # the same measures over every run so far
+```
 
 Every decision is logged word for word in `player/logs/runs/`, with the prompt, the thinking and the result, and [`tools/export_training.py`](pokemon-agent/player/tools/export_training.py) turns the logs into training examples.
 
@@ -122,6 +130,7 @@ Bug reports, ideas and pull requests are welcome. Useful things to try:
 
 - another model or another graphics card: how far does it get, and how fast?
 - your own `rules.md`: which rules does a small model follow, and which does it forget?
+- an ablation: the same stretch from the same save, several times, with one change on and off
 - setup on another Linux system
 
 For a bug, please add the last lines of `run.jsonl` from the newest folder in `player/logs/runs/`. Your home folder is written as `~` there, but have a look before you post them. Never attach a ROM.

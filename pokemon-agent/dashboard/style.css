@@ -658,10 +658,14 @@ button[aria-pressed='true'] {
     align-items: center;
   }
 }
-/* no room for name, types and level in one line */
-@container (max-width: 300px) {
+/* no room for name, types and level in one line: types and level take the second one, in every card */
+@container (max-width: 340px) {
   .mon .top {
     flex-wrap: wrap;
+  }
+  .mon .types {
+    flex: 0 0 calc(100% - 105px);
+    text-align: right;
   }
 }
 .mv .no u,

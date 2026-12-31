@@ -37,7 +37,7 @@ The [MIT License](LICENSE) covers the code written for this project. It does not
 | `team-tracker/art/bd`, `badges.png` | badges; many come from the [Bulbagarden Archives](https://archives.bulbagarden.net), and those files name their page in their metadata |
 | `team-tracker/sprites.png`, `shiny.png`, `items.png`, `unown.png`, `egg.png`, `art/bx` | PokéSprite, [notice](licenses/PokeSprite-MIT.md) |
 | `team-tracker/bg/` | put together from map tiles of the games, by way of the pret projects, and backdrops of Pokémon Showdown |
-| `docs/*.png` | screenshots of this project |
+| `docs/*.png`, `docs/*.gif` | recordings of this project's own windows |
 | `pokemon-agent/dashboard/jersey15.ttf` | [Jersey 15](https://github.com/scfried/soft-type-jersey), SIL Open Font License, [text](pokemon-agent/dashboard/jersey15-license.txt) |
 
 All pictures of Pokémon, trainers, badges, items and places remain the property of the owners named at the top.

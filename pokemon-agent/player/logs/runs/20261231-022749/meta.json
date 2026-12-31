@@ -1,0 +1,67 @@
+{
+  "model": "mimo-v2.6:9b",
+  "backend": "native",
+  "run_mode": "hall_of_fame",
+  "run_goal": "hall_of_fame",
+  "max_steps": 0,
+  "max_llm_calls": 0,
+  "token_budget": 0,
+  "start_from_save": "",
+  "use_vision": false,
+  "temperature": 0.6,
+  "started": "2026-12-31 02:27:49",
+  "result": {
+    "reason": "interrupted",
+    "passed": false,
+    "steps": 19,
+    "llm_calls": 115,
+    "prompt_tokens": 1422300,
+    "completion_tokens": 9704,
+    "final_map": [
+      3,
+      28
+    ],
+    "final_pos": [
+      9,
+      28
+    ],
+    "badges": 3,
+    "stats": {
+      "catches": 0,
+      "level_ups": 7,
+      "evolutions": 0,
+      "faints": 2,
+      "blackouts": 0,
+      "badges": 1,
+      "new_towns": 0,
+      "key_items": 0,
+      "heals": 2,
+      "shinies": 0,
+      "battles": {
+        "won": 9
+      },
+      "trainer_wins": 9
+    },
+    "milestones": [
+      "starter_chosen",
+      "national_dex",
+      "delivered_oaks_parcel",
+      "beat_brock",
+      "beat_misty",
+      "got_cut",
+      "beat_surge"
+    ],
+    "stuck_ratio": 0.25,
+    "goal_desc": "the League beaten again with its stronger teams",
+    "cost_usd": 0.0,
+    "cached_tokens": 1002323,
+    "post_game_steps": 0,
+    "dex_owned": 7,
+    "achievements": 14,
+    "achievement_points": 64,
+    "run_mode": "hall_of_fame",
+    "nuzlocke": {},
+    "total_tokens": 1432004
+  },
+  "final_state": "~/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261231-022749/checkpoints/final_interrupted_00019.ss1"
+}
