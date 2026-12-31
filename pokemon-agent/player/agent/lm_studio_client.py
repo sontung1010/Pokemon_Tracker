@@ -45,7 +45,9 @@ from agent.skills.long_tail import LongTailMixin
 from agent.skills.newgame import NewGameMixin
 from agent.skills.services import ServicesMixin
 from agent.skills.state import SkillState
+from agent.skills.story_team import StoryTeamMixin
 from agent.skills.sweep import SweepMixin
+from agent.skills.team_out import TeamOutMixin
 from agent.skills.nav import NavMixin
 from agent.skills.errands import ErrandsMixin
 from agent.skills.gyms import GymPuzzleMixin
@@ -81,7 +83,7 @@ if TYPE_CHECKING:
     from game.mgba_core import NativeMGBAClient
 
 
-class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixin, CapBenchMixin, SellMixin, LegendBallsMixin, MoveDeleterMixin, LinkPartnerMixin, LeagueMixin, FishingMixin, BikeMixin, TutorMixin, GymQuestMixin, LegendsMixin, NewGameMixin, ServicesMixin, GameCornerMixin, PCMixin, PartyMixin, QuestMixin, LongTailMixin, GiftsMixin, HuntMixin, TrainerTowerMixin, FerryMixin, SeviiMixin, SafariMixin, FossilMixin, GiftNicknameMixin, TradeMixin, FameMixin, RematchMixin, HideoutMixin, ErrandsMixin, TowerMixin, MansionMixin, SilphMixin, VictoryMixin, GymPuzzleMixin, NavMixin, OverworldMixin, BattleMixin, MoveLearnMixin, EvolutionMixin, MenuMixin, FieldItemMixin, HMMixin, TMHMMixin):
+class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixin, CapBenchMixin, StoryTeamMixin, TeamOutMixin, SellMixin, LegendBallsMixin, MoveDeleterMixin, LinkPartnerMixin, LeagueMixin, FishingMixin, BikeMixin, TutorMixin, GymQuestMixin, LegendsMixin, NewGameMixin, ServicesMixin, GameCornerMixin, PCMixin, PartyMixin, QuestMixin, LongTailMixin, GiftsMixin, HuntMixin, TrainerTowerMixin, FerryMixin, SeviiMixin, SafariMixin, FossilMixin, GiftNicknameMixin, TradeMixin, FameMixin, RematchMixin, HideoutMixin, ErrandsMixin, TowerMixin, MansionMixin, SilphMixin, VictoryMixin, GymPuzzleMixin, NavMixin, OverworldMixin, BattleMixin, MoveLearnMixin, EvolutionMixin, MenuMixin, FieldItemMixin, HMMixin, TMHMMixin):
 
     def __init__(self, mgba: "NativeMGBAClient", reader: LeafGreenReader, ltm: LongTermMemory):
         self.llm    = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY, max_retries=0)      # agent.llm_retry does the retrying: the SDK's own two on top made LLM_RETRIES=0 send three requests
@@ -136,6 +138,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
         self.nuzlocke_tick()
         self._cap_rest()
         self._count_pupils()
+        self._tell_training()
         if self.played_save:
             self.played_save.tick()
         try:
@@ -389,6 +392,8 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                     skipped_for = f"{tc.function.name} ended in a battle."
                 if self._cap_safe and self._over_cap():
                     skipped_for = broken = "a Pokémon went over the level cap, so the game goes back to before this battle."
+                elif self._team_out():
+                    skipped_for = broken = "all of the main team fainted, so the game goes back to before this battle."
             if broken:
                 return last_reasoning, actions          # nothing done from here on would count: the main loop takes the battle back (_cap_watch)
 
@@ -739,7 +744,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "walk_to":
                 return self._walk_to_tool(int(args["x"]), int(args["y"]))
             case "go_to_map":
-                return self._go_to_map(args["direction"])
+                return self._story_step(direction=self._DIR_ALIAS.get(str(args["direction"]).strip().lower(), str(args["direction"]).title())) or self._go_to_map(args["direction"])
             case "go_to":
                 out = self._go_to_tool(args.get("destination", ""), bool(args.get("force", False)),
                                        bool(args.get("auto_trainers", False)))
@@ -821,7 +826,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "give_item":
                 return self._give_item(str(args["item"]), str(args.get("pokemon", "") or ""))
             case "switch_pokemon":
-                return self._switch_pokemon(str(args["target"]))
+                return self._entry_refusal(str(args["target"])) or self._switch_pokemon(str(args["target"]))
             case "challenge_leader":
                 return self._challenge_leader()
             case "use_move":
@@ -829,7 +834,7 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
             case "flee_battle":
                 return self._flee_battle()
             case "catch":
-                return self._catch(str(args.get("nickname", "") or ""), str(args.get("ball", "") or ""))
+                return self._cover_first() or self._catch(str(args.get("nickname", "") or ""), str(args.get("ball", "") or ""))
             case "enter_name":
                 return self._enter_name(str(args["name"]))
             case "grind":

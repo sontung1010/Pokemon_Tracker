@@ -6,7 +6,7 @@ EDITS = (
     ("3. **Catch** — a team", "\n4. **Level the team", "3. **The team is set.** Use and train the six you have. Never look for other Pokémon."),
     ("4. **Level the team that fights**", "\n5. **", "4. **Train by priority**, not evenly: THE PLAYER'S RULES at the end give the order. XP is split between every Pokémon that was on the field, so lead with the\n"
      "   trainee and switch to a stronger one on the first turn: both gain, and the weak one is never hurt. Works in trainer battles too."),
-    ("5. **", "\n6. **Then**", "5. **Completing the Pokédex is NOT a goal.** Never go anywhere to catch or look for a species."),
+    ("5. **", "\n6. **Then**", "5. **Completing the Pokédex is NOT a goal.** Catch each new species you meet until the game has paid with the Exp. Share (THE PLAYER'S RULES), no more."),
     ("## The PC (box storage)", "\n## Decision Priority", ""),
     ("4. **To CATCH a wild Pokémon", "\n   Reading `Your moves`", "4. **Do not `catch()`** unless the observation says this species is worth a ball. The team never changes."),
     ("**Judge your specimens.**", "\n**Tag-switch XP.**", ""),
@@ -24,7 +24,7 @@ LEVEL_EDITS = (
 - Going in at a LOW level is what the player wants: plan with types, moves and the lead, not with extra levels.
 - `heal()`, then go to the Gym and `save_state` before the leader.
 - **Inside the gym, `go_to` does nothing: call `challenge_leader()` to fight the Leader.** Then attack with `use_move`.
-- If you lose you wake up healed and keep the Exp. Do NOT `load_state` after a loss.
+- If all of the six in the party faint, the code takes the game back to the last checkpoint by itself. Never `load_state`; change the plan (lead, switches, heal, training).
 """),
     ("## Keep the whole team level", "\n**", "## Training\nLevels need not be even. `grind(pokemon='<name>', level=<N>)` trains one Pokémon: it leads, and a stronger teammate finishes the fights it cannot win. "
      "Follow the TRAINING ORDER in THE PLAYER'S RULES.\n"),
@@ -51,4 +51,6 @@ def lock(text: str, levels: bool = False) -> str:
                             "Never walk up and down for experience. ")
     if levels:
         text = text.replace("over an unhealed, undersized,\n   under-levelled team just because the route is open — that is how runs die at a gym or on a blackout.", "over an unhealed team.")
+        text = text.replace("After a loss you wake up healed at a Pokémon Center with the Exp you earned: do NOT load_state (it throws that Exp away) — train or change strategy, then try again.",
+                            "When all of the six in the party faint, the code goes back to the last checkpoint by itself: never load_state — train or change strategy, then try again.")
     return text.replace(" Catch worthwhile wild Pokémon yourself with `catch()` when `grind` hands you one.", "")

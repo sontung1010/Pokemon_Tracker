@@ -9,22 +9,31 @@ from knowledge import house_rules, hm_policy
 WAITS_VISITS = 3                # Pokémon Centers a helper may pass without having used the move it was fetched for: then it was not needed after all
 
 
+def boxed_helper(reader, ltm, move: str):
+    main = set(ltm.data.get("main_team") or [])                    # one of the six may wait in the PC too: it is no helper
+    return hm_policy.best_helper([m for m in reader.read_boxes() if m["personality"] not in main], move)
+
+
+def helper_ready(reader, ltm, move: str) -> bool:
+    """Could a helper from the PC do `move` right away: it knows it, or we have the HM and it can learn it?"""
+    if not house_rules.swaps_locked():
+        return False
+    try:
+        from knowledge.tmhm import resolve_tmhm
+        pick = boxed_helper(reader, ltm, move)
+        return pick is not None and (move in (pick.get("move_names") or []) or resolve_tmhm(move) in dict(reader.read_tmhm_pocket()))
+    except Exception:
+        log_once("hm_helper.ready", "hm_helper: could not tell whether a helper waits in the PC (taken as no)")
+        return False
+
+
 class HMHelperMixin:
     def _boxed_helper(self, move: str):
-        main = set(self.ltm.data.get("main_team") or [])                    # one of the six may wait in the PC too: it is no helper
-        return hm_policy.best_helper([m for m in self.reader.read_boxes() if m["personality"] not in main], move)
+        return boxed_helper(self.reader, self.ltm, move)
 
     def _helper_ready(self, move: str) -> bool:
         """Could a helper from the PC do `move` right away: it knows it, or we have the HM and it can learn it?"""
-        if not house_rules.swaps_locked():
-            return False
-        try:
-            from knowledge.tmhm import resolve_tmhm
-            pick = self._boxed_helper(move)
-            return pick is not None and (move in (pick.get("move_names") or []) or resolve_tmhm(move) in dict(self.reader.read_tmhm_pocket()))
-        except Exception:
-            log_once("hm_helper.ready", "hm_helper: could not tell whether a helper waits in the PC (taken as no)")
-            return False
+        return house_rules.swaps_locked() and helper_ready(self.reader, self.ltm, move)
 
     def _cut_at_hand(self) -> bool:
         """Can the team get through a Cut tree, with a helper fetched from the PC if need be?"""

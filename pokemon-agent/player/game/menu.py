@@ -62,7 +62,7 @@ def _healthy_roster(reader) -> str:
     from knowledge.house_rules import is_helper, rests
     party = reader.read_party()
     up = [(i, p) for i, p in enumerate(party) if can_battle(p) and p.species_name]
-    up = [(i, p) for i, p in up if not is_helper(p)] or up          # switch_pokemon refuses the HM helper while one of the six can fight (2026-12-31: named as the best three times)
+    up = [(i, p) for i, p in up if not is_helper(p)]                # only the six fight (2026-12-31: the HM helper was named as the best three times)
     slots = [(i, p) for i, p in up if not rests(p)] or up
     said, best = _against(reader, slots)
     alive = [f"{i + 1}:{p.species_name} (L{p.level}, HP {p.current_hp}/{p.max_hp}; knows {', '.join(m for m, q in zip(p.move_names, p.pp) if m and q) or 'nothing with PP'}"

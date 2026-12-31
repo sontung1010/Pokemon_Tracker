@@ -79,7 +79,7 @@ class BattleMixin:
     def _use_move(self, name: str, guard: bool = False) -> str:
         """Use a move (see _use_move_inner), then let the event stream notice what the turn did (a KO, a level-up,
         a faint, the battle ending) — grind/go_to play hundreds of these inside one tool call."""
-        if guard and (why := self._cap_refusal()):
+        if guard and (why := self._stranger_refusal() or self._cap_refusal() or self._pupil_refusal()):
             return why
         from agent import events
         events.observe(getattr(self, "reader", None))       # sees the battle START even if this move ends it
@@ -994,10 +994,10 @@ class BattleMixin:
         outcome (caught / broke free). Weaken the foe with use_move first for a better
         rate. Can't catch trainer battles. With `nickname`, answers YES to the post-catch
         "give a nickname?" prompt and types it on the naming screen (else declines it)."""
-        from knowledge.house_rules import LOCKED, always_catch, dex_catch, helper_wanted, swaps_locked, team_locked
+        from knowledge.house_rules import LOCKED, always_catch, benches, dex_catch, helper_wanted, swaps_locked, team_locked
         if team_locked():
             foe = self.reader.read_enemy_lead()
-            if not (foe and (always_catch(foe) or helper_wanted(foe.species_id)) or dex_catch() and foe and self.reader.read_dex_owned(foe.species_id) is False and len(self.reader.read_party()) >= 6):
+            if not (foe and (always_catch(foe) or helper_wanted(foe.species_id)) or dex_catch() and foe and self.reader.read_dex_owned(foe.species_id) is False and (len(self.reader.read_party()) >= 6 or benches())):
                 return LOCKED
         if swaps_locked():
             nickname = ""                                  # the player's rule: original names only
@@ -1395,9 +1395,11 @@ class BattleMixin:
         if not forced_party_screen(self.mgba, self.reader):
             return None
         party = self.reader.read_party()
+        from knowledge.house_rules import is_helper
         alive = [(i, p) for i, p in enumerate(party) if can_battle(p)]
-        if not alive:
+        if not alive or self._team_out():                         # only the six fight: the game goes back (agent/skills/team_out.py)
             return None
+        alive = [(i, p) for i, p in alive if not is_helper(p)] or alive
         alive = [(i, p) for i, p in alive if not self._nuzlocke_dead(p)] or alive      # (only dead ones left standing: the game insists on a choice)
         from game.constants import Addr
         if self.mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_DOUBLE:      # two battlers are out (party slots 1-2 at the start): bring in someone on the bench
@@ -1547,8 +1549,8 @@ class BattleMixin:
         from game.state import can_battle
         from knowledge.house_rules import is_helper
         picked = self._pick_party(str(target), party)[0]
-        if picked is not None and is_helper(party[picked]) and any(can_battle(p) and not is_helper(p) for p in party):
-            return f"{party[picked].species_name} is the HM helper: it never fights. Send in one of the main team."
+        if picked is not None and is_helper(party[picked]) and (self._team_out() or any(can_battle(p) and not is_helper(p) for p in party)):
+            return f"{party[picked].species_name} is not one of the player's six (an HM helper or a catch): it never fights. Send in one of the main team."
         if picked is not None and (why := self._cap_bench(party, picked)):
             return why
         if not forced and not shift and self._battle_trapped():
@@ -1965,6 +1967,8 @@ class BattleMixin:
         from game.state import GameContext
         if self._cap_safe and self._over_cap():
             return "Automatic fighting stopped: a Pokémon went over the level cap, so this battle is taken back."
+        if self._team_out():
+            return "Automatic fighting stopped: all of the main team fainted, so this battle is taken back."
         try:
             if self.reader.detect_context() != GameContext.IN_BATTLE or self.mgba.read32(Addr.BATTLE_MAIN_FUNC) != Addr.BATTLE_MAIN_ACTION_SELECT:
                 return ""                # only at a turn: until ours is sent out, the stages are still the last battle's
@@ -1992,7 +1996,15 @@ class BattleMixin:
         if foe and self._wild_shiny():
             return                             # a SHINY: same — it must be caught, never knocked out (a watched run ice-beamed one)
         potions_used: list = []
+        what, slot, _text = self._pupil_plan()
+        if what == "switch":
+            self._switch_pokemon(str(slot + 1))            # switch training: the pupil has been out, a strong one finishes
         for _ in range(turns):
+            if self._team_out():
+                break
+            if (own := self._stranger_out()) is not None and self.mgba.read32(Addr.BATTLE_MAIN_FUNC) == Addr.BATTLE_MAIN_ACTION_SELECT:
+                self._switch_pokemon(str(own + 1))         # not one of the six (a foe's Whirlwind or Roar dragged it in)
+                continue
             if self._send_next_mon():          # lead fainted: the game forces a replacement
                 continue
             if self.reader.detect_context() == GameContext.IN_BATTLE \

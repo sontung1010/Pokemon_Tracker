@@ -1,4 +1,5 @@
 """The next story step, for the prompt and the dashboard."""
+FLAG_SNORLAX_12 = 0x253                 # the Snorlax on Route 12 is out of the way: the road to Route 15, where the aide with the Exp. Share stands
 
 
 def next_step(reader, ltm) -> str:
@@ -6,8 +7,9 @@ def next_step(reader, ltm) -> str:
     try:
         from agent.story import story_status
         from knowledge.story_beats import next_beats
+        from agent.skills.hm_helper import helper_ready
         moves = {m for p in reader.read_party() for m in (p.move_ids or [])}
-        status = story_status(reader, ltm, {"cut": 15 in moves, "surf": 57 in moves or bool(reader.read_flag(0x239)), "strength": 70 in moves or bool(reader.read_flag(0x23A))})
+        status = story_status(reader, ltm, {"cut": 15 in moves or helper_ready(reader, ltm, "Cut"), "surf": 57 in moves or bool(reader.read_flag(0x239)), "strength": 70 in moves or bool(reader.read_flag(0x23A))})
         return next((b.key for b in next_beats(status) if b.driver), "")
     except Exception:
         return ""
@@ -25,7 +27,7 @@ def boosters(reader, ltm) -> str:
     try:
         caught, beaten = len(reader.read_dex_national_ids()), set(ltm.data.get("gyms_beaten", []))
         coin = gifts.BY_KEY["amulet_coin"]
-        if caught >= 50 and "Erika" in beaten and not reader.read_flag(FLAG_GOT_EXP_SHARE):
+        if caught >= 50 and reader.read_flag(FLAG_SNORLAX_12) and not reader.read_flag(FLAG_GOT_EXP_SHARE):
             return "- FETCH NOW, before more training: quest('exp_share'). The holder gets half of every battle's experience."
         if caught >= coin.owned and "Lt. Surge" in beaten and not gifts.collected(coin, reader.read_flag, reader.read_var):
             return "- FETCH NOW: quest('amulet_coin'), then give it to the Pokémon that leads. It doubles prize money: buy TMs with it."

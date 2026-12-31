@@ -347,31 +347,46 @@ def _observe_battle(reader) -> None:
     if cur is not None and _battle_party_screen(reader):
         return                                       # a faint's replacement screen (or the trainer's "change Pokémon?") is the battle still going: closing it here split ONE battle in two
     if cur is not None:
-        _S["battle"] = None
-        party = reader.read_party()
-        wiped = wiped_out(party)
-        outcome = battle_outcome_label(reader.client.read8(Addr.BATTLE_OUTCOME), wiped)
-        kind = "trainer" if cur["trainer"] else "wild"
-        OUTCOMES[outcome] += 1
-        if cur["trainer"] and outcome == "won":
-            TRAINER_WINS["n"] += 1
-        if wiped or outcome == "lost":               # the byte alone is enough: a battle the model's advance_dialog / use_move carried through the whiteout reads the party already healed at the Center (3 of 6 losses went uncounted)
-            blackout(f"BLACKOUT — lost to {cur['foe'] or 'the foe'}")
-        if cur["announced"]:
-            emit("battle_end", f"{outcome} vs {cur['foe']}", outcome=outcome, trainer=cur["trainer"], foe=cur["foe"])
-        else:                                        # never saw the menu (fled / ended inside one call)
-            emit("battle_end", f"{kind} battle {outcome}", outcome=outcome, trainer=cur["trainer"])
-        active = next((p for p in party if p.species_id == cur["active"]), party[0] if party else None)
-        summary = {"outcome": outcome, "trainer": cur["trainer"], "foe_name": cur["foe_name"],
-                   "foe_level": cur["foe_level"], "where": cur["where"], "map": cur.get("map"), "turns": cur["turns"],
-                   "moves": list(dict.fromkeys(cur["moves"])), "lead": cur["lead"],
-                   "active": (active.species_name if active else cur["lead"]),
-                   "hp_pct": (active.current_hp / active.max_hp if active and active.max_hp else 0.0),
-                   "wiped": wiped, "announced": cur["announced"]}
-        _S["last_battle"] = summary
-        for fn in list(_S["hooks"]):
-            try:
-                fn(summary)
-            except Exception:
-                log_once("events._observe_battle", "events._observe_battle: tolerated failure (continuing with a default)")
-                pass
+        _close_battle(reader, cur)
+
+
+
+def _close_battle(reader, cur: dict, lost: bool = False) -> None:
+    """Book the battle `cur` as over (`lost`: it is given up, whatever the game says) and tell the hooks."""
+    from game.constants import Addr
+    _S["battle"] = None
+    party = reader.read_party()
+    wiped = wiped_out(party)
+    outcome = "lost" if lost else battle_outcome_label(reader.client.read8(Addr.BATTLE_OUTCOME), wiped)
+    kind = "trainer" if cur["trainer"] else "wild"
+    OUTCOMES[outcome] += 1
+    if cur["trainer"] and outcome == "won":
+        TRAINER_WINS["n"] += 1
+    if wiped or outcome == "lost":               # the byte alone is enough: a battle the model's advance_dialog / use_move carried through the whiteout reads the party already healed at the Center (3 of 6 losses went uncounted)
+        blackout(f"BLACKOUT — lost to {cur['foe'] or 'the foe'}")
+    if cur["announced"]:
+        emit("battle_end", f"{outcome} vs {cur['foe']}", outcome=outcome, trainer=cur["trainer"], foe=cur["foe"])
+    else:                                        # never saw the menu (fled / ended inside one call)
+        emit("battle_end", f"{kind} battle {outcome}", outcome=outcome, trainer=cur["trainer"])
+    active = next((p for p in party if p.species_id == cur["active"]), party[0] if party else None)
+    summary = {"outcome": outcome, "trainer": cur["trainer"], "foe_name": cur["foe_name"],
+               "foe_level": cur["foe_level"], "where": cur["where"], "map": cur.get("map"), "turns": cur["turns"],
+               "moves": list(dict.fromkeys(cur["moves"])), "lead": cur["lead"],
+               "active": (active.species_name if active else cur["lead"]),
+               "hp_pct": (active.current_hp / active.max_hp if active and active.max_hp else 0.0),
+               "wiped": wiped, "announced": cur["announced"]}
+    _S["last_battle"] = summary
+    for fn in list(_S["hooks"]):
+        try:
+            fn(summary)
+        except Exception:
+            log_once("events._observe_battle", "events._observe_battle: tolerated failure (continuing with a default)")
+            pass
+
+
+def lose_battle(reader) -> dict | None:
+    """The team is out: book the battle that is still on as lost. The summary of it, or of the loss that was booked last; None = nobody was fought. Each loss is handed out once."""
+    if _S["battle"] is not None:
+        _close_battle(reader, _S["battle"], lost=True)
+    last, _S["last_battle"] = _S.get("last_battle"), None
+    return last if last and (last["outcome"] == "lost" or last["wiped"]) else None

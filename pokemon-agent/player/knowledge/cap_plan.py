@@ -1,5 +1,6 @@
 """Staying under the level cap (pure): what a win would add, when to stop collecting experience, and which tiles a trainer watches."""
-from knowledge.growth import level_from_exp
+from knowledge.growth import exp_for_level, level_from_exp
+from knowledge.data.growth_data import GROWTH_RATE
 from knowledge.data.rom_extra import EXP_YIELD
 from knowledge.training_order import NEAR
 
@@ -18,6 +19,16 @@ def exp_gain(foe_species: int, foe_level: int, sharers: int = 1) -> int:
 
 def over_after(species: int, exp: int, gain: int, top: int) -> bool:
     return level_from_exp(species, exp + gain) > top
+
+
+def room(species: int, exp: int, top: int) -> int:
+    """How much experience still fits before it goes over the cap."""
+    return exp_for_level(GROWTH_RATE.get(species, 0), min(100, top + 1)) - 1 - exp
+
+
+def share(top: int) -> int:
+    """What a shared win over an ordinary Pokémon around the cap brings: with less room than that nobody goes along to finish fights."""
+    return exp_gain(0, top, 2)
 
 
 def rests(species: int, exp: int, foes, top: int) -> bool:

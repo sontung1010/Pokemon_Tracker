@@ -38,6 +38,7 @@ from knowledge.nicknames import suggest as nickname_ideas
 from knowledge.leafgreen_data import GYM_MAP_LEADER, POKEMON_TYPES
 from knowledge.map_graph import MAP_KIND, OUTDOOR_BANK
 from knowledge.story_beats import story_line
+from agent.battle_brief import wanted
 from knowledge.matchup import Foe, better_matchup, low_hp_advice, roster
 from knowledge.move_semantics import net_accuracy
 from knowledge.mon_quality import assess as assess_iv, hidden_power
@@ -538,7 +539,8 @@ def _battle(t: Tick) -> list[str]:
     if enemy and enemy.max_hp:           # who is down, who is up, and who matches up well against THIS foe
         foe = _foe_info(t, enemy)
         heals = _safe("heals", lambda: [HEAL_HP[i] for i, q in r.read_items_pocket() if q and i in HEAL_HP], [])
-        for line in (roster(party, active, foe=foe, active_i=at), "" if trapped else better_matchup(party, active, foe=foe, active_i=at),
+        for line in (roster(party, active, foe=foe, active_i=at), "" if trapped else better_matchup(party, active, foe=foe, active_i=at, wild=not run.battle_is_trainer, catching=bool(catching),
+                                                                                                          new=not run.battle_is_trainer and wanted(r, enemy)),
                      low_hp_advice(party, active, foe, heals, wild=not run.battle_is_trainer, trapped=trapped, active_i=at)):
             if line:
                 out.append(line)

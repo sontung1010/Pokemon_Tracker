@@ -764,7 +764,7 @@ class LeafGreenReader:
                 break
             nick.append(GEN3_CHARSET.get(b) or "")
         return {"box": box, "slot": slot, "species_id": sid, "species_name": SPECIES_NAMES.get(sid, f"#{sid}"),
-                "nickname": "".join(nick).strip(), "level": level_from_exp(sid, exp),
+                "nickname": "".join(nick).strip(), "level": level_from_exp(sid, exp), "exp": exp,
                 "move_names": [MOVE_NAMES.get(m, "") for m in ids if m],
                 "personality": int.from_bytes(raw[0:4], "little"), "ivs": ivs, "evs": evs,
                 "friendship": sub["G"][9], "ability_slot": ability_slot,

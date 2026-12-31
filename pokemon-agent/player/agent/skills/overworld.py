@@ -1261,6 +1261,8 @@ class OverworldMixin:
             log_once("overworld._train_fight", "overworld._train_fight: tolerated failure (continuing with a default)")
             pass
         for _ in range(40):
+            if self._team_out():
+                break
             if self._send_next_mon():
                 continue
             if self.reader.detect_context() != GameContext.IN_BATTLE:
@@ -1474,6 +1476,9 @@ class OverworldMixin:
         """The best matchup leads a story boss that is not a Gym Leader — the rival at Silph Co. / the Pokémon Tower / Route 22, Giovanni (knowledge.story_bosses): quest drivers call this before
         the trigger tile, because `travel_lead` would otherwise put the lowest-level mon in front of an L37 rival."""
         from knowledge.party import story_boss_lead
+        if self._pc_bench_on():                      # his real team is in the ROM, and who has to stay under the cap counts too
+            from knowledge.story_bosses import BY_KEY
+            return self._stage_lead({"giovanni_hideout": BY_KEY["hideout"].foes, "giovanni_silph": BY_KEY["silph"].also}.get(boss) or BY_KEY["silph"].foes)
         starter = str(self.ltm.data.get("starter") or "")
         self._set_lead_by(lambda party: story_boss_lead(party, boss, starter))
 

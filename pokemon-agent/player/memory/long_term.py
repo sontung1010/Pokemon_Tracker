@@ -28,6 +28,9 @@ DEFAULTS = {
     "boss_losses": {},          # {boss: times lost to}
     "skipped_trainers": [],     # defeat flags of trainers walked round on the run to a gym: they are fought after the badge
     "road_boss": "", "road_from": 0, "road_need": 0,    # the rival on the way to the next gym while he is not beaten, and the team's levels together when he came next / that it needs to try him again (house_rules.road_wait)
+    "stage": "", "stage_need": {},    # the story boss the whole team is together for now, and after a loss there the team's levels it takes to go again (agent/skills/story_team.py)
+    "escort": 0,                # who is at the cap but goes along to finish the weak ones' fights
+    "outs": {}, "out_note": "",    # what beat the main team last, how often in a row, and the line about it (agent/skills/team_out.py)
     "cap_note": None,           # [cap, text]: the last battle taken back for the level cap
     "boss_levels": [],          # the team's levels when each boss was beaten (shown in the dashboard)
     "hof_before_rematch": None,   # Hall of Fame count when the League's stronger teams opened (house_rules)

@@ -5,6 +5,7 @@ PC when somebody still waits there (_complete_team). Where the PC can not take i
 from agent.skills.base import log_once
 from game.state import GameContext
 from knowledge import cap_plan, hm_policy, house_rules
+from knowledge.story_bosses import Stage
 from knowledge.tmhm import HM_MOVE_NAMES
 
 PLATEAU_CENTER = (13, 0)
@@ -77,9 +78,10 @@ class CapBenchMixin:
         try:
             party, top = self.reader.read_party(), house_rules.cap(self.ltm)[0]
             full = [p for p in party if p.level >= top and not house_rules.is_helper(p)]
-            if not full or not any(p.level < top and not house_rules.is_helper(p) for p in party) or self._at_boss():
+            if not full or not any(p.level < top and not house_rules.is_helper(p) for p in party) or self._at_boss() or self._stage_on():
                 return []
-            return [p for p in full if not self._deposit_problem(party, party.index(p))]
+            mate = self._escort(party, self._read_away(), top)
+            return [p for p in full if (mate is None or p.personality != mate.personality) and not self._deposit_problem(party, party.index(p))]
         except Exception:
             log_once("cap_bench.to_park", "cap_bench: could not tell who should wait in the PC (nobody is moved)")
             return []
@@ -97,15 +99,16 @@ class CapBenchMixin:
         top = house_rules.cap(self.ltm)[0]
         full = [p for p in away if p.level >= top]
         if gym is None:
-            return [p for p in away if p.level < top] if len(party) < 6 else []
+            mate = self._escort(party, away, top)
+            return [p for p in away if p.level < top or mate is not None and p.personality == mate.personality] if len(party) < 6 else []
         if len(party) < 6 or self._strays(party, gym):
             return full + [p for p in away if p.level < top]
         return full if any(house_rules.is_helper(p) for p in party) else []
 
     def _strays(self, party, gym=None) -> list:
-        """Who is not of the six and has no work here: caught while there was room in the party, or an HM helper whose work is done (before a boss: whose gym needs no Cut)."""
+        """Who is not of the six and has no work here: caught while there was room in the party, or an HM helper whose work is done (before a gym leader: whose gym needs no Cut)."""
         others = [p for p in party if house_rules.is_helper(p)]
-        if gym is None:
+        if gym is None or isinstance(gym, Stage):
             need = self._hm_needed() if others else set()
             return [p for p in others if not need & set(p.move_names or [])]
         return [p for p in others if gym not in hm_policy.CUT_GYMS or "Cut" not in (p.move_names or [])]
@@ -145,7 +148,8 @@ class CapBenchMixin:
                 note = f"LEVEL CAP: {park.species_name} L{park.level} waits in the PC, where it gets no experience. It comes back by itself before {who}."
             elif back := next(iter(self._wanted_back()), None):
                 out = self._pc_withdraw(self._box_of(back))
-                note = f"{back.species_name} L{back.level} is back in the team."
+                note = (f"{back.species_name} L{back.level} is back in the team." if back.level < house_rules.cap(self.ltm)[0] else
+                        f"{back.species_name} L{back.level} comes along although it is at the cap: nobody else can finish the fights for the weak ones. It has room for a few shared wins.")
             else:
                 break
             if not out.startswith(("Deposited", "Withdrew")):
@@ -157,11 +161,11 @@ class CapBenchMixin:
         self._road_lead()
         return " ".join(notes)
 
-    def _complete_team(self) -> str:
-        """Before the boss: fetch who waits in the PC, walking to the nearest one. '' = nobody was missing; else what happened (self._team_gap() says whether it worked)."""
+    def _complete_team(self, stage=None) -> str:
+        """Before the boss (or `stage`, a boss of the story): fetch who waits in the PC, walking to the nearest one. '' = nobody was missing; else what happened (self._team_gap() says whether it worked)."""
         if not self._pc_bench_on():
             return ""
-        notes, gym = [], self._boss_place()[1] or PLATEAU_CENTER
+        notes, gym, foe = [], stage or self._boss_place()[1] or PLATEAU_CENTER, stage.who if stage else house_rules.cap(self.ltm)[1]
         for _ in range(8):
             back = next(iter(self._wanted_back(gym)), None)
             if back is None:
@@ -171,7 +175,7 @@ class CapBenchMixin:
                 out = self._pc_deposit(self._slot_of(stray), force=True)
             elif len(party) < 6:
                 out = self._pc_withdraw(self._box_of(back))
-                notes.append(f"{back.species_name} L{back.level} is back from the PC for {house_rules.cap(self.ltm)[1]}.")
+                notes.append(f"{back.species_name} L{back.level} is back from the PC for {foe}.")
             else:                                                 # the Cut helper has to come along: the last in the training order makes room
                 top = house_rules.cap(self.ltm)[0]
                 rooted = {p.personality for p, xp in zip(party, self.reader.read_party_exp()) if xp == 0}
@@ -180,14 +184,16 @@ class CapBenchMixin:
                 if leaver is None or house_rules.is_helper(leaver):
                     break
                 out = self._pc_swap(self._slot_of(leaver), self._box_of(back), force=True)
-                notes.append(f"{back.species_name} L{back.level} is back from the PC, {leaver.species_name} waits there while the Cut helper is in the team.")
+                notes.append(f"{back.species_name} L{back.level} is back from the PC, {leaver.species_name} waits there while the HM helper is in the team.")
             if "Withdrew" not in out and not out.startswith("Deposited"):
                 return out
         self._read_away()
         return " ".join(notes)
 
-    def _team_gap(self) -> bool:
-        """Is somebody still in the PC who should be in the team for the boss?"""
+    def _team_gap(self, stage=None) -> bool:
+        """Is somebody still in the PC who should be in the team for the boss (or `stage`, a boss of the story)?"""
+        if stage:
+            return self._pc_bench_on() and bool(self._wanted_back(stage))
         return self._pc_bench_on() and not self._gym_pupils() and bool(self._wanted_back(self._boss_place()[1] or PLATEAU_CENTER))
 
     # ── the rival on the S.S. Anne ───────────────────────────────────────────────

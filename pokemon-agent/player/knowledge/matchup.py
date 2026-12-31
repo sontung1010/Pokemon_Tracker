@@ -146,7 +146,7 @@ def switch_options(party, active_species: int = 0, active_i: int | None = None) 
     """'Can switch to: 3:Kakuna (L8, HP 16/25), 4:Pidgey (L6, HP 7/22)' — the living, not-already-fighting teammates (for refusals)."""
     from knowledge.house_rules import is_helper, rests
     able = [(i, p) for i, p in enumerate(party) if can_battle(p) and not rests(p) and not _fighting(i, p, active_species, active_i)]
-    able = [(i, p) for i, p in able if not is_helper(p)] or able
+    able = [(i, p) for i, p in able if not is_helper(p)]
     opts = [f"{i + 1}:{label(p)} (L{p.level}, HP {p.current_hp}/{p.max_hp})" for i, p in able]
     return ("Can switch to: " + ", ".join(opts)) if opts else "Nobody else is able to fight."
 
@@ -236,12 +236,16 @@ def replacements(slots, foe: Foe) -> tuple[dict, str]:
 SURE = 0.1                     # a switch is only proposed for a win with this share of HP left: the estimate is rough
 
 
-def hold_or_switch(party, me_i: int, foe: Foe) -> str:
+def hold_or_switch(party, me_i: int, foe: Foe, wild: bool = False, catching: bool = False, new: bool = False) -> str:
     """For a locked team: does the Pokémon that is out win this fight, and if not, who would even after the free hit? '' = nothing worth saying.
     A weakness alone decides nothing: who takes ×2 but hits ×2 first may well stay (the player, 2026-12-31). So both sides' damage is compared, not the types."""
     from knowledge.house_rules import is_helper, rests
     if not foe.types or not foe.level or not any(foe.moves):          # without its moves it would seem harmless
         return ""
+    from knowledge.house_rules import benches, cap_now
+    from knowledge.switch_training import plan
+    if benches() and cap_now() and not catching and (text := plan(party, me_i, foe, cap_now(), wild, new)[2]):
+        return text
     me = party[me_i]
     move, mult = best_attack(me, foe.types, foe.level, foe.ability)
     take = foe_pressure(foe.types, me, foe.moves)
@@ -260,7 +264,8 @@ def hold_or_switch(party, me_i: int, foe: Foe) -> str:
             f"{rest:.0%} HP left even after the free hit. {label(me)} L{me.level} would lose.")
 
 
-def better_matchup(party, active_species: int, foe_name: str = "", foe_level: int = 0, foe: Foe | None = None, active_i: int | None = None) -> str:
+def better_matchup(party, active_species: int, foe_name: str = "", foe_level: int = 0, foe: Foe | None = None, active_i: int | None = None, wild: bool = False,
+                   catching: bool = False, new: bool = False) -> str:
     """A switch suggestion, or '' — only when the active mon is badly placed (its best attack is resisted/useless, or the
     foe hits it super effectively) AND a healthy teammate hits better and takes less. Never for a marginal gain
     (a switch gives the foe a free hit)."""
@@ -273,7 +278,7 @@ def better_matchup(party, active_species: int, foe_name: str = "", foe_level: in
     my_take = foe_pressure(foe.types, me, foe.moves)
     from knowledge.house_rules import rests, swaps_locked
     if swaps_locked():                                             # the player decides switches by the fight, not by one bad type match-up
-        return hold_or_switch(party, me_i, foe)
+        return hold_or_switch(party, me_i, foe, wild, catching, new)
     if my_mult >= 1 and my_take <= 1:
         return ""
     best = None

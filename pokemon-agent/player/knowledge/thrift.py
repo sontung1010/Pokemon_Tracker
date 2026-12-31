@@ -12,7 +12,7 @@ def ball_par():
     """How many balls to carry: None = the original policy, 0 = nothing left to catch."""
     if not house_rules.team_locked():
         return None
-    return min(6, max(0, house_rules.DEX_GOAL - house_rules._caught)) if house_rules.dex_catch() else 0
+    return min(10, max(0, house_rules.DEX_GOAL - house_rules._caught)) if house_rules.dex_catch() else 0
 
 
 def extras(bag, badges: int, sold, knows_dig: bool) -> list:

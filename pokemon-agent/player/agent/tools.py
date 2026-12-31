@@ -174,9 +174,9 @@ TOOLS = [
         "name": "quest",
         "description": "The story, start to Elite Four. quest() lists every beat: ✔ done / ▶ next / … blocked. quest('<name>') runs "
                        "its script when it has one (ss_ticket, cut, coin_case, rocket_hideout = the Silph Scope, tea, surf, strength) "
-                       "or prints the plan (pokemon_tower, poke_flute, snorlax, silph_co, pokemon_mansion, the gyms…). A wild "
+                       "or prints the plan (pokemon_tower, poke_flute, snorlax, silph_co, pokemon_mansion, the gyms…). A "
                        "Pokémon or trainer on the way ENDS the call — play it, then call quest again to resume. "
-                       "auto_trainers=true fights the trainers on the way for you. quest('hunt <species>') finds a wild one.",
+                       "auto_trainers=true fights the trainers on the way for you. quest('hunt <species>') finds one ('hunt new': any).",
         "parameters": {"type": "object", "properties": {
             "name": {"type": "string", "description": "a beat from the list (e.g. rocket_hideout, pokemon_tower, silph_co); omit to list them"},
             "auto_trainers": {"type": "boolean",

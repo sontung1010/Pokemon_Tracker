@@ -20,6 +20,8 @@ _wanted = ""                                       # the HM move a helper is sti
 _caught = 0                                         # set by block()
 _resting: set = set()                               # personality values of the Pokémon one more beaten foe takes over the cap (agent/skills/cap_watch.py)
 _away: list = []                                    # the main six that wait in the PC now (agent/skills/cap_bench.py)
+_where, _shut = "", ()                                # where the trainers are that still pay, and the story places that wait for the whole team (agent/skills/story_team.py)
+_top = 0                                            # the level cap in force (agent/skills/story_team.py)
 _pupils = 0                                         # trainers to beat in the boss's gym before he is challenged, set in his town (agent/skills/cap_bench.py)
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
 ROAD_LEVELS = 30                                    # levels the team gains together before the rival on the way to the next gym is fought in any case: the estimate may be wrong
@@ -79,7 +81,7 @@ def no_battle_items() -> bool:
 
 
 def is_helper(mon) -> bool:
-    """Is this party member not one of the player's six (an HM helper)?"""
+    """Is this party member not one of the player's six (an HM helper, or a catch on its way to the PC)?"""
     return bool(_main) and getattr(mon, "personality", None) not in _main
 
 
@@ -101,6 +103,16 @@ def set_away(mons) -> None:
 def set_pupils(n: int) -> None:
     global _pupils
     _pupils = n
+
+
+def set_training(where: str, shut, top: int = 0) -> None:
+    global _where, _shut, _top
+    _where, _shut, _top = where, tuple(shut), top
+
+
+def cap_now() -> int:
+    """The level cap for the callers that have no journal at hand; 0 = not known."""
+    return _top
 
 
 def benches() -> bool:
@@ -215,11 +227,35 @@ def road_wait(ltm, party) -> str:
               "quest('cut') opens by itself when the team is ready.")
 
 
+def how_to_train(ltm, party) -> str:
+    """Who leads and where to go: the pupils by switch training or with the Exp. Share, else the first in the training order."""
+    from knowledge.exp_share import held
+    from knowledge.switch_training import finishers, pupils
+    from knowledge.training_order import trainee, win_level
+    top, who = cap(ltm)
+    ranked = training(ltm, party)
+    weak, now = pupils(party, ranked, top), trainee(ranked, top)
+
+    def leads(p) -> str:
+        goal = win_level(p, who, top)
+        return f"{p.species_name} L{p.level} leads and trains" + (f" to L{goal}: there it can beat {who}'s whole team alone. " if goal else ". ")
+    if weak and held(party):
+        out = f"{weak[0].species_name} L{weak[0].level} holds the Exp. Share and gains without fighting; the strong ones fight. "
+    elif weak:
+        mates = ", ".join(f"{p.species_name} L{p.level}" for p in sorted(finishers(party, weak[0]), key=lambda p: -p.level)[:2])
+        out = f"{leads(weak[0])}SWITCH TRAINING: switch to a strong one ({mates}) in the first turn, it finishes the fight and both gain. "
+    elif now:
+        out = leads(now)
+    else:
+        out = ""
+    return out + (_where or WALKS.get(who, WALK)) + " heal() when hurt, then go on."
+
+
 def train_first(ltm, party) -> str:
     """Why the gym has to wait after a loss to its leader, and how to train ('' = go and fight): until the team can win by the estimate, or has gained
     RETRY_LEVELS levels per loss (an estimate may be wrong), or stands at the cap."""
     from knowledge.leafgreen_data import GYM_MAP_LEADER
-    from knowledge.training_order import can_win, trainee, win_level
+    from knowledge.training_order import can_win, trainee
     data = getattr(ltm, "data", None) or {}
     top, who = cap(ltm) if level_rule() and party else (0, "")
     lost = (data.get("boss_losses") or {}).get(who, 0)
@@ -228,13 +264,10 @@ def train_first(ltm, party) -> str:
     ranked = training(ltm, party)
     now = trainee(ranked, top)
     at = next((v for k, v in (data.get("gym_losses") or {}).items() if GYM_MAP_LEADER.get(tuple(map(int, k.split("/")))) == who), 0)
-    gained = sum(p.level for p in whole(party)) - at
+    gained = sum(p.level for p in whole(party) if not is_helper(p)) - at
     if now is None or gained >= RETRY_LEVELS * lost or (gained > 0 and can_win([*ranked, *(p for p in whole(party) if p not in party)], who)):
         return ""
-    goal = win_level(now, who, top)
-    return (f"TRAIN FIRST: you lost to {who} and the team is still too weak. {now.species_name} L{now.level} leads and trains"
-            + (f" to L{goal}: there it can beat {who}'s whole team alone. " if goal else ". ") + WALKS.get(who, WALK)
-            + " Fight every wild Pokémon you meet; too strong for the lead: switch on turn 1, both gain. heal() when hurt, then go on.")
+    return f"TRAIN FIRST: you lost to {who} and the team is still too weak. {how_to_train(ltm, party)}"
 
 
 def _training_line(ltm, party) -> str:
@@ -252,7 +285,14 @@ def _training_line(ltm, party) -> str:
     if not now:
         return line + " All are at the cap: go and fight."
     if no_pacing():
-        return line + (f" {now.species_name} is put in the lead by itself: travel on and fight what you meet. Too weak to win: switch on turn 1, both gain.")
+        from knowledge.exp_share import held
+        from knowledge.switch_training import pupils
+        if weak := pupils(party, ranked, top):
+            if held(party):
+                return line + f" {weak[0].species_name} is far behind and holds the Exp. Share: it gains without fighting, the others fight."
+            return line + (f" {weak[0].species_name} is far behind, so it is put in the lead by itself: SWITCH TRAINING. In the first turn switch to the strong one the fight names; "
+                           "it finishes, both gain, and the weak one is not hit.")
+        return line + f" {now.species_name} is put in the lead by itself: travel on and fight what you meet."
     return line + f" To train: grind(pokemon='{now.species_name}', level={min(top - 1, now.level + 4)})."
 
 
@@ -278,6 +318,8 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of every battle but {who}'s: one more beaten foe and it is undone." if full else " Everyone is under it."))
         if line := _training_line(ltm, party):
             now.append(line)
+        if _shut:
+            now.append(f"- NOT BEFORE {who} IS BEATEN: {', '.join(_shut)}. A rival or Giovanni waits there, and those fights are for all six together.")
         if wait_pc := [p for p in _away if p.level >= top]:
             now.append(f"- IN THE PC at the level cap: {', '.join(f'{p.species_name} L{p.level}' for p in wait_pc)}. The code fetches it by itself just before {who}. Play with the others until then.")
         elif full and swaps_locked() and _main and any(p.level < top for p in party):
@@ -289,13 +331,17 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
             now.append(f"- NEAR THE CAP: go straight to {who} now. Travel walks round trainers by itself; flee wild battles. The trainers are fought after the badge.")
         if (note := ltm.data.get("cap_note")) and note[0] == top:
             now.append(note[1])
+        if ltm.data.get("out_note"):
+            now.append(ltm.data["out_note"])
     if team_locked():
-        now.append(f"- {_caught} of {DEX_GOAL} species caught (Amulet Coin at 40, Exp. Share at 50). Only when a NEW species meets you on your way: weaken it, catch() it, it goes to the PC. "
-                   "Never travel or wait for one." if dex_catch() else "- " + LOCKED)
+        now.append(f"- {_caught} of {DEX_GOAL} species caught (Amulet Coin at 40, Exp. Share at 50). Every NEW species you meet: catch() it (weaken it first if it is strong), it goes to the PC. "
+                   "The Exp. Share is worth it: its holder gains from every fight without being in it. Team healthy and nothing urgent, or training: quest('hunt new') goes to the nearest place with new "
+                   "species." if dex_catch() else "- " + LOCKED)
     if boost:
         now.append(boost)
     if swaps_locked() and (mates := [p.species_name for p in party if is_helper(p)]):
-        now.append(f"- HM HELPER in the team: {', '.join(mates)}. It never fights. The code sends it home at the next Pokémon Center after its work, and fetches it when the way needs an HM. You need not call hm_helper().")
+        now.append(f"- NOT ONE OF THE SIX: {', '.join(mates)} (HM helper or a catch). It never fights, not even as the last one standing. The code puts it into the PC at the next Pokémon Center, and "
+                   "fetches an HM helper when the way needs it. You need not call hm_helper().")
     if _wanted:
         now.append(f"- HM HELPER WANTED for {_wanted}: when you meet a wild Pokémon that the game says is worth a ball for it, catch it.")
     if no_battle_items():

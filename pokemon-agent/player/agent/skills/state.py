@@ -96,6 +96,9 @@ class SkillState:
     _visit_counted = False       # this visit to a Pokémon Center was counted for the HM helper (agent/skills/hm_helper.py)
     _lead_choice = 0             # who the model put in front by itself (personality): it leads until the next heal (agent/skills/cap_watch.py)
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
+    _hunt_shut = lazy(set)       # maps where quest('hunt new') found no way to look
+    _strays_kept = lazy(set)     # who could not be taken to the PC (personality): not tried again on every trip
+    _outs_seen = 0               # lost battles of this run that were already taken back (agent/skills/team_out.py)
     _cap_searched = False        # earlier runs were looked through for a moment with nobody over the cap
     _cap_reloads = 0             # battles taken back because somebody went over the cap
     _cap_told = lazy(set)        # (foe, own Pokémon) pairs the cap warning was already given for

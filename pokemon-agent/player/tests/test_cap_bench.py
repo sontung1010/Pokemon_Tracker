@@ -7,6 +7,8 @@ from agent.skills.cap_bench import CapBenchMixin
 from agent.skills.cap_watch import CapWatchMixin
 from agent.skills.gymquest import GymQuestMixin
 from agent.skills.hm_helper import WAITS_VISITS, HMHelperMixin
+from agent.skills.story_team import StoryTeamMixin
+from agent.skills.team_out import TeamOutMixin
 from game.state import GameContext
 from knowledge import cap_plan
 from knowledge import house_rules as hr
@@ -19,7 +21,7 @@ def mon(pid, name, species, level, moves=("Scratch",)):
     return NS(personality=pid, species_name=name, nickname="", species_id=species, level=level, move_names=list(moves), current_hp=20, max_hp=20, status="", held_item=0)
 
 
-class Player(CapBenchMixin, CapWatchMixin, HMHelperMixin):
+class Player(CapBenchMixin, CapWatchMixin, StoryTeamMixin, TeamOutMixin, HMHelperMixin):
     """The PC as two lists; the menus themselves are tested on the real game."""
     nuzlocke, _pc_bench_failed, _visit_counted, cut, _gym_order_told, _leader_ready = None, False, False, True, None, False
 

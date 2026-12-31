@@ -48,13 +48,14 @@ def evaluate(party, species_id: int, level: int, max_team: int = 6, dex_owned: b
     """Verdict for a wild `species_id` at `level` against the current `party` — generic quality only (line strength, a new type, an upgrade): it never names a Pokémon the team
     "should" have for a gym, which is the model's decision. `stored` = species ids already in the PC boxes: a watched
     run caught 8 Meowth, 5 Pidgey and 5 Bellsprout in one session because only the PARTY was checked for "already have one"."""
-    from knowledge.house_rules import dex_catch, helper_wanted, legendary, team_locked
+    from knowledge.house_rules import benches, dex_catch, helper_wanted, legendary, team_locked
     if team_locked():
+        to_pc = len(party) >= max_team or benches()                # with one of the six in the PC a catch joins the party, and the next Pokémon Center sends it to the PC (cap_bench)
         if legendary(species_id):
             return Verdict(True, "a LEGENDARY: always catch it; it goes to the PC")
-        if helper_wanted(species_id) and len(party) >= max_team and max((p.level for p in party), default=0) >= level:
+        if helper_wanted(species_id) and to_pc and max((p.level for p in party), default=0) >= level:
             return Verdict(True, "it can be the HM helper you need; it goes to the PC, hm_helper() fetches it")
-        if dex_catch() and dex_owned is False and len(party) >= max_team:
+        if dex_catch() and dex_owned is False and to_pc:
             if max((p.level for p in party), default=0) < level:
                 return Verdict(False, "it is a higher level than your whole team: not worth the damage now, it will still be here later")
             return Verdict(True, "a NEW species for Oak's aides (Amulet Coin at 40, Exp. Share at 50); it goes to the PC, the team stays the same")

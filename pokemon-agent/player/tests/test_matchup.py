@@ -189,7 +189,7 @@ def test_the_helper_is_never_named_while_one_of_the_six_can_fight(monkeypatch):
     assert "Bulbasaur" not in switch_options(party, 104, 0) and "Bulbasaur" not in hold_or_switch(party, 2, _grass_foe())
     for p in party[:3]:
         p.current_hp = 0
-    assert "4:Bulbasaur" in _healthy_roster(reader) and "4:Bulbasaur" in switch_options(party, 104, 0)          # nobody else is left
+    assert "Bulbasaur" not in _healthy_roster(reader) and "Bulbasaur" not in switch_options(party, 104, 0)          # also as the last one standing
 
 
 # ── who starts against a trainer of a gym ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────

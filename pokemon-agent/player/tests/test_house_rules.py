@@ -4,7 +4,10 @@ from types import SimpleNamespace as NS
 import pytest
 
 from agent.next_step import boosters
+from agent.skills.cap_bench import CapBenchMixin
 from agent.skills.cap_watch import CapWatchMixin
+from agent.skills.story_team import StoryTeamMixin
+from agent.skills.team_out import TeamOutMixin
 from agent.tools import tools_for
 from game.state import GameContext
 
@@ -122,7 +125,7 @@ def test_a_locked_team_buys_few_balls_a_rope_without_dig_and_a_repel(monkeypatch
 
     def plan(sold, bag, **kw):
         return {ln["item_id"]: ln["qty"] for ln in compute_stock_plan(bag, 6, 30000, sold, reserve=500, **kw)["lines"]}
-    assert plan(fuchsia, {})[2] <= 6 and 3 not in plan(fuchsia, {})
+    assert plan(fuchsia, {})[2] <= 10 and 3 not in plan(fuchsia, {})
     got = plan(saffron, {}, knows_dig=False)
     assert got[85] == 2 and got[84] == 2 and got[24] >= 2 and got[21] >= 6 and got[23] >= 5
     assert 85 not in plan(saffron, {}, knows_dig=True)
@@ -179,14 +182,16 @@ def test_a_trainer_watches_its_way_up_to_a_wall():
     assert len(cap_plan.sight_tiles([(9, 9, 13, 2)], free)) == 8                          # one that turns looks every way
 
 
-class Watch(CapWatchMixin):
+class Watch(CapWatchMixin, CapBenchMixin, StoryTeamMixin, TeamOutMixin):
     """The game as far as the cap watch needs it: levels are the state that is saved and loaded."""
+    nuzlocke, _outs_seen, _league_room = None, 0, None
+
     def __init__(self, tmp_path):
         self.six, self.files, self.opponent, self.flags = party(12), {}, 0, set()
         self.ltm = NS(data={"gyms_beaten": [], "milestones": [], "won": 0}, save=lambda: None)
         self.run_log, self.tilemap = NS(dir=tmp_path), NS(refresh=lambda: None)
         self.reader = NS(detect_context=lambda: GameContext.OVERWORLD, trainer_approaching=lambda: False, read_party=lambda: self.six, reset_caches=lambda: None,
-                         read_flag=lambda f: f in self.flags)
+                         read_flag=lambda f: f in self.flags, read_current_map=lambda: (3, 19))
         self.mgba = NS(read16=lambda _a: self.opponent, save_state_file=self.save, load_state_file=self.load)
         self._cap_safe, self._cap_told, self._cap_reloads = {}, set(), 0
 

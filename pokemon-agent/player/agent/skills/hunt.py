@@ -7,6 +7,7 @@ from game.state import GameContext
 from knowledge import hunt
 from knowledge import sevii as sv
 from knowledge.ferry import side_of
+from knowledge.house_rules import dex_catch
 from knowledge.map_graph import MAP_WARPS, node_for, route_to
 
 HUNT_STEPS = 300            # grass / water steps per call
@@ -36,8 +37,44 @@ class HuntMixin:
                          smash=self._party_knows(249) and self._has_hm_badge("Rock Smash"),
                          rods={rod for rod, item in _ROD_ITEMS.items() if item in keys}, tanoby=self.reader.read_flag(sv.FLAG_TANOBY_UNLOCKED))
 
-    def _hunt(self, query: str = "") -> str:
+    def _hunt_new(self) -> str:
+        """quest('hunt new'): the nearest place with the most species that are not caught yet, for the aides' gifts (knowledge.exp_share)."""
+        from knowledge import house_rules
+        from knowledge.exp_share import nearest, new_places
+        call = "quest('hunt new')"
+        if self.reader.detect_context() != GameContext.OVERWORLD:
+            return self._hunt("rattata")                    # says what has to be finished first
+        if house_rules.team_locked() and not house_rules.dex_catch():
+            return "Enough species are caught: nothing new is needed."
+        here = tuple(self.reader.read_current_map())
+        start = node_for(*here, *self.reader.read_player_pos())
+        shut = {tuple(m) for s in self._stages_shut() for m in s.maps} | self._hunt_shut
+        places = new_places({sid for sid in hunt.HUNT_SPOTS if self.reader.read_dex_owned(sid)},
+                            max((p.level for p in self.reader.read_party() if not house_rules.is_helper(p)), default=5), shut)
+
+        def distance(mp):
+            if side_of(mp) != side_of(here):
+                return None
+            way = route_to(start, mp, coarse=False)
+            return len(way) if way is not None else None
+        for _ in range(HUNT_SPOT_TRIES):
+            found = nearest(places, distance)
+            if found is None:
+                break
+            mp, rows = found
+            self._hunt_spot = (rows[0][1], rows[0][2])
+            out = self._hunt(SPECIES_NAMES[rows[0][1]], call=call, only=rows[0][2])
+            if not out.startswith("Couldn't hunt"):
+                names = ", ".join(SPECIES_NAMES[sid].title() for _share, sid, _spot in rows)
+                return f"New at {hunt.place(mp)}: {names}. {out}"
+            self._hunt_shut.add(mp)
+            places.pop(mp)
+        return "No place with a new species can be reached on foot right now. Go on with the story; catch what is new on the way."
+
+    def _hunt(self, query: str = "", call: str = "", only: tuple | None = None) -> str:
         query = str(query or "").strip()
+        if query.lower() == "new":
+            return self._hunt_new()
         if not query:
             return ("quest('hunt <species>') goes where a wild Pokémon lives (grass, cave, water, Rock Smash or a rod) and looks until it shows. "
                     + (hunt.here_line(self.reader.read_current_map()) or "Nothing wild on this map."))
@@ -45,13 +82,13 @@ class HuntMixin:
         if sid is None:
             return f"No wild Pokémon called {query!r} in LeafGreen (or the name fits several). quest('dex') says where every missing species comes from."
         name = SPECIES_NAMES[sid].title()
-        call = f"quest('hunt {name.lower()}')"
+        call = call or f"quest('hunt {name.lower()}')"
         if self.reader.detect_context() == GameContext.IN_BATTLE:
             return "You're in a battle — finish it first."
         if self.reader.detect_context() != GameContext.OVERWORLD:
             return "A hunt works from the open field — finish what is on screen first (advance_dialog / close_menus)."
         self._hunt_fled = 0
-        spots, blocked = self._hunt_plan(sid)
+        spots, blocked = ([only], []) if only else self._hunt_plan(sid)
         if not spots:
             return f"You can't hunt {name} yet: {hunt.blocked_line(blocked)}."
         self._wear_off_repel()                        # before the trip: a Safari visit counts its steps
@@ -143,7 +180,7 @@ class HuntMixin:
             lead = f"★ A wild {found} (L{level}) — the one you're hunting{caught}! catch() it."
         elif self._wild_shiny() or self._protected_wild():
             lead = f"A wild {found} (L{level}) you should not run from appeared — deal with it."
-        elif foe and self._completion_run() and self.reader.read_dex_owned(foe.species_id) is False:
+        elif foe and (self._completion_run() or dex_catch()) and self.reader.read_dex_owned(foe.species_id) is False:
             lead = f"A wild {found} (L{level}) appeared — not {name}, but it is not in your Pokédex: catch() it or flee_battle()."
         if lead is None:
             fled = self._flee_battle()

@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from agent.skills.base import log_once
+from agent.skills.team_out import CENTER, READY
 from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext, can_battle
@@ -48,7 +49,9 @@ class CapWatchMixin:
         model never changed the lead). A lead the model chose itself stays until the next heal, but not after a loss (house_rules.train_first) or before the rival."""
         if not house_rules.level_rule() or self.reader.detect_context() != GameContext.OVERWORLD:
             return
+        from knowledge.exp_share import held
         from knowledge.party import _can_lead
+        from knowledge.switch_training import pupils
         party = self.reader.read_party()
         top, _who = house_rules.cap(self.ltm)
         if (rival := self.ltm.data.get("road_boss")) and not house_rules.road_wait(self.ltm, party):          # he is next, and starts his battle in passing: the strongest against him leads
@@ -61,7 +64,9 @@ class CapWatchMixin:
         lead = party[0]
         if lead.personality == self._lead_choice and _can_lead(lead) and not cap_plan.near(lead.level, top) and not house_rules.train_first(self.ltm, party) and not house_rules.road_wait(self.ltm, party):
             return
-        nxt = next((p for p in house_rules.training(self.ltm, party) if not cap_plan.near(p.level, top) and _can_lead(p)), None)
+        ranked = house_rules.training(self.ltm, party)
+        weak = [] if held(party) or not self._pc_bench_on() else [p for p in pupils(party, ranked, top) if _can_lead(p)]          # switch training, until the Exp. Share does it without a fight
+        nxt = weak[0] if weak else next((p for p in ranked if not cap_plan.near(p.level, top) and _can_lead(p)), None)
         if nxt is not None:
             self._set_lead_by(lambda now: next((i for i, p in enumerate(now) if p.personality == nxt.personality), None))
 
@@ -144,6 +149,8 @@ class CapWatchMixin:
     def _cap_lead(self) -> bool:
         """The one in front meets every trainer first: change it when it has to stay out. True = the order changed."""
         self._cap_rest()
+        if self._main_first():
+            return True
         party = self.reader.read_party()
         if not party or not house_rules.rests(party[0]) or self.reader.detect_context() != GameContext.OVERWORLD:
             return False
@@ -193,7 +200,7 @@ class CapWatchMixin:
         if not house_rules.level_rule():
             return ""
         try:
-            for name in ("cap_safe.ss1", "cap_roomy.ss1"):
+            for name in ("cap_safe.ss1", "cap_roomy.ss1", READY, CENTER):
                 old = resumed.parent.parent / name
                 if old.is_file() and old.stat().st_mtime <= resumed.stat().st_mtime and (journal := self._journal_of(old)):
                     shutil.copy2(old, run_dir / name)
@@ -264,19 +271,35 @@ class CapWatchMixin:
         safe, roomy = Path(run_dir) / "cap_safe.ss1", Path(run_dir) / "cap_roomy.ss1"
         top, _who = house_rules.cap(self.ltm)
         over = self._over_cap()
+        if not over and self._team_out():
+            return self._team_back(safe)
         if not over:
             if not field:
                 return ""
             self._road_boss()
+            self._forget_out()
             team = self._main_party()
             if all(p.level <= top for p in house_rules.whole(team)) and any(can_battle(p) for p in team) and self.mgba.save_state_file(str(safe)):
                 self._cap_keep(safe, self.ltm.data)
+                self._keep_ready(safe)
                 if not any(cap_plan.near(p.level, top) for p in team) and self.mgba.save_state_file(str(roomy)):
                     self._cap_keep(roomy, self.ltm.data)
             return ""
         if safe not in self._cap_safe and not self._cap_search(safe) and not field:
             return ""
         return self._cap_back(over, safe)
+
+    def _restore(self, back: Path) -> bool:
+        """Load the kept moment `back` with its journal."""
+        if back not in self._cap_safe or not self.mgba.load_state_file(str(back)):
+            return False
+        self.reader.reset_caches()
+        self.tilemap.refresh()
+        self._cap_told.clear()
+        self._shift_offered, self._fled_from = False, None
+        self.ltm.data.clear()
+        self.ltm.data.update(copy.deepcopy(self._cap_safe[back]))
+        return True
 
     def _cap_back(self, over: list, safe: Path) -> str:
         """Load the kept moment, with its journal. What happened, for the log."""
@@ -285,14 +308,8 @@ class CapWatchMixin:
         back = roomy if self._cap_reloads % ROOMY_AFTER == 0 and roomy in self._cap_safe else safe
         names = ", ".join(f"{p.species_name} L{p.level}" for p in over)
         rival = self.mgba.read16(Addr.TRAINER_OPPONENT) in SHIP_RIVAL
-        if back not in self._cap_safe or not self.mgba.load_state_file(str(back)):
+        if not self._restore(back):
             return f"{names}: over the cap of L{top}, and there is no earlier moment to go back to"
-        self.reader.reset_caches()
-        self.tilemap.refresh()
-        self._cap_told.clear()
-        self._shift_offered, self._fled_from = False, None
-        self.ltm.data.clear()
-        self.ltm.data.update(copy.deepcopy(self._cap_safe[back]))
         if rival:
             house_rules.road_again(self.ltm, self.reader.read_party())
         self.ltm.data["cap_note"] = [top, f"- UNDONE: the last battle took {names} over the cap of L{top}, so the game went back to before it. Do it differently: "

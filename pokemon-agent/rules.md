@@ -24,10 +24,13 @@
 
 - TEAM: fight with the six Pokémon in the party, from the start to the end. Never swap them out (two exceptions: an HM helper may take one place for a while, and who is at the level cap waits in the PC until the boss; the code does that by itself), never give a nickname.
 
-> There is no rule to catch every Pokémon. Catch a new species only when it is on the way, and stop at 50: the game asks for 40 species for the Amulet Coin and 50 for the Exp. Share.
+> There is no rule to catch every Pokémon. New species are caught until 50 are owned: the game asks for 40 species for the Amulet Coin and 50 for the Exp. Share, and the Exp. Share is worth
+> having early, because its holder gains from every fight without being in it.
+> `CODE` A catch never fights. It goes to the PC at the first chance: at once when a Pokémon Center is near, else on the next trip that passes one. If a foe's Whirlwind or Roar drags it into a
+> battle, it is switched out again.
 > To catch none at all (and go without those two items), set `DEX_CATCH=false` in `player/.env`, then delete the next line.
 
-- POKÉDEX: completing it is NOT a goal. Catch a new species only when you meet it on your way, until 50 are caught. Never travel to look for one. SHINY or LEGENDARY: always catch it, it goes to the PC.
+- POKÉDEX: completing it is NOT a goal. Catch every new species you meet, until 50 are caught. While training, quest('hunt new') looks for more nearby. A catch never fights. SHINY or LEGENDARY: always catch it, it goes to the PC.
 
 ## HM moves `CODE`
 
@@ -51,11 +54,16 @@
 
 ## Levels
 
-> `CODE` for the level cap. Going even one level over it ruins the whole run, so the code goes back by itself to the moment before the battle that did it. After a normal loss nothing is loaded.
+> `CODE` for the level cap. Going even one level over it ruins the whole run, so the code goes back by itself to the moment before the battle that did it.
 
 - LEVEL CAP: no Pokémon may go above the ace of the next gym leader (of the Champion when all 8 gyms are beaten). One level over ruins the whole run: such a battle is undone.
 - NEAR THE CAP: plan for it. Switch the lead to the next in the order, share experience by switching, move the Exp. Share. Two of the team near the cap: go straight to the gym, round the trainers, beat the leader, then come back and fight those trainers.
 - LOWEST LEVEL WINS: beat every boss, above all the Champion, at the lowest level you can. Think the team can win? Try the boss now, without more training.
+
+> `CODE` The same fights as a gym leader's: the rivals (Route 24, S.S. Anne, Pokémon Tower, Silph Co., Route 22) and Giovanni (Rocket Hideout, Silph Co.). While somebody waits at the level cap
+> the team does not go there; it trains, beats the next gym leader, and goes with all six.
+
+- STORY BOSSES: a rival or Giovanni is fought with the whole team, like a gym leader. While one of the six is at the level cap, train the others and beat the next gym leader first.
 
 > `CODE` In a gym: beat all the trainers first with those that still need experience, then fetch who is at the level cap from the PC, heal, and fight the leader.
 
@@ -63,7 +71,10 @@
 
 > `CODE` After a loss to a gym leader the team must train first. The gym stays shut until the team can win (worked out from damage, Leech Seed and poison), or until the team has gained 12 levels in total for each loss.
 
-- AFTER A LOSS: keep the experience, do not load. Train first, in the TRAINING ORDER, until the team can win. Then change the plan too (lead, moves, TMs, held items) and retry.
+> `CODE` When all of the six in the party have fainted, the battle is lost, also while an HM helper or a catch still stands: the game goes back to the last checkpoint. The same foe again:
+> one checkpoint further back each time, at last to the last Pokémon Center.
+
+- AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train first, in the TRAINING ORDER, until the team can win. Then change the plan too (lead, moves, TMs, held items) and retry.
 
 ## How to train
 
@@ -73,13 +84,15 @@
 > `grind()` is shut for good, also after a loss.
 
 - TRAIN ON THE WAY: go where the story leads and fight every wild Pokémon that turns up. Never walk up and down in the grass to look for one.
-- SWITCH TRAINING: a trainee too weak to win alone leads, then switch to a strong teammate that finishes the fight. Both get experience. reorder_party(first=...) chooses who leads.
+- SWITCH TRAINING: a weak trainee leads, then switch in the first turn to a strong, sturdy teammate that finishes the fight. Both get experience. Go on until the weak one is strong enough to win by itself. With the Exp. Share the weak one holds it instead and needs no fight.
 
 ## Boost items and money `CODE`
 
 > In code: the buying order of `shop()`, and selling old balls.
 
-- BOOST ITEMS, as early as possible: VS Seeker (after Misty), Amulet Coin (40 species caught), Exp. Share (50 caught). Exp. Share: on the next in the order. Amulet Coin: on the lead. Lucky Egg: keep it if a wild Chansey gives one, do not hunt for it.
+> `CODE` Until the Exp. Share is there, whoever is far behind leads and is switched out. After that it holds the Exp. Share.
+
+- BOOST ITEMS, as early as possible: VS Seeker (after Misty), Amulet Coin (40 species caught), Exp. Share (50 caught). Exp. Share: on the one furthest behind. Amulet Coin: on the lead. Lucky Egg: keep it if a wild Chansey gives one, do not hunt for it.
 - MONEY: shop() without an item already buys in the right order (healing, Full Heal, Revive, a few balls, Escape Rope if nobody knows Dig, two Repels). Never run out of healing before a gym or a cave. Sell treasure with shop(sell=true). The Game Corner only when a TM from there is really needed. What is left goes to TMs that give the team a stronger or super effective move for the next boss.
 - BALLS: only Poké Ball, Great Ball and Ultra Ball. Ultra Ball is the best: once you have 5, shop() sells the other two by itself. Keep the Master Ball.
 - REPEL and ESCAPE ROPE: use a Repel in a cave or on a long walk when the team is hurt or gains nothing there. Use the Escape Rope (or Dig) to leave a cave when healing runs low.

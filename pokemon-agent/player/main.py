@@ -514,7 +514,7 @@ def _record_battle(s: dict, run: "_RunState", reader: LeafGreenReader,
             from knowledge.map_graph import MAP_KIND
             here = tuple(s["map"])
             if MAP_KIND.get(here) == "gym":
-                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in house_rules.whole(reader.read_party()))
+                ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in house_rules.whole(reader.read_party()) if not house_rules.is_helper(p))
                 boss, lost = house_rules.cap(ltm)[1], ltm.data.setdefault("boss_losses", {})
                 lost[boss] = lost.get(boss, 0) + 1
         except Exception:
@@ -721,7 +721,7 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
 
     def _result(reason: str, passed: bool, s: Optional[GameState] = None) -> EpisodeResult:
         try:
-            if house_rules.level_rule() and client._over_cap():          # closed before the battle could be taken back: a resumed run has no earlier moment of its own
+            if house_rules.level_rule() and client._undo():          # closed before the battle could be taken back: a resumed run has no earlier moment of its own
                 client._cap_watch()
         except Exception:
             log_once("main.cap_at_end", "main: could not take the last battle back before the run ended")
@@ -759,7 +759,7 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
 
     while True:
         try:
-            if house_rules.level_rule() and client._over_cap() and (undone := client._cap_watch()).startswith("LEVEL CAP"):      # at once, also in the middle of the battle
+            if house_rules.level_rule() and client._undo() and (undone := client._cap_watch()).startswith(("LEVEL CAP", "TEAM OUT")):      # at once, also in the middle of the battle
                 events.forget_battle()
                 events.emit("note", undone)
                 run.prev_map_key, run.battle_was_active, run.transitioning_steps = None, False, 0
@@ -985,7 +985,7 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
                        llm_calls=client.llm_calls, tokens=client.total_tokens)
             if STATUS_EVERY and run.step_count and run.step_count % STATUS_EVERY == 0:
                 events.emit("status", _status_line(state, ltm, client, reader, run.step_count, t_start), major=False)
-            if ckpt and CHECKPOINT_EVERY > 0 and not (house_rules.level_rule() and client._over_cap()):          # a moment that is about to be taken back is no place to resume from
+            if ckpt and CHECKPOINT_EVERY > 0 and not (house_rules.level_rule() and client._undo()):          # a moment that is about to be taken back is no place to resume from
                 saved = ckpt.maybe(run.step_count, state.badges, state.context.name,
                                    meta={"map": [state.map_bank, state.map_id], "badges": state.badges,
                                          "party": _party_brief(state), "llm_calls": client.llm_calls})
@@ -1132,7 +1132,7 @@ def main():
         from game.dashboard_feed import attach
         attach(rt.mgba, rt.ltm, rt.client, rlog.dir, MODEL_NAME, next_step)
     from agent.played_save import PlayedSave, game_id
-    rt.client.played_save = PlayedSave(rt.mgba, rt.reader, game_id(rt.ltm, "" if START_NEW_GAME else START_FROM_SAVE, resume or ("" if START_NEW_GAME else START_FROM_STATE)), rlog.dir, lambda: rt.client._over_cap())
+    rt.client.played_save = PlayedSave(rt.mgba, rt.reader, game_id(rt.ltm, "" if START_NEW_GAME else START_FROM_SAVE, resume or ("" if START_NEW_GAME else START_FROM_STATE)), rlog.dir, lambda: rt.client._undo())
     import signal
 
     def _terminated(signum, frame):                                  # a kill / the app's Stop button: end like Ctrl-C does (progress saved, a final state written) instead of dying mid-frame

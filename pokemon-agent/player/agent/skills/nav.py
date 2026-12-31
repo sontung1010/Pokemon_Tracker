@@ -350,6 +350,8 @@ class NavMixin:
         door = self._doorway_that_works((tx, ty))
         if door != (tx, ty):
             return f"({tx},{ty}) is part of a doorway but does nothing; its working tile is ({door[0]},{door[1]}). {self._walk_to(*door)}"
+        if wait := self._story_step(tile=(tx, ty)):
+            return wait
         gate = self._road_tiles(self.reader.read_current_map())
         out = "" if (tx, ty) in gate else self._walk_to(tx, ty)
         if gate and (not out or out.startswith("No walkable path")):
@@ -1190,6 +1192,8 @@ class NavMixin:
             from game.constants import Addr
             if self.mgba.read32(Addr.GMAIN_CALLBACK2) == Addr.NAMING_CB2:
                 return ctx                             # the naming keyboard: every A types a letter (enter_name names it)
+            if self._team_out() and any(can_battle(p) for p in self.reader.read_party()):
+                return ctx                             # the six are down and somebody else stands: pressing on would send it out
             sender = getattr(self, "_send_next_mon", None)
             if sender is not None:
                 try:
@@ -1488,7 +1492,13 @@ class NavMixin:
         self._stop_reason = None
         try:
             if depth == 0:
-                self._road_lead()
+                stop, chosen = self._stage_trip(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})")
+                if stop:
+                    return self._stop("gated", stop)
+                if stop := self._drop_strays(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})"):
+                    return stop
+                if not chosen:
+                    self._road_lead()
                 if stop := self._fetch_for_trip(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})"):
                     return stop
                 self._stop_reason = None                          # the trip to the PC left its own

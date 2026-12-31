@@ -528,8 +528,10 @@ class FieldItemMixin:
         from knowledge.house_rules import cap, level_rule, training
         prefer = None
         if level_rule() and (owns or any(p.held_item == EXP_SHARE for p in party)):
+            from knowledge.switch_training import pupils
             from knowledge.training_order import trainee
-            prefer = trainee(training(self.ltm, party), cap(self.ltm)[0], skip=1)      # the next one in line: the first one fights for its own
+            ranked, top = training(self.ltm, party), cap(self.ltm)[0]
+            prefer = next(iter(pupils(party, ranked, top)), None) or trainee(ranked, top, skip=1)      # who is far behind; else the next one in line: the first one fights for its own
         plan = exp_share_plan(party, owns, prefer)
         if plan is None:
             return None

@@ -227,9 +227,11 @@ class QuestMixin:
         if str(name or "").strip().lower() in ("dex", "pokedex", "pokédex"):
             return self._dex_view()
         if str(name or "").strip().lower().startswith("sweep"):
-            return self._sweep(str(name).strip()[5:].strip())
+            return self._drop_strays(resume_call=f"quest('{str(name).strip()}')") or self._sweep(str(name).strip()[5:].strip())
         if (msg := self._gift_nick_open()):
             return msg
+        if str(name or "").strip() and (stop := self._drop_strays(resume_call=f"quest('{str(name).strip()}')")):
+            return stop
         words = str(name or "").strip().lower().split()
         if words and words[0] in ("todo", "objectives", "checklist"):
             return self._todo(" ".join(words[1:]))
@@ -282,6 +284,10 @@ class QuestMixin:
             return "No script for this one yet — here is the plan:\n" + sb.plan(beat, status)
         if beat.driver in ("brock", "misty", "surge", "erika", "koga", "sabrina", "blaine", "giovanni") and status.get(beat.key) == "blocked":
             return "Not yet — " + sb.plan(beat, status)                     # a locked Gym: say what comes first instead of walking up to the guard
+        from knowledge.story_bosses import STAGES
+        stage = next((s for s in STAGES if s.beat == beat.key and s.key != "ship"), None)             # the ship's rival: _road_wait, then go_to
+        if stage and (wait := self._story_gate(stage, f"quest('{beat.key}')")):
+            return wait
         legacy_needs = {"cut": ("ss_ticket",)}
         missing = [n for n in legacy_needs.get(beat.key, ()) if status.get(n) != "done"]
         if missing:

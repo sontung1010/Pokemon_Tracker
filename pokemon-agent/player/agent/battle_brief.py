@@ -14,6 +14,16 @@ def _moves(names, pp) -> str:
     return ", ".join(f"{m} (PP {q})" for m, q in zip(names, pp) if m)
 
 
+def wanted(reader, foe) -> bool:
+    """Is this wild Pokémon a species that is still to be caught for the aides' gifts, with a ball at hand?"""
+    from knowledge.house_rules import dex_catch, team_locked
+    from agent.observation import BALL_IDS
+    try:
+        return team_locked() and dex_catch() and reader.read_dex_owned(foe.species_id) is False and any(reader.read_bag().get(b) for b in BALL_IDS)
+    except Exception:
+        return False
+
+
 def brief(reader, told, catching=lambda: False) -> tuple:
     """(text to add to a tool result, what the model knows now). `told` = the second value of the last call (None: nothing yet). Never raises."""
     try:
@@ -68,4 +78,6 @@ def _hold_or_switch(reader, party, at: int, foe) -> str:
     from knowledge.matchup import Foe, hold_or_switch
     if not swaps_locked() or reader.is_trapped(0):
         return ""
-    return hold_or_switch(party, at, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()))
+    wild = not reader.client.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER
+    return hold_or_switch(party, at, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()),
+                          wild=wild, new=wild and wanted(reader, foe))
