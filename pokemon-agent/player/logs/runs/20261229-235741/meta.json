@@ -6,7 +6,7 @@
   "max_steps": 0,
   "max_llm_calls": 0,
   "token_budget": 0,
-  "start_from_save": "/home/st/Pokemon_Tracker/pokemon-agent/saves/leafgreen-firered-team-20261229-235735.sav",
+  "start_from_save": "~/Pokemon_Tracker/pokemon-agent/saves/leafgreen-firered-team-20261229-235735.sav",
   "use_vision": false,
   "temperature": 0.6,
   "started": "2026-12-29 23:57:41",
@@ -61,5 +61,5 @@
     "nuzlocke": {},
     "total_tokens": 689201
   },
-  "final_state": "/home/st/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261229-235741/checkpoints/final_interrupted_00010.ss1"
+  "final_state": "~/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261229-235741/checkpoints/final_interrupted_00010.ss1"
 }

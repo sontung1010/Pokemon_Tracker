@@ -179,7 +179,7 @@ The layers do not reach into each other: `game/` never imports the LLM, `knowled
 
 ## Responsible use
 
-Pokémon Agent is an independent research and hobby project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., The Pokémon Company or RetroAchievements; *Pokémon* and *LeafGreen* are their trademarks. No ROM, save, save state or game asset is included or distributed — you must supply your own legally obtained copies (a FireRed ROM is needed only for `link_trade`). The agent only observes memory and sets menu cursors the way a D-pad would; it does not modify save data, stats, RNG or battle outcomes, and a runtime allow-list rejects any other memory write (see [architecture](docs/architecture.md#what-the-agent-writes-to-memory)). Credentials for the optional RetroAchievements tools stay in your environment or Keychain and are never printed, logged or committed.
+Pokémon Agent is an independent research and hobby project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., The Pokémon Company or RetroAchievements; *Pokémon* and *LeafGreen* are their trademarks. No ROM, save or save state is included or distributed, and this folder holds no game graphics (those of the window are listed in [THIRD_PARTY.md](../../THIRD_PARTY.md)) — you must supply your own legally obtained copies (a FireRed ROM is needed only for `link_trade`). The agent only observes memory and sets menu cursors the way a D-pad would; it does not modify save data, stats, RNG or battle outcomes, and a runtime allow-list rejects any other memory write (see [architecture](docs/architecture.md#what-the-agent-writes-to-memory)). Credentials for the optional RetroAchievements tools stay in your environment or Keychain and are never printed, logged or committed.
 
 ## Acknowledgements
 
@@ -190,4 +190,4 @@ Pokémon Agent is an independent research and hobby project. It is not affiliate
 
 ## License
 
-[MIT](LICENSE). This project grew out of [agent-indigo](https://github.com/haggyroth/agent-indigo) by haggyroth (commit 6b1e4d1); its copyright notice stays in LICENSE.
+[MIT](../../LICENSE). This project grew out of [agent-indigo](https://github.com/haggyroth/agent-indigo) by haggyroth (commit 6b1e4d1); its copyright notice stays in [LICENSE](LICENSE).

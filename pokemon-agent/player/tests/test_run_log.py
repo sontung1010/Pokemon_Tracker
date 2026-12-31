@@ -37,3 +37,18 @@ def test_a_decision_is_kept_word_for_word_and_each_part_is_stored_once(tmp_path)
     assert first["messages"][0] == system and first["tools"] == tools and json.loads(json.dumps(first)) == first
     assert second["messages"][1]["content"][1] == {"type": "text", "text": "[screenshot]"}
     assert second["messages"][-1]["reasoning_content"] == reply["reasoning"] and second["messages"][-1]["tool_calls"][0]["function"]["name"] == "use_move"
+
+
+def test_the_home_folder_never_gets_into_a_log(tmp_path, monkeypatch):
+    from agent.played_save import _began_with
+    from memory import run_log
+    monkeypatch.setattr(run_log, "HOME", "/home/somebody")
+    log = RunLog(tmp_path, stamp="20261231-000000")
+    log.write_meta(start_from_save="/home/somebody/games/my-team.sav", limit=0, final_state=run_log.Path("/home/somebody/x.ss1"))
+    log.event("end", final_state="/home/somebody/x.ss1", other="/home/somebody-else/y")
+    log.decision(1, [{"role": "user", "content": "see /home/somebody/a.txt"}], [], {"content": "/home/somebody/b"})
+    log.close()
+    text = "".join(f.read_text() for f in log.dir.iterdir())
+    assert "/home/somebody/" not in text and "~/x.ss1" in text and "/home/somebody-else/y" in text
+    assert json.loads((log.dir / "meta.json").read_text()) == {"start_from_save": "~/games/my-team.sav", "limit": 0, "final_state": "~/x.ss1"}
+    assert _began_with(log.dir / "checkpoints" / "a.ss1") == "my-team"          # a resumed run still finds which save the game began with

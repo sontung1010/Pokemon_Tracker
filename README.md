@@ -4,7 +4,7 @@ Pick six Pokémon, write your rules in a text file, press **Continue**, and watc
 
 ![The agent's window: the game on the left, the team on the right, the model's thoughts below](docs/pokemon-agent.png)
 
-**Where it stands:** the agent started with six level 1 Pokémon, lost its first fight against Brock, trained in Viridian Forest, and came back to beat him with a level 10 Bulbasaur. That took about an hour on a laptop RTX 4060. It is now in Mt. Moon, and nobody has seen it finish the game yet. This is a hobby project in progress, and ideas are welcome.
+**Where it stands:** the agent started with six level 1 Pokémon, lost its first fight against Brock, trained in Viridian Forest, and came back to beat him with a level 10 Bulbasaur. That took about an hour on a laptop RTX 4060. It has since beaten Misty and Lt. Surge, so it holds three badges, and it is on Route 10 on the way to Erika. Nobody has seen it finish the game yet. This is a hobby project in progress, and ideas are welcome.
 
 ## How it works
 
@@ -66,7 +66,7 @@ The game keeps running while the model thinks. The speed buttons (1× to Max) ch
 **[`rules.md`](pokemon-agent/rules.md)** is the heart of it: one rule per line, in plain English. The agent reads it again before every decision, so an edit works at once. Mine say, among other things:
 
 - the same six Pokémon from start to finish
-- nobody goes above the level of the next gym leader's best Pokémon
+- nobody goes above the level of the next gym leader's best Pokémon; whoever gets there waits in the PC while the others train
 - no items in battle, and Set mode
 - after a loss, train first, starting with the Pokémon that can beat that gym at the lowest level
 
@@ -124,7 +124,7 @@ Bug reports, ideas and pull requests are welcome. Useful things to try:
 - your own `rules.md`: which rules does a small model follow, and which does it forget?
 - setup on another Linux system
 
-For a bug, please add the last lines of `run.jsonl` from the newest folder in `player/logs/runs/`, and check them for private paths first. Never attach a ROM.
+For a bug, please add the last lines of `run.jsonl` from the newest folder in `player/logs/runs/`. Your home folder is written as `~` there, but have a look before you post them. Never attach a ROM.
 
 Run the tests from `pokemon-agent/player`. They need neither a ROM nor a model:
 
@@ -141,8 +141,10 @@ Run the tests from `pokemon-agent/player`. They need neither a ROM nor a model:
 - [PokéSprite](https://github.com/msikma/pokesprite), [PokeAPI](https://pokeapi.co), [PKHeX](https://github.com/kwsch/PKHeX) and [Pokémon Showdown](https://pokemonshowdown.com) for sprites and data
 - [Jersey 15](https://github.com/scfried/soft-type-jersey), the font (OFL)
 
+[THIRD_PARTY.md](THIRD_PARTY.md) lists what came from where, and under which terms.
+
 ## License
 
-`pokemon-agent/player` is under the [MIT License](pokemon-agent/player/LICENSE). Sprites, data and fonts belong to their owners and keep their own terms.
+The code is under the [MIT License](LICENSE); `pokemon-agent/player` also keeps the [notice of agent-indigo](pokemon-agent/player/LICENSE), which it grew out of. The license does not cover sprites, data and fonts: they belong to their owners and keep [their own terms](THIRD_PARTY.md).
 
 This is an unofficial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and all related names and images are their property.

@@ -9,6 +9,7 @@ Event kinds: ``start``, ``tick`` (observation + state), ``llm`` (one completion:
 tokens, reasoning, requested tool calls), ``tool`` (name, args, result, seconds,
 state snapshot), ``end``. Writes are flushed per line so a crash or Ctrl-C keeps
 everything. All I/O is best-effort: logging must never break a run.
+The logs are shared, so the user's home folder, and with it their account name, is written as ``~``.
 """
 from __future__ import annotations
 
@@ -18,6 +19,14 @@ import time
 from pathlib import Path
 
 from memory.atomic import atomic_write_json
+
+
+HOME = str(Path.home()).rstrip("/")
+
+
+def _dumps(value, **how) -> str:
+    text = json.dumps(value, default=str, ensure_ascii=False, **how)
+    return text.replace(HOME + "/", "~/") if HOME else text
 
 
 def _no_image(message: dict) -> dict:
@@ -75,13 +84,13 @@ class RunLog(NullRunLog):
             return
         try:
             rec = {"t": round(time.time() - self.t0, 2), "kind": kind, **fields}
-            self._f.write(json.dumps(rec, default=str, ensure_ascii=False) + "\n")
+            self._f.write(_dumps(rec) + "\n")
         except Exception:
             pass
 
     def _part(self, value) -> str:
         """The id of a message or a tool list. It is written the first time only: a conversation is sent again with every call."""
-        text = json.dumps(value, default=str, ensure_ascii=False, sort_keys=True)
+        text = _dumps(value, sort_keys=True)
         key = hashlib.sha1(text.encode()).hexdigest()[:16]
         if key not in self._stored:
             self._d.write(f'{{"id": "{key}", "part": {text}}}\n')
@@ -94,14 +103,14 @@ class RunLog(NullRunLog):
             return
         try:
             rec = {"call": n, "t": round(time.time() - self.t0, 2), "tools": self._part(tools), "messages": [self._part(_no_image(m)) for m in messages], "reply": reply}
-            self._d.write(json.dumps(rec, default=str, ensure_ascii=False) + "\n")
+            self._d.write(_dumps(rec) + "\n")
         except Exception:
             pass
 
     def write_meta(self, **fields) -> None:
         self._meta.update(fields)
         try:
-            atomic_write_json(self.dir / "meta.json", self._meta, indent=2, default=str)
+            atomic_write_json(self.dir / "meta.json", json.loads(_dumps(self._meta)), indent=2)
         except Exception:
             pass
 

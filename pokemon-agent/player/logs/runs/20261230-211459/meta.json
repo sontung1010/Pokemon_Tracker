@@ -63,5 +63,5 @@
     "nuzlocke": {},
     "total_tokens": 8222903
   },
-  "final_state": "/home/st/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261230-211459/checkpoints/final_interrupted_00109.ss1"
+  "final_state": "~/Pokemon_Tracker/pokemon-agent/player/logs/runs/20261230-211459/checkpoints/final_interrupted_00109.ss1"
 }

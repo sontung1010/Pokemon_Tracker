@@ -57,3 +57,5 @@ Các lượt trước ngày 2026-12-28 chỉ có `run.jsonl`: suy nghĩ bị c�
 ## Nguồn gốc
 
 `player/` phát triển từ [agent-indigo](https://github.com/haggyroth/agent-indigo) của haggyroth (commit 6b1e4d1, giấy phép MIT). Ghi chú bản quyền gốc giữ trong [player/LICENSE](player/LICENSE).
+
+Code của repo theo [giấy phép MIT](../LICENSE). Hình ảnh, dữ liệu và font của bên khác giữ điều khoản riêng, xem [THIRD_PARTY.md](../THIRD_PARTY.md).
