@@ -102,6 +102,32 @@ def test_the_weak_one_is_switched_out_for_one_that_wins():
     assert switch_training.pupils(six, six, 29) == [] or six[2].level - 5 >= 7
 
 
+def test_the_cap_and_the_switch_do_not_send_the_player_back_and_forth(monkeypatch):
+    """2027-01-01: use_move refused Marowak L29 (cap L29), switch_pokemon refused everybody else ("stay in with Marowak: use_move")."""
+    from agent.skills.battle import BattleMixin
+    from game.constants import Addr
+    from game.state import GameContext
+    from knowledge import cap_plan
+
+    class Wild(Player, BattleMixin):
+        _fled_from = None
+
+    p, foe = Wild(), Foe(name="Mankey", level=17, hp=43, max_hp=43, moves=("Low Kick", "Karate Chop"))
+    p.ltm.data["gyms_beaten"] = ["Brock", "Misty", "Lt. Surge"]
+    p.party = [fighter(1, "Sandshrew", 27, 11, ("Scratch",)), fighter(4, "Marowak", 105, 29, ("Bonemerang",))]
+    exp = [100, 0]
+    p.reader.read_party_exp = lambda: exp
+    p.reader.detect_context = lambda: GameContext.IN_BATTLE
+    p.reader.read_enemy_lead = lambda: NS(species_id=56, level=17, personality=9, species_name="Mankey")
+    p.mgba = NS(read8=lambda _a: 29, read16=lambda _a: 0, read32=lambda a: 0 if a == Addr.BATTLE_TYPE_FLAGS else 1)
+    monkeypatch.setattr("agent.skills.battle.active_slot", lambda *_a: 1)
+    rate = cap_plan.GROWTH_RATE[105]
+    exp[1] = cap_plan.exp_for_level(rate, 29)                        # just reached the cap: room to finish this one
+    assert p._cap_refusal() == "" and "Stay in with" in switch_training.bad_entry(p.party, 0, 1, foe)
+    exp[1] = cap_plan.exp_for_level(rate, 30) - 1                    # no room: it has to leave, and nobody says it should stay
+    assert "flee_battle()" in p._cap_refusal() and "Stay in" not in switch_training.bad_entry(p.party, 0, 1, foe)
+
+
 def test_somebody_at_the_cap_goes_along_only_when_nobody_else_can_finish():
     top = 29
     weak, strong, full = mon(1, "Sandshrew", 27, 7), mon(2, "Cubone", 104, 25), mon(3, "Ivysaur", 2, 29)

@@ -404,7 +404,19 @@ def test_the_journal_knows_when_the_rival_is_next(tmp_path):
 
 
 def test_the_autopilot_of_a_wild_battle_is_told_to_flee_not_to_share():
-    assert "or switch_pokemon" in hr.capped_wild(ship_journal(), 24, False) and "switch_pokemon" not in hr.capped_wild(ship_journal(), 24, False, True)
+    out = hr.capped_wild(ship_journal(), 24, False, True)
+    assert "flee_battle()" in out and "switch_pokemon" not in out and hr.capped_wild(ship_journal(), 24, True, True) == ""
+
+
+def test_who_is_at_the_cap_and_has_room_is_not_shut_out():
+    book, six = ship_journal(), six_before_the_ship()
+    for i, p in enumerate(six):
+        p.personality = i + 1
+    six[0].level = six[1].level = 24
+    hr.set_resting({six[0].personality})
+    text = hr.block(book, six)
+    hr.set_resting(())
+    assert f"Keep {six[0].species_name} out of every battle" in text and "to finish a fight for a weaker one: Goldeen, Ivysaur." in text
 
 
 def test_after_a_rival_battle_that_came_to_nothing_the_team_trains_on():

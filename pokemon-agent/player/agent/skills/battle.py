@@ -74,7 +74,7 @@ class BattleMixin:
         self._cap_rest()
         party = self.reader.read_party()
         at = active_slot(self.reader, party)
-        return capped_wild(self.ltm, level, self._fled_from == getattr(foe, "personality", 0), at is not None and rests(party[at]))
+        return capped_wild(self.ltm, level, self._fled_from == getattr(foe, "personality", 0), at is None or rests(party[at]))
 
     def _use_move(self, name: str, guard: bool = False) -> str:
         """Use a move (see _use_move_inner), then let the event stream notice what the turn did (a KO, a level-up,

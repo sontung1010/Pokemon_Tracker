@@ -155,15 +155,16 @@ def cap(ltm) -> tuple[int, str]:
     return (GYM_ACE_LEVEL[nxt], nxt) if nxt else (CHAMPION_ACE, "Champion Blue")
 
 
-def capped_wild(ltm, level: int, tried_to_flee: bool, rest: bool = False) -> str:
-    """Why the active Pokémon may not fight on in a WILD battle ('' = it may): it is at the cap already."""
-    if not level_rule() or tried_to_flee:
+def capped_wild(ltm, level: int, tried_to_flee: bool, rest: bool) -> str:
+    """Why the active Pokémon may not fight on in a WILD battle ('' = it may): it is at the cap, and this foe's experience takes it over (`rest`: rests()). With room left it may: it is the one
+    that finishes the fights of the weak ones (switch_training.escort). Being at the cap was enough to refuse once, while switch_pokemon said "stay in with it" (2027-01-01)."""
+    if not level_rule() or tried_to_flee or not rest:
         return ""
     top, who = cap(ltm)
     if level < top:
         return ""
-    return (f"LEVEL CAP: your active Pokémon is L{level} and the cap is L{top} ({who}'s ace). Call flee_battle()"
-            + (": even a share of this foe's experience takes it over." if rest else f", or switch_pokemon to a teammate under L{top}."))
+    return (f"LEVEL CAP: your active Pokémon is L{level}, the cap is L{top} ({who}'s ace), and even a share of this foe's experience takes it over. "
+            "Call flee_battle(). (A caught Pokémon gives no experience: catch() is fine.)")
 
 
 def capped_candy(ltm, mon) -> str:
@@ -315,7 +316,10 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
     if level_rule() and ltm is not None:
         top, who = cap(ltm)
         full = [p.species_name for p in party if p.level >= top]
-        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}. Keep them out of every battle but {who}'s: one more beaten foe and it is undone." if full else " Everyone is under it."))
+        shut, room = ([p.species_name for p in party if p.level >= top and rests(p) is r] for r in (True, False))
+        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}." if full else " Everyone is under it.")
+                   + (f" Keep {', '.join(shut)} out of every battle but {who}'s: one more beaten foe and it is undone." if shut else "")
+                   + (f" Room for a little more experience, only to finish a fight for a weaker one: {', '.join(room)}." if room else ""))
         if line := _training_line(ltm, party):
             now.append(line)
         if _shut:
