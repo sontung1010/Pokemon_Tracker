@@ -528,3 +528,14 @@ def test_a_kept_moment_later_than_the_resumed_state_is_not_taken_over(tmp_path):
     second = Resumed(tmp_path / "runs" / "2", [24, 9, 6, 22, 9, 20], GameContext.IN_BATTLE)
     second._cap_adopt(end, tmp_path / "runs" / "2")
     assert second._cap_safe == {}
+
+
+def test_notes_in_the_rules_file_stay_out_of_the_prompt(tmp_path, monkeypatch):
+    """Headings and quoted notes are for the player; every other line reaches the model, also one without a dash."""
+    rules = tmp_path / "rules.md"
+    rules.write_text("# Title\n\n> A note\n>\n> | a | table |\n\n## Team `CODE`\n\n- TEAM: keep it.\nNo dash here.\n", encoding="utf-8")
+    monkeypatch.setattr(hr, "PATH", rules)
+    monkeypatch.setattr(hr, "LESSONS", tmp_path / "experience.md")
+    text = hr.block(step="cut")
+    assert "every turn\n- TEAM: keep it.\nNo dash here.\n" in text
+    assert "note" not in text and "table" not in text and "Title" not in text

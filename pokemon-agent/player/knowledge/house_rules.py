@@ -257,7 +257,7 @@ def _training_line(ltm, party) -> str:
 
 
 def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
-    """The rules section, read again for every decision, so an edit counts at once. Lines that start with # are notes for the player."""
+    """The rules section, read again for every decision, so an edit counts at once. Lines that start with # or > are notes for the player."""
     global _cleared, _caught, _main, _wanted
     if caught is not None:
         _caught = caught
@@ -268,7 +268,7 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         done = ltm.data.get("milestones") or []
         _cleared = "hall_of_fame" in done and "national_dex" not in done      # only the National Pokédex asks for more species
     try:
-        lines = [ln.rstrip() for ln in PATH.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        lines = [ln.rstrip() for ln in PATH.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith(("#", ">"))]
     except OSError:
         lines = []
     now = []

@@ -1,4 +1,22 @@
-# Pokémon Agent: a small local LLM plays LeafGreen by your rules
+<h1 align="center">Pokémon Agent</h1>
+
+<p align="center"><b>A small local LLM plays Pokémon LeafGreen by your rules</b></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-3b7d3b"></a>
+  <img alt="model: 9B, local" src="https://img.shields.io/badge/model-9B,%20local-2f6db5">
+  <img alt="runs on: Ollama" src="https://img.shields.io/badge/runs%20on-Ollama-444444">
+  <img alt="python: 3.12" src="https://img.shields.io/badge/python-3.12-3776ab">
+  <img alt="platform: Linux x86-64" src="https://img.shields.io/badge/platform-Linux%20x86--64-c98a1b">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#make-it-yours">Make it yours</a> ·
+  <a href="docs/study.md">Case study</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
 Pick six Pokémon, write your rules in a text file, press **Continue**, and watch a 9B model play Pokémon LeafGreen on your own computer. No API key, no cloud, no cost per token.
 
@@ -6,11 +24,26 @@ Pick six Pokémon, write your rules in a text file, press **Continue**, and watc
 
 *A real battle in Lt. Surge's gym, every choice made by the model; only the waiting is cut short ([still picture](docs/pokemon-agent.png)). It is not its finest hour: Magnemite beats three of its Pokémon before it thinks of Cubone, whose Ground move was the answer all along.*
 
-**Where it stands:** the agent started with six level 1 Pokémon, lost its first fight against Brock, trained in Viridian Forest, and came back to beat him with a level 10 Bulbasaur. That took about an hour on a laptop RTX 4060. It has since beaten Misty and Lt. Surge, so it holds three badges, and it is on Route 10 on the way to Erika. Nobody has seen it finish the game yet. This is a hobby project in progress, and ideas are welcome.
+## Where it stands
 
-**For researchers:** [a case study](docs/study.md) with method, numbers, limits and related work. Every prompt, thought and answer behind it is in this repository, and one command computes the numbers again.
+| Boulder | Cascade | Thunder | Rainbow | Soul | Marsh | Volcano | Earth |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| ✅ | ✅ | ✅ | next | | | | |
+
+The agent started with six level 1 Pokémon, lost its first fight against Brock, trained in Viridian Forest, and came back to beat him with a level 10 Bulbasaur. That took about an hour on a laptop RTX 4060. It has since beaten Misty and Lt. Surge, so it holds three badges, and it is on Route 10 on the way to Erika. Nobody has seen it finish the game yet. This is a hobby project in progress, and ideas are welcome.
+
+> [!NOTE]
+> **For researchers:** [a case study](docs/study.md) with method, numbers, limits and related work. Every prompt, thought and answer behind it is in this repository, and one command computes the numbers again.
 
 ## How it works
+
+```mermaid
+flowchart LR
+    G[Game memory] -->|read by code| O[Observe]
+    O -->|state and your rules, as text| D[Decide: the 9B model]
+    D -->|one tool call| A[Act: ordinary code]
+    A -->|button presses| G
+```
 
 The model never presses buttons blindly and never has to read the screen. It decides *what* to do, and ordinary code does it.
 
@@ -26,8 +59,11 @@ You need:
 
 - Linux on x86-64 with a browser, `python3`, `git`, `curl`, `gcc`, `cmake`, `make`, `zstd` and [`uv`](https://docs.astral.sh/uv/)
 - about 8 GB of disk space for the model and its server
-- **your own** ROM of Pokémon LeafGreen, **US version 1.1**. The memory addresses are those of this version. No ROM is included, so please don't ask for one.
+- **your own** ROM of Pokémon LeafGreen, **US version 1.1**
 - ideally an NVIDIA card. Without one it should run too, but much slower; that is not tested yet
+
+> [!IMPORTANT]
+> The memory addresses are those of US version 1.1, so other versions will not work. No ROM is included, so please don't ask for one.
 
 ```sh
 git clone --recurse-submodules https://github.com/sontung1010/Pokemon_Tracker.git
@@ -39,7 +75,7 @@ cp /path/to/your/leafgreen.gba roms/
 
 A window opens. Press **Continue** and the agent plays. Close the window and the game is saved, then the model leaves your graphics card.
 
-| Command | |
+| Command | What it does |
 |---|---|
 | `./play.sh my-team.sav` | start from a save, which is never changed |
 | `./play.sh new` | start a new game |
@@ -48,7 +84,8 @@ A window opens. Press **Continue** and the agent plays. Close the window and the
 
 **Want to play on yourself?** `agent-saves/my-team.sav` is the agent's progress as a normal save file, under the name of the save you gave it. It is updated about once a minute and when you close the window; open it in any GBA emulator. A game cannot be saved during a battle, so if you close in one, the file is from just before it. If you played on that file, or start a second game from the same save, the older file is renamed and never overwritten.
 
-**Starting a new game?** Set `LOCK_TEAM=false` in `player/.env` first and change the `TEAM` rule in `rules.md`. The defaults are made for a save that already has its six Pokémon, and they stop the agent from adding more.
+> [!TIP]
+> **Starting a new game?** Set `LOCK_TEAM=false` in `player/.env` first and change the `TEAM` rule in `rules.md`. The defaults are made for a save that already has its six Pokémon, and they stop the agent from adding more.
 
 ### Speed and graphics memory
 
@@ -57,7 +94,7 @@ The model takes at most 5 GB of graphics memory by default, and the rest stays i
 Measured on a laptop RTX 4060:
 
 | Graphics memory | Tokens per second |
-|---|---|
+|---|--:|
 | 6000 MB (the whole model) | 27 |
 | 5000 MB (default) | 22 |
 | 3300 MB | 12 |
@@ -91,7 +128,8 @@ The question behind this project: **what does ordinary code have to do so that a
 | It took a level 8 Goldeen for level 27 | The party list said `GOLDEEN 27/27`, which was its HP | Write `GOLDEEN L8 HP 27/27` | not counted |
 | It walked straight back into the gym it had just lost to | The navigation text still named the gym as the next step | Keep the gym shut until the team can win, and say whom to train | not counted |
 
-These are observations from one playthrough, in which the code changed between the runs. They are not a benchmark or a controlled experiment; [the case study](docs/study.md#6-what-this-cannot-tell) says what they cannot show.
+> [!NOTE]
+> These are observations from one playthrough, in which the code changed between the runs. They are not a benchmark or a controlled experiment; [the case study](docs/study.md#6-what-this-cannot-tell) says what they cannot show.
 
 ```sh
 cd pokemon-agent/player && .venv/bin/python -m tools.study     # the same measures over every run so far
@@ -101,9 +139,9 @@ Every decision is logged word for word in `player/logs/runs/`, with the prompt, 
 
 ## What is in this repository
 
-| Folder | |
+| Folder | What it holds |
 |---|---|
-| [`pokemon-agent/`](pokemon-agent) | The agent, its window and the setup. [Technical guide](pokemon-agent/player/README.md) · [Hướng dẫn tiếng Việt](pokemon-agent/README.md) |
+| [`pokemon-agent/`](pokemon-agent) | The agent, its window and the setup. [Technical guide](pokemon-agent/player/README.md) · [Folders, model and training data](pokemon-agent/README.md) |
 | [`team-tracker/`](team-tracker) | A web page that rolls a random team for any main series game and exports it for PKHeX |
 | `pokesprite/` | Pokémon icons, as a submodule |
 
@@ -122,7 +160,6 @@ Run this way it can roll and export teams, but it doesn't keep your journal afte
 - Tested on one Linux computer, with one model and LeafGreen US 1.1 only.
 - The first answer after a start is slow, because the model has to be loaded and read its instructions. In one run it took 97 seconds.
 - The model still makes poor choices, and sometimes needs several tries for an easy fight.
-- Setup messages and some comments are in Vietnamese.
 
 ## Contributing
 

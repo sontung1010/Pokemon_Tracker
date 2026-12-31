@@ -2,7 +2,10 @@
 
 The [MIT License](LICENSE) covers the code written for this project. It does not cover the material below, which belongs to others and keeps its own terms.
 
-**Pokémon.** Pokémon, its characters, names, sprites, music, maps and texts are the property of Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is an unofficial hobby project, not affiliated with or endorsed by any of them. No ROM and no save file is included. If you hold rights to something here and want it removed, please open an issue.
+[Code](#code) · [Data](#data) · [Images and fonts](#images-and-fonts)
+
+> [!IMPORTANT]
+> **Pokémon.** Pokémon, its characters, names, sprites, music, maps and texts are the property of Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is an unofficial hobby project, not affiliated with or endorsed by any of them. No ROM and no save file is included. If you hold rights to something here and want it removed, please open an issue.
 
 ## Code
 

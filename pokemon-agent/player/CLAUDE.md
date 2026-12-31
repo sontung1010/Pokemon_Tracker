@@ -2,7 +2,7 @@
 **Project:** `pokemon-agent/player`, an LLM agent that plays Pokémon LeafGreen with the user's own team and rules.
 **Commands below run from this folder** (`pokemon-agent/player`). **Platform:** Linux x86_64. **Python:** 3.12 in `.venv` (made by uv; there is no pip in it: use `uv pip`).
 
-> This file is the *operational* reference for AI coding assistants: what you need to build, run, and not break. The user's guide is [../README.md](../README.md) (Vietnamese);
+> This file is the *operational* reference for AI coding assistants: what you need to build, run, and not break. The user's guide is [../README.md](../README.md);
 > deeper documentation is in [docs/](docs/README.md), with the Gen III data structures, the RAM map and game strategy in [docs/reference/](docs/reference/).
 
 **The user's rules come first.** `../rules.md` (rules) and `../experience.md` (tips) are the user's own files: the agent reads them before every decision. `knowledge/house_rules.py` holds the switches

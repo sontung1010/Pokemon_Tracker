@@ -1,6 +1,6 @@
 # The player
 
-The agent itself: the decision loop, the skills, the knowledge and the emulator. How to install and play is in [the main README](../README.md) (Vietnamese).
+The agent itself: the decision loop, the skills, the knowledge and the emulator. How to install and play is in [the guide one folder up](../README.md).
 
 **Pokémon Agent is an autonomous AI agent that plays Pokémon LeafGreen.** It runs the game in an in-process emulator, reads the game's memory directly instead of scraping the screen, and lets a large language model make the decisions — which route to take, which move to use, who to switch in, when to heal — while tested Python code does the button-level work.
 

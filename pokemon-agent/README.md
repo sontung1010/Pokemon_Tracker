@@ -1,61 +1,68 @@
 # pokemon-agent
 
-Một agent AI tự chơi Pokémon LeafGreen bằng đội hình của bạn, theo luật của bạn, còn bạn ngồi xem. Model chạy ngay trên máy, không tốn phí.
+An AI agent that plays Pokémon LeafGreen with your team and by your rules, while you sit back and watch. The model runs on your own computer and costs nothing to use.
 
-## Chạy
+[Run it](#run-it) · [Folders](#folders) · [Model](#model) · [Data for training](#data-for-training) · [Origin](#origin) · [Back to the main page](../README.md)
+
+## Run it
 
 ```sh
-./setup/setup.sh            # một lần đầu trên máy mới: mGBA, thư viện Python, Ollama, model
-./play.sh doi-cua-toi.sav   # chơi từ file save (file gốc không bao giờ bị sửa, agent chơi trên bản sao)
-./play.sh new               # ván mới
-./play.sh resume            # chơi tiếp chỗ đang dở
-./play.sh window            # chỉ mở lại cửa sổ
+./setup/setup.sh          # once on a new machine: mGBA, the Python packages, Ollama, the model
+./play.sh my-team.sav     # play from a save (the original is never changed, the agent plays on a copy)
+./play.sh new             # a new game
+./play.sh resume          # go on where the last run stopped
+./play.sh window          # only open the window again
 ```
 
-Game chỉ chạy khi bạn đã bấm **Continue** và cửa sổ đang mở. Đóng cửa sổ thì khoảng 15 giây sau mọi thứ tắt hẳn: game được lưu, model trả lại bộ nhớ card đồ họa. Chơi tiếp bằng `./play.sh resume`.
+The game only runs once you have pressed **Continue** and while the window is open. About 15 seconds after you close the window everything shuts down: the game is saved and the model gives the graphics memory back. Go on with `./play.sh resume`.
 
-**Muốn tự chơi tiếp?** Lấy `agent-saves/doi-cua-toi.sav`: tiến độ của agent dưới dạng file save thường, cùng tên với file gốc, mở được bằng mọi trình giả lập GBA. File được cập nhật khoảng mỗi phút một lần và lúc đóng cửa sổ. Trong trận đấu game không cho lưu, nên nếu đóng giữa trận thì file là lúc ngay trước trận. Bạn đã chơi tiếp trên file đó, hoặc bắt đầu ván khác từ cùng file gốc, thì file cũ được đổi tên chứ không bị ghi đè.
+> [!TIP]
+> **Want to play on yourself?** Take `agent-saves/my-team.sav`: the agent's progress as a normal save file, under the name of the original, which opens in any GBA emulator. It is updated about once a minute and when you close the window. The game cannot be saved during a battle, so if you close in one, the file is from just before it. If you played on that file, or started another game from the same original, the older file is renamed and never overwritten.
 
-## Thư mục
+## Folders
 
-| | |
+| Where | What it is |
 |---|---|
-| `rules.md` | **Luật** cho agent. Đọc lại trước mỗi quyết định, sửa là có tác dụng ngay |
-| `experience.md` | **Kinh nghiệm** chơi, dùng cho mọi lượt và để train sau này |
-| `player/` | Agent: vòng quyết định, kỹ năng, kiến thức game, giả lập. Tài liệu kỹ thuật ở [player/README.md](player/README.md) |
-| `player/.env` | Công tắc: model, khóa đội, trần level… Bản mẫu là `player/.env.example` |
-| `player/logs/` | Dữ liệu từng lượt chơi (xem phần dưới) |
-| `dashboard/` | Cửa sổ xem game, đội hình và nhật ký. Màu và phong cảnh lấy từ `../team-tracker` (`themes.js`, `bg/`), đổi theo nơi đang chơi. Font Jersey 15, giấy phép OFL ở `jersey15-license.txt` |
-| `roms/`, `saves/` | Chép ROM và file save của bạn vào đây. GitHub chỉ giữ thư mục rỗng |
-| `agent-saves/` | File `.sav` do agent chơi ra, tách khỏi `saves/` của bạn. Tự tạo khi chơi, không đưa lên GitHub |
-| `setup/` | Cài đặt và khởi động model. `setup.sh` tạo ra `models/`, `ollama/`, `mgba/` ở trong này; GitHub không giữ ba thư mục đó |
+| [`rules.md`](rules.md) | The **rules** for the agent. Read again before every decision, so an edit works at once |
+| [`experience.md`](experience.md) | **Tips** from playing, used in every run and kept for training later |
+| `player/` | The agent: decision loop, skills, game knowledge, emulator. Technical guide in [player/README.md](player/README.md) |
+| `player/.env` | The switches: model, locked team, level cap and more. The template is `player/.env.example` |
+| `player/logs/` | The data of every run (see below) |
+| `dashboard/` | The window with the game, the team and the journal. Its colors and scenery come from `../team-tracker` (`themes.js`, `bg/`) and change with the place in the game. The font is Jersey 15, under the OFL license in `jersey15-license.txt` |
+| `roms/`, `saves/` | Copy your ROM and your saves into these. GitHub only keeps the empty folders |
+| `agent-saves/` | The `.sav` files the agent has played, apart from your own in `saves/`. Made while playing, never put on GitHub |
+| `setup/` | Installs and starts the model. `setup.sh` makes `models/`, `ollama/` and `mgba/` in here; GitHub does not keep those three |
 
-ROM phải là **LeafGreen bản US v1.1**.
+> [!IMPORTANT]
+> The ROM must be **LeafGreen, US version 1.1**.
 
 ## Model
 
-`mimo-v2.6:9b` (MiMo-V2.6-Distill-Qwen-9B, giấy phép MIT, bản nén Q4_K_M) chạy bằng Ollama 0.40.26. File nặng 5,6 GB nên không để trên GitHub được. `setup.sh` ghi mã hash của đúng bản đang dùng và link tới bản gốc đầy đủ, là bản cần khi train.
+`mimo-v2.6:9b` (MiMo-V2.6-Distill-Qwen-9B, MIT license, quantized to Q4_K_M) runs on Ollama 0.40.26. The file is 5.6 GB, too large for GitHub. `setup.sh` holds the hash of the exact version in use and a link to the full original, which is the one you need for training.
 
-Model dùng tối đa 5 GB VRAM, phần còn lại nằm trong RAM thường. Card đồ họa đang bận thì nó tự lấy ít hơn. Muốn đổi mức này thì ghi khi khởi động, ví dụ `VRAM_MB=3000 ./play.sh resume` (`0` là gần như chỉ dùng RAM). Tốc độ từng mức ghi trong `setup/start-model.sh`.
+The model takes at most 5 GB of graphics memory, and the rest stays in normal memory. If the card is busy, it takes less by itself. To change the limit, set it when you start, for example `VRAM_MB=3000 ./play.sh resume` (`0` uses almost only normal memory). The speed at each setting is written in `setup/start-model.sh`.
 
-## Dữ liệu để train
+## Data for training
 
-Mỗi lượt chơi nằm trong `player/logs/runs/<thời gian>/`:
+Every run is in `player/logs/runs/<time>/`:
 
-- `decisions.jsonl`: từng quyết định, nguyên văn: prompt, công cụ được đưa ra, toàn bộ suy nghĩ và câu trả lời.
-- `run.jsonl`: chuyện gì xảy ra sau đó: kết quả từng lệnh, trận đấu, huy hiệu.
-- `meta.json`: model, cài đặt và kết quả chung.
+| File | What it holds |
+|---|---|
+| `decisions.jsonl` | every decision, word for word: the prompt, the tools on offer, all of the thinking and the answer |
+| `run.jsonl` | what happened next: the result of each command, battles, badges |
+| `meta.json` | the model, the settings and the overall result |
 
-Nhật ký trận đấu theo từng save nằm trong `player/logs/journals/`. Gộp mọi quyết định thành file để train:
+The battle journals, one per save, are in `player/logs/journals/`. To put all decisions into one file for training:
 
 ```sh
 cd player && .venv/bin/python -m tools.export_training ../train.jsonl
 ```
 
-Các lượt trước ngày 2026-12-28 chỉ có `run.jsonl`: suy nghĩ bị cắt ở 1.500 ký tự và không có prompt.
+> [!NOTE]
+> Runs from before 2026-12-28 only have `run.jsonl`: their thinking is cut at 1,500 characters and there is no prompt.
 
-## Nguồn gốc
+## Origin
 
-`player/` phát triển từ [agent-indigo](https://github.com/haggyroth/agent-indigo) của haggyroth (commit 6b1e4d1, giấy phép MIT). Ghi chú bản quyền gốc giữ trong [player/LICENSE](player/LICENSE).
+`player/` grew out of [agent-indigo](https://github.com/haggyroth/agent-indigo) by haggyroth (commit 6b1e4d1, MIT license). The original copyright notice is kept in [player/LICENSE](player/LICENSE).
 
-Code của repo theo [giấy phép MIT](../LICENSE). Hình ảnh, dữ liệu và font của bên khác giữ điều khoản riêng, xem [THIRD_PARTY.md](../THIRD_PARTY.md).
+The code of this repository is under the [MIT License](../LICENSE). Images, data and fonts of others keep their own terms, see [THIRD_PARTY.md](../THIRD_PARTY.md).

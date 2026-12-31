@@ -1,6 +1,6 @@
-# Luật cho cả repo, gom về một file: phần chung, pokemon-agent, team-tracker.
+# Rules for the whole repo, kept in one file: the common part, pokemon-agent, team-tracker.
 
-# Riêng của máy này: trình soạn thảo, hệ điều hành
+# Only on this machine: editors, operating system
 .vscode/
 .idea/
 *.swp
@@ -8,12 +8,12 @@
 .DS_Store
 Thumbs.db
 
-# Khóa và cấu hình riêng (file mẫu .env.example vẫn được giữ)
+# Keys and private settings (the template .env.example is kept)
 .env
 .env.*
 !.env.example
 
-# Python và file sinh ra khi chạy
+# Python and files made while running
 __pycache__/
 *.py[cod]
 .venv/
@@ -21,7 +21,7 @@ __pycache__/
 .ruff_cache/
 *.log
 
-# ROM và file save: không bao giờ push, dù nằm ở thư mục nào
+# ROMs and saves: never pushed, whatever folder they are in
 *.gb
 *.gbc
 *.gba
@@ -35,9 +35,9 @@ __pycache__/
 *.dsv
 *.ss[0-9]
 
-# ---- pokemon-agent: chỉ bỏ qua những gì tải lại được, có bản quyền, hoặc riêng của máy này ----
+# ---- pokemon-agent: ignore only what can be downloaded again, is under copyright, or belongs to this machine ----
 
-# Thư mục giữ lại, file bên trong thì không
+# Keep the folder, but not the files in it
 /pokemon-agent/roms/*
 /pokemon-agent/saves/*
 /pokemon-agent/agent-saves/
@@ -46,7 +46,7 @@ __pycache__/
 !/pokemon-agent/saves/.gitkeep
 !/pokemon-agent/player/saves/.gitkeep
 
-# Tải hoặc build lại bằng pokemon-agent/setup/setup.sh
+# Downloaded or built again by pokemon-agent/setup/setup.sh
 /pokemon-agent/setup/mgba/
 /pokemon-agent/setup/ollama/
 /pokemon-agent/setup/ollama.part/
@@ -57,7 +57,7 @@ __pycache__/
 /pokemon-agent/player/game/_mgba_link*.o
 /pokemon-agent/player/game/_mgba_link*.so
 
-# Từ mỗi lượt chơi chỉ giữ dữ liệu để train: quyết định, kết quả, nhật ký. Không giữ checkpoint và ảnh chụp.
+# Of each run keep only the data for training: decisions, results, journals. No checkpoints and no screenshots.
 /pokemon-agent/player/logs/*
 !/pokemon-agent/player/logs/.gitkeep
 !/pokemon-agent/player/logs/runs/
@@ -70,6 +70,6 @@ __pycache__/
 !/pokemon-agent/player/logs/journals/*/progress.json
 !/pokemon-agent/player/logs/journals/*/battles.jsonl
 
-# ---- team-tracker: file build của công cụ PKHeX ----
+# ---- team-tracker: build files of the PKHeX tool ----
 /team-tracker/pkhex/**/bin/
 /team-tracker/pkhex/**/obj/

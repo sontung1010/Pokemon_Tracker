@@ -1,6 +1,8 @@
 # A 9B model plays Pokémon LeafGreen: a case study
 
-**Abstract.** We let a 9-billion-parameter language model, running on a laptop, play Pokémon LeafGreen through a harness that turns the game's memory into text and the model's tool calls into button presses. In 7.9 hours of logged play and 2,171 model calls it earned three of eight badges. Two failures dominated the early logs: the model called moves its Pokémon did not know, and it thought in circles until its token limit. Both became much rarer after changes to what the harness shows and when it interrupts, with the model left as it was. This is one playthrough, watched and repaired by its developer. It shows what went wrong and what was tried; it does not measure how good the model is.
+> **Abstract.** We let a 9-billion-parameter language model, running on a laptop, play Pokémon LeafGreen through a harness that turns the game's memory into text and the model's tool calls into button presses. In 7.9 hours of logged play and 2,171 model calls it earned three of eight badges. Two failures dominated the early logs: the model called moves its Pokémon did not know, and it thought in circles until its token limit. Both became much rarer after changes to what the harness shows and when it interrupts, with the model left as it was. This is one playthrough, watched and repaired by its developer. It shows what went wrong and what was tried; it does not measure how good the model is.
+
+[1. Question](#1-question) · [2. Setup](#2-setup) · [3. What is measured](#3-what-is-measured) · [4. Results](#4-results) · [5. Two changes to the harness](#5-two-changes-to-the-harness) · [6. What this cannot tell](#6-what-this-cannot-tell) · [7. Compute it again](#7-compute-it-again) · [8. Related work](#8-related-work)
 
 Every number in sections 4 and 5.2 can be computed again from the logs in this repository (section 7).
 
@@ -10,7 +12,7 @@ Published agents that finish a Pokémon game use large models behind an API. We 
 
 ## 2. Setup
 
-| | |
+| Part | What was used |
 |---|---|
 | Model | MiMo-V2.6-Distill-Qwen-9B, Q4_K_M, not fine-tuned, temperature 0.6, thinking on, no vision |
 | Context | 24,576 tokens, of which at most 2,560 for one answer |
@@ -37,7 +39,7 @@ Intervals are 95% Wilson intervals. They treat decisions as independent. Decisio
 ### 4.1 Progress
 
 | Badge | Hours of play | Model calls |
-|---|---|---|
+|---|--:|--:|
 | Boulder (Brock) | 1.07 | 322 |
 | Cascade (Misty) | 2.50 | 759 |
 | Thunder (Lt. Surge) | 7.66 | 2,108 |
@@ -47,7 +49,7 @@ It won 91 of 96 trainer battles, but 24 battles were taken back because of the l
 ### 4.2 Time
 
 | Measure | Value |
-|---|---|
+|---|--:|
 | Time spent waiting for the model | 77.3% |
 | Wait for one call, median / 90th percentile | 3.8 s / 22.9 s |
 | Tokens written per call, median / mean | 44 / 114 |
@@ -57,23 +59,25 @@ Most calls are short. The slowest fifth of them makes up 62% of the waiting.
 ### 4.3 Decisions
 
 | Measure | Count | Share | 95% interval |
-|---|---|---|---|
+|---|--:|--:|--:|
 | Attacks with the highest type multiplier available | 926 of 938 | 98.7% | 97.8–99.3% |
 | The same, only where the attacks differ in multiplier | 211 of 223 | 94.6% | 90.8–96.9% |
 | Attacks that follow the code's suggestion | 743 of 812 | 91.5% | 89.4–93.2% |
 
-**These numbers do not show that the model knows the type chart.** The multipliers are in its prompt, so they show that it reads them. Where a prompt gave none, after a Pokémon had fainted, we saw it reason from wrong matchups, for example that Peck is super effective against Pidgeotto. We have not counted those cases.
+> [!IMPORTANT]
+> **These numbers do not show that the model knows the type chart.** The multipliers are in its prompt, so they show that it reads them. Where a prompt gave none, after a Pokémon had fainted, we saw it reason from wrong matchups, for example that Peck is super effective against Pidgeotto. We have not counted those cases.
 
 ## 5. Two changes to the harness
 
-Both compare earlier runs with later ones. The later runs also differ in other code, in the team's level and in the place in the game, so the changes are a likely cause and not a proven one.
+> [!NOTE]
+> Both compare earlier runs with later ones. The later runs also differ in other code, in the team's level and in the place in the game, so the changes are a likely cause and not a proven one.
 
 ### 5.1 Show the real moves whenever the fight changes
 
 After a switch the model saw the new Pokémon's name but not its moves, and guessed them from the species. Since commit `0f4616c` the list is sent again at every change.
 
-| | Unknown moves | Share | 95% interval |
-|---|---|---|---|
+| Runs | Unknown moves | Share | 95% interval |
+|---|--:|--:|--:|
 | Before (9 runs, of earlier games) | 13 of 168 | 7.7% | 4.6–12.8% |
 | After (7 runs) | 13 of 1,094 | 1.2% | 0.7–2.0% |
 
@@ -81,8 +85,8 @@ After a switch the model saw the new Pokémon's name but not its moves, and gues
 
 Since commit `9dadc08` the harness reads the answer while it is written, ends it when it repeats itself, and then asks once for a single action.
 
-| | Calls | Cut off | Share of the waiting spent on them |
-|---|---|---|---|
+| Runs | Calls | Cut off | Share of the waiting spent on them |
+|---|--:|--:|--:|
 | Before (4 runs) | 131 | 7 | 39% |
 | After (6 runs) | 2,115 | 26 | 10% |
 
