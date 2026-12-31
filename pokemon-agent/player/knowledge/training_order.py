@@ -4,6 +4,7 @@ Exp. Share follows it, and after a loss the code trains by it (house_rules.train
 from functools import lru_cache
 
 from game.constants import MOVE_NAMES
+from knowledge.battle import effectiveness_vs
 from knowledge.data.base_stats import BASE_STATS
 from knowledge.data.gym_teams import TRAINER_TEAMS
 from knowledge.leafgreen_data import GEN3_CATEGORY, MOVE_TYPE
@@ -16,12 +17,15 @@ from knowledge.stall import FoeState, best
 TEAMS = {**TRAINER_TEAMS, **dict(SHIP_RIVAL.values())}
 LEAGUE = ("Lorelei", "Bruno", "Agatha", "Lance")
 TURNS = 25                                                  # one Pokémon fights no longer than this in the estimate: its PP run out
+LEVEL_DAMAGE, FIXED_DAMAGE = ("Night Shade", "Seismic Toss"), {"Sonic Boom": 20, "Dragon Rage": 40}
 LOW_ROLL = 0.85                                             # the lowest damage roll
 NEAR = 1                                                    # this many levels under the cap counts as trained: go on with the next one
 
 
-def foes(boss: str, rival: str = "") -> list:
-    """The boss's party. For the Champion: the Elite Four too, they are fought in one go."""
+def foes(boss, rival: str = "") -> list:
+    """The boss's party. For the Champion: the Elite Four too, they are fought in one go. A team itself ((species, level, moves), …) is given back as it is."""
+    if not isinstance(boss, str):
+        return boss
     if boss in TEAMS:
         return TEAMS[boss]
     out = [m for n in LEAGUE for m in TRAINER_TEAMS[n]]
@@ -48,6 +52,10 @@ def _best_hit(moves, me: int, my_level: int, foe: int, foe_level: int, lands: bo
     a, d = _stats(me, my_level), _stats(foe, foe_level)
     best = 0.0
     for m in moves:
+        fixed = my_level if m in LEVEL_DAMAGE else FIXED_DAMAGE.get(m, 0)
+        if fixed:                                           # no stats, no type but immunity: 28 HP from a L28, where the formula said 34
+            best = max(best, fixed / d[0] * (accuracy_of(m) / 100 if not lands else 1) if effectiveness_vs(MOVE_TYPE.get(m, ""), SPECIES_DATA[foe][1]) else 0.0)
+            continue
         power = move_score(m, SPECIES_DATA[me][1], SPECIES_DATA[foe][1], user_level=my_level, foe_level=foe_level) / (accuracy_of(m) / 100 if lands else 1)
         phys = GEN3_CATEGORY.get(MOVE_TYPE.get(m, ""), "Physical") == "Physical"
         best = max(best, (2 * my_level / 5 + 2) * power * (a[1] / d[2] if phys else a[4] / d[5]) / 50 / d[0])
@@ -76,20 +84,26 @@ def _knows(species: int, moves: tuple, now: int, level: int) -> set:
     return {m for m in moves if m} | {MOVE_NAMES[mv] for sp in {species, form_at(species, level)} for lv, mv in LEVEL_UP.get(sp, ()) if since < lv <= level and mv in MOVE_NAMES}
 
 
+def _low(known, me: int, level: int, foe: int, foe_level: int) -> float:
+    """Our best hit at the lowest roll; a fixed damage does not roll."""
+    fixed = [m for m in known if m in LEVEL_DAMAGE or m in FIXED_DAMAGE]
+    return max(LOW_ROLL * _best_hit([m for m in known if m not in fixed], me, level, foe, foe_level), _best_hit(fixed, me, level, foe, foe_level))
+
+
 def hits(me: int, known, level: int, foe: int, foe_level: int, foe_moves) -> tuple:
     """(what our best attack takes of the foe, what its best takes of us, do we move first, its max HP over ours). Careful: the lowest roll for us; the foe rolls highest and never misses."""
     mine, theirs = _stats(me, level), _stats(foe, foe_level)
-    return LOW_ROLL * _best_hit(known, me, level, foe, foe_level), _best_hit(foe_moves, foe, foe_level, me, level, lands=True), mine[3] > theirs[3], theirs[0] / mine[0]
+    return _low(known, me, level, foe, foe_level), _best_hit(foe_moves, foe, foe_level, me, level, lands=True), mine[3] > theirs[3], theirs[0] / mine[0]
 
 
 @lru_cache(maxsize=4096)
-def beaten(members: tuple, boss: str) -> float:
-    """How many of the boss's Pokémon `members` ((species, moves, level now, level to fight at), …) beat one after the other, from full HP; a part of the last one
-    counts. Each plays the better of attacking and draining (knowledge.stall); the seed and the poison stay on the foe for the next one."""
+def beaten(members: tuple, boss) -> float:
+    """How many of the boss's Pokémon `members` ((species, moves, level now, level to fight at[, share of HP]), …) beat one after the other, from full HP unless it is given; a part of the
+    last one counts. Each plays the better of attacking and draining (knowledge.stall); the seed and the poison stay on the foe for the next one."""
     team = foes(boss)
     i, foe = 0, FoeState()
-    for species, moves, now, level in members:
-        me, hp, turns = form_at(species, level), 1.0, TURNS
+    for species, moves, now, level, *health in members:
+        me, hp, turns = form_at(species, level), (health or [1.0])[0], TURNS
         if me not in BASE_STATS or me not in SPECIES_DATA:
             continue
         known = _knows(species, moves, now, level)
@@ -125,6 +139,19 @@ def order(party, boss: str, level: int) -> list:
 def best_now(party, boss: str) -> list:
     """The party as it would fight `boss` today: who beats most of the team alone goes first."""
     return sorted(party, key=lambda p: -beaten((_member(p),), boss))
+
+
+CLOSE = 0.5                                                 # so much of one foe is no reason to pass over the one that is to be trained
+
+
+def lead_against(party, team: tuple, ranked=()):
+    """Who should start against this trainer's `team` as the party stands now, HP included: whoever beats most of it alone. Of those about as good, the first in the training order (`ranked`)."""
+    if not party or not team:
+        return None
+    does = {p.personality: beaten(((*_member(p), round(p.current_hp / p.max_hp, 2) if p.max_hp else 0.0),), team) for p in party}
+    top = max(does.values())
+    place = {p.personality: i for i, p in enumerate(ranked)}
+    return min((p for p in party if does[p.personality] >= top - CLOSE), key=lambda p: (place.get(p.personality, len(place)), -does[p.personality]))
 
 
 def can_win(party, boss: str) -> bool:

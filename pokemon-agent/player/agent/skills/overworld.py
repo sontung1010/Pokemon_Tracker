@@ -456,6 +456,7 @@ class OverworldMixin:
                 self._advance_after_heal()
                 from agent import events
                 events.emit("heal", "party healed at the Pokémon Center")
+                self._lead_choice = 0
                 team = self._team_at_pc()
                 return "Healed the party to full HP at the Pokémon Center." + buried + (f" {team}" if team else "")
             settle = getattr(self.mgba, "wait_until_idle", None)

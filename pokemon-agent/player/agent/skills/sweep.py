@@ -168,6 +168,8 @@ class SweepMixin(SweepRoutesMixin):
                     skipped.add(f)                       # picked up something, but the flag did not set: do not loop on it
                     done.append(names)
             else:
+                if area.endswith("Gym"):
+                    self._trainer_lead(f)
                 started, reached = self._talk_to_trainer(x, y)
                 if self.reader.detect_context() == GameContext.IN_BATTLE:
                     return self._sweep_handoff(area, done, notes, call)          # the talk started it — or a trainer's line of sight got there first

@@ -144,9 +144,10 @@ def _fighting(i: int, p, active_species: int, active_i: int | None) -> bool:
 
 def switch_options(party, active_species: int = 0, active_i: int | None = None) -> str:
     """'Can switch to: 3:Kakuna (L8, HP 16/25), 4:Pidgey (L6, HP 7/22)' — the living, not-already-fighting teammates (for refusals)."""
-    from knowledge.house_rules import rests
-    opts = [f"{i + 1}:{label(p)} (L{p.level}, HP {p.current_hp}/{p.max_hp})" for i, p in enumerate(party)
-            if can_battle(p) and not rests(p) and not _fighting(i, p, active_species, active_i)]
+    from knowledge.house_rules import is_helper, rests
+    able = [(i, p) for i, p in enumerate(party) if can_battle(p) and not rests(p) and not _fighting(i, p, active_species, active_i)]
+    able = [(i, p) for i, p in able if not is_helper(p)] or able
+    opts = [f"{i + 1}:{label(p)} (L{p.level}, HP {p.current_hp}/{p.max_hp})" for i, p in able]
     return ("Can switch to: " + ", ".join(opts)) if opts else "Nobody else is able to fight."
 
 
@@ -185,9 +186,9 @@ def roster(party, active_species: int, foe_name: str = "", foe_level: int = 0, f
     return _header(foe) + " (FAINTED ones cannot be switched in): " + " · ".join(bits)
 
 
-def _duel(mon, foe: Foe) -> tuple:
+def _duel(mon, foe: Foe, walks_in: bool = False) -> tuple:
     """(the share of the foe's present HP `mon` takes before it is down, the share of its own HP left when it wins). An estimate from species, level and moves (training_order.hits);
-    whoever comes in after a faint is not hit on the way in."""
+    whoever comes in after a faint is not hit on the way in, whoever is switched in (`walks_in`) is."""
     from game.constants import SPECIES_NAMES
     from knowledge.training_order import TURNS, hits
     species = next((i for i, n in SPECIES_NAMES.items() if n.upper() == foe.name.upper()), 0)
@@ -199,6 +200,10 @@ def _duel(mon, foe: Foe) -> tuple:
     mine, theirs, fast = mon.current_hp / mon.max_hp, foe.hp_frac or 1.0, _outspeeds(mon, foe)
     if ABILITY_IMMUNITY.get(foe.ability) and best_attack(mon, foe.types, foe.level, foe.ability)[1] == 0:
         deal = 0.0
+    if walks_in:
+        mine -= take
+        if mine <= 0:
+            return 0.0, 0.0
     need = -int(-theirs // deal) if deal > 0 else TURNS + 1
     last = -int(-mine // take) if take > 0 else TURNS
     turns = min(TURNS, last if fast else last - 1)
@@ -228,6 +233,33 @@ def replacements(slots, foe: Foe) -> tuple[dict, str]:
     return said, f"BEST AGAINST {foe.name.title()} L{foe.level} [{inner}] (computed): switch_pokemon('{i + 1}') = {label(p)} L{p.level}, {how}"
 
 
+SURE = 0.1                     # a switch is only proposed for a win with this share of HP left: the estimate is rough
+
+
+def hold_or_switch(party, me_i: int, foe: Foe) -> str:
+    """For a locked team: does the Pokémon that is out win this fight, and if not, who would even after the free hit? '' = nothing worth saying.
+    A weakness alone decides nothing: who takes ×2 but hits ×2 first may well stay (the player, 2026-12-31). So both sides' damage is compared, not the types."""
+    from knowledge.house_rules import is_helper, rests
+    if not foe.types or not foe.level or not any(foe.moves):          # without its moves it would seem harmless
+        return ""
+    me = party[me_i]
+    move, mult = best_attack(me, foe.types, foe.level, foe.ability)
+    take = foe_pressure(foe.types, me, foe.moves)
+    _part, left = _duel(me, foe) if move else (0.0, 0.0)
+    if left > 0:
+        return (f"STAY IN (computed): {label(me)} takes {_fmt(take)}, but {move} {_fmt(mult)} should beat {foe.name.title()} first, with about {left:.0%} HP left." if take > 1 else "")
+    able = [(_duel(p, foe, walks_in=True), i, p) for i, p in enumerate(party)
+            if i != me_i and can_battle(p) and p.max_hp and not is_helper(p) and not rests(p) and best_attack(p, foe.types, foe.level, foe.ability)[0]]
+    if not able:
+        return ""
+    (_all, rest), i, p = max(able, key=lambda a: (a[0], -a[1]))
+    if rest < SURE:
+        return ""
+    move, mult = best_attack(p, foe.types, foe.level, foe.ability)
+    return (f"BETTER IN THIS FIGHT (computed): switch_pokemon('{i + 1}') = {label(p)} L{p.level}: {move} {_fmt(mult)}, takes {_fmt(foe_pressure(foe.types, p, foe.moves))}, should win with about "
+            f"{rest:.0%} HP left even after the free hit. {label(me)} L{me.level} would lose.")
+
+
 def better_matchup(party, active_species: int, foe_name: str = "", foe_level: int = 0, foe: Foe | None = None, active_i: int | None = None) -> str:
     """A switch suggestion, or '' — only when the active mon is badly placed (its best attack is resisted/useless, or the
     foe hits it super effectively) AND a healthy teammate hits better and takes less. Never for a marginal gain
@@ -240,7 +272,9 @@ def better_matchup(party, active_species: int, foe_name: str = "", foe_level: in
     my_move, my_mult = best_attack(me, foe.types, foe.level, foe.ability)
     my_take = foe_pressure(foe.types, me, foe.moves)
     from knowledge.house_rules import rests, swaps_locked
-    if my_mult >= 1 and (my_take <= 1 or swaps_locked()):          # the player decides switches by the fight, not by one bad type match-up
+    if swaps_locked():                                             # the player decides switches by the fight, not by one bad type match-up
+        return hold_or_switch(party, me_i, foe)
+    if my_mult >= 1 and my_take <= 1:
         return ""
     best = None
     for i, p in enumerate(party):

@@ -53,4 +53,19 @@ def _brief(reader, told, catching) -> tuple:
     text = battle_summary(list(names), shown_name(foe), me.hp_percent, list(pp), attacker_types=POKEMON_TYPES.get(me.species_name.upper(), ()), opponent_status=foe.status,
                           disabled_slot=disabled, disabled_turns=turns, wild=not trainer, user_level=me.level, foe_level=foe.level, foe_hp=foe.current_hp,
                           user_hp_frac=me.hp_percent, foe_ability=reader.read_foe_battler().get("ability", 0), catching=hunt, stall=stall)
-    return f"\nNOW FIGHTING: {me.species_name} L{me.level}, it knows only the moves listed here. {text}", now
+    advice = ""
+    if not hunt and not stall:
+        try:
+            advice = _hold_or_switch(reader, party, at, foe)
+        except Exception:
+            pass
+    return f"\nNOW FIGHTING: {me.species_name} L{me.level}, it knows only the moves listed here. {text}" + (f" | {advice}" if advice else ""), now
+
+
+def _hold_or_switch(reader, party, at: int, foe) -> str:
+    """knowledge.matchup.hold_or_switch for the fight at hand: with a locked team, and only when the game allows a switch."""
+    from knowledge.house_rules import swaps_locked
+    from knowledge.matchup import Foe, hold_or_switch
+    if not swaps_locked() or reader.is_trapped(0):
+        return ""
+    return hold_or_switch(party, at, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()))

@@ -23,6 +23,7 @@ DEFAULTS = {
     "beat_losses": {},    # story beat -> whiteouts inside it (Silph Co., the Hideout, the Tower…): a 2nd loss raises its level bar and removes "call again to go anyway"
     "played_game": "",          # which game this is, <save>-<date>-<time>: names its file in agent-saves (agent/played_save.py)
     "main_team": [],            # the personality values of the player's six; anyone else in the party is an HM helper
+    "helper_for": {},           # the HM move the helper was fetched for and has not used yet: {"move", "visits" to a Pokémon Center since}
     "helper_wanted": "",        # the HM move a helper must still be caught for
     "boss_losses": {},          # {boss: times lost to}
     "skipped_trainers": [],     # defeat flags of trainers walked round on the run to a gym: they are fought after the badge

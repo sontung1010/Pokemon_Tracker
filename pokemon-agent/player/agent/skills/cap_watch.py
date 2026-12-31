@@ -44,7 +44,8 @@ class CapWatchMixin:
         return [set().union(*views)] * bool(views) + [set().union(*views[:i], *views[i + 1:]) for i in range(len(views)) if len(views) > 1]
 
     def _road_lead(self) -> None:
-        """Nobody near the cap leads on the road: the next in the training order takes the front. After a loss the trainee itself leads (house_rules.train_first)."""
+        """Who is first in the training order and not near the cap leads on the road, always (the player, 2026-12-31: Wingull was first for Erika and gained one level in 90 minutes, because the
+        model never changed the lead). A lead the model chose itself stays until the next heal, but not after a loss (house_rules.train_first) or before the rival."""
         if not house_rules.level_rule() or self.reader.detect_context() != GameContext.OVERWORLD:
             return
         from knowledge.party import _can_lead
@@ -55,11 +56,31 @@ class CapWatchMixin:
             able = best_now([p for p in party if _can_lead(p) and not house_rules.is_helper(p) and not house_rules.rests(p)], rival)
             if able:
                 return self._set_lead_by(lambda now: next((i for i, p in enumerate(now) if p.personality == able[0].personality), None))
-        if len(party) < 2 or not (cap_plan.near(party[0].level, top) or house_rules.is_helper(party[0]) or house_rules.train_first(self.ltm, party) or house_rules.road_wait(self.ltm, party)):
+        if len(party) < 2:
+            return
+        lead = party[0]
+        if lead.personality == self._lead_choice and _can_lead(lead) and not cap_plan.near(lead.level, top) and not house_rules.train_first(self.ltm, party) and not house_rules.road_wait(self.ltm, party):
             return
         nxt = next((p for p in house_rules.training(self.ltm, party) if not cap_plan.near(p.level, top) and _can_lead(p)), None)
         if nxt is not None:
             self._set_lead_by(lambda now: next((i for i, p in enumerate(now) if p.personality == nxt.personality), None))
+
+    def _trainer_lead(self, flag: int) -> None:
+        """Before a trainer of a gym (his defeat flag): whoever does best against his own team starts (training_order.lead_against)."""
+        if not house_rules.level_rule() or not house_rules.swaps_locked() or self.reader.detect_context() != GameContext.OVERWORLD:
+            return
+        try:
+            from knowledge.party import _can_lead
+            from knowledge.training_order import lead_against
+            self._cap_rest()
+            party = self.reader.read_party()
+            able = [p for p in party if _can_lead(p) and not house_rules.is_helper(p) and not house_rules.rests(p)]
+            best = lead_against(able, self.reader.read_trainer_team(flag - cap_plan.TRAINER_FLAG_START), house_rules.training(self.ltm, party))
+        except Exception:
+            log_once("cap_watch.trainer_lead", "cap_watch: could not tell who should start against this trainer (the lead stays)")
+            return
+        if best is not None:
+            self._set_lead_by(lambda now: next((i for i, p in enumerate(now) if p.personality == best.personality), None))
 
     def _cap_switch(self) -> str:
         """Why the active Pokémon should not finish this TRAINER's Pokémon ('' = go on). Said once per foe."""

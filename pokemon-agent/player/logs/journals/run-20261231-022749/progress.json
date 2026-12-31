@@ -1,0 +1,253 @@
+{
+  "session_count": 6,
+  "badges_earned": 3,
+  "gyms_beaten": [
+    "Brock",
+    "Misty",
+    "Lt. Surge"
+  ],
+  "pokemon_caught": 8,
+  "towns_visited": [
+    "Pallet Town",
+    "Viridian City",
+    "Pewter City",
+    "Cerulean City",
+    "Vermilion City",
+    "Lavender Town",
+    "Celadon City"
+  ],
+  "milestones": [
+    "starter_chosen",
+    "national_dex",
+    "delivered_oaks_parcel",
+    "beat_brock",
+    "beat_misty",
+    "got_cut",
+    "beat_surge",
+    "got_fly"
+  ],
+  "starter": null,
+  "gym_fought": [
+    1412,
+    1421,
+    1422,
+    1430,
+    1500,
+    1514,
+    1545,
+    1546,
+    1703
+  ],
+  "run_mode": "hall_of_fame",
+  "nuzlocke_id": "",
+  "total_battles": 242,
+  "battles_won": 220,
+  "battles_lost": 5,
+  "battles_fled": 9,
+  "battles_caught": 8,
+  "beat_losses": {},
+  "played_game": "leafgreen-firered-team-20261229-235735",
+  "main_team": [
+    99160240,
+    576934628,
+    3166725053,
+    1780079603,
+    3887567213,
+    120489178
+  ],
+  "helper_wanted": "",
+  "boss_losses": {
+    "Brock": 1,
+    "Erika": 2
+  },
+  "skipped_trainers": [
+    1464,
+    1463,
+    1751,
+    1375,
+    1405,
+    1423,
+    1391,
+    1425,
+    1431,
+    1392,
+    1432,
+    1426,
+    1407,
+    1500,
+    1421,
+    1703,
+    1444,
+    1469,
+    1438,
+    1471,
+    1754,
+    1755,
+    1756,
+    1474,
+    1473,
+    1472,
+    1437,
+    1467,
+    1443,
+    1468,
+    1442,
+    1411,
+    1544,
+    1452,
+    1408,
+    1453,
+    1409,
+    1410,
+    1542,
+    1451,
+    1764,
+    1764,
+    1815,
+    1816,
+    1412,
+    1545,
+    1440,
+    1546,
+    1547,
+    1413,
+    1682
+  ],
+  "road_boss": "",
+  "road_from": 77,
+  "road_need": 87,
+  "cap_note": [
+    29,
+    "- UNDONE: the last battle took Ivysaur L30 over the cap of L29, so the game went back to before it. Do it differently: never send Ivysaur into a trainer battle, a share of the experience is enough; lead with somebody lower."
+  ],
+  "boss_levels": [
+    {
+      "boss": "Brock",
+      "team": [
+        [
+          "Bulbasaur",
+          10
+        ],
+        [
+          "Goldeen",
+          1
+        ],
+        [
+          "Sandshrew",
+          3
+        ],
+        [
+          "Sableye",
+          2
+        ],
+        [
+          "Wingull",
+          9
+        ],
+        [
+          "Cubone",
+          2
+        ]
+      ],
+      "best": 10,
+      "at": 1798567364.7570176,
+      "lost": 1
+    },
+    {
+      "boss": "Misty",
+      "team": [
+        [
+          "Ivysaur",
+          21
+        ],
+        [
+          "Goldeen",
+          1
+        ],
+        [
+          "Sandshrew",
+          3
+        ],
+        [
+          "Sableye",
+          5
+        ],
+        [
+          "Wingull",
+          17
+        ],
+        [
+          "Cubone",
+          2
+        ]
+      ],
+      "best": 21,
+      "at": 1798572544.455243,
+      "lost": 1
+    },
+    {
+      "boss": "Lt. Surge",
+      "team": [
+        [
+          "Ivysaur",
+          24
+        ],
+        [
+          "Cubone",
+          10
+        ],
+        [
+          "Sableye",
+          24
+        ],
+        [
+          "Goldeen",
+          9
+        ],
+        [
+          "Bulbasaur",
+          7
+        ],
+        [
+          "Sandshrew",
+          6
+        ]
+      ],
+      "best": 24,
+      "at": 1798659513.701714,
+      "lost": 3
+    }
+  ],
+  "hof_before_rematch": null,
+  "league_losses": 0,
+  "league_ending": false,
+  "saved_badges": 3,
+  "saved_battles": 152,
+  "gym_losses": {
+    "6/2": 16,
+    "10/16": 135
+  },
+  "hidden_taken": [
+    "3/44/14/2"
+  ],
+  "pc_visited": [
+    "3,1",
+    "3,2",
+    "3,3",
+    "3,5",
+    "3,4",
+    "3,6",
+    "3,10"
+  ],
+  "model_milestones": [
+    "delivered_oaks_parcel",
+    "got_cut",
+    "got_fly"
+  ],
+  "partner_species": [],
+  "dex_owned": 9,
+  "achievements": 16,
+  "achievement_points": 68,
+  "ra_latched": [],
+  "shop_broke_at": null
+}

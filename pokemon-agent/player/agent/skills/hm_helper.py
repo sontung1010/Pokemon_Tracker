@@ -1,10 +1,109 @@
-"""hm_helper: bring one boxed Pokémon along to carry the HM moves the main team must not learn, and send it home again."""
+"""hm_helper: bring one boxed Pokémon along to carry the HM moves the main team must not learn, and send it home again.
+
+The main six are together as much as possible (the player, 2026-12-31): a trip that needs Cut or Strength fetches the helper first (_fetch_for_trip), and the next Pokémon Center after the work is
+done takes it back (cap_bench._team_at_pc). journal: helper_for = {"move", "visits"}, what it was fetched for and has not done yet."""
+from agent.skills.base import log_once
+from game.state import GameContext
 from knowledge import house_rules, hm_policy
+
+WAITS_VISITS = 3                # Pokémon Centers a helper may pass without having used the move it was fetched for: then it was not needed after all
 
 
 class HMHelperMixin:
     def _boxed_helper(self, move: str):
-        return hm_policy.best_helper(self.reader.read_boxes(), move)
+        main = set(self.ltm.data.get("main_team") or [])                    # one of the six may wait in the PC too: it is no helper
+        return hm_policy.best_helper([m for m in self.reader.read_boxes() if m["personality"] not in main], move)
+
+    def _helper_ready(self, move: str) -> bool:
+        """Could a helper from the PC do `move` right away: it knows it, or we have the HM and it can learn it?"""
+        if not house_rules.swaps_locked():
+            return False
+        try:
+            from knowledge.tmhm import resolve_tmhm
+            pick = self._boxed_helper(move)
+            return pick is not None and (move in (pick.get("move_names") or []) or resolve_tmhm(move) in dict(self.reader.read_tmhm_pocket()))
+        except Exception:
+            log_once("hm_helper.ready", "hm_helper: could not tell whether a helper waits in the PC (taken as no)")
+            return False
+
+    def _cut_at_hand(self) -> bool:
+        """Can the team get through a Cut tree, with a helper fetched from the PC if need be?"""
+        return self._knows_cut() or self._helper_ready("Cut")
+
+    def _hm_for_trip(self, destination: str) -> tuple:
+        """(the HM move the way to `destination` needs that nobody in the party knows and a helper in the PC does, the Pokémon Center nearest to where it is needed), or ("", None)."""
+        from knowledge.map_graph import nearest_of_kind, node_for, route_to
+        if not house_rules.swaps_locked() or self.reader.detect_context() != GameContext.OVERWORLD:
+            return "", None
+        try:
+            target = self._resolve_destination(destination)[0]
+            if target is None:
+                return "", None
+            here = node_for(*tuple(self.reader.read_current_map()), *self.reader.read_player_pos())
+            from knowledge.gates import HM_BADGE, unmet_gates
+            badges = self.reader.read_badges()[1]
+
+            def fetchable(req) -> bool:
+                return req.kind == "hm" and req.value in hm_policy.HELPER_ONLY + hm_policy.LAST_RESORT and req.value in HM_BADGE \
+                    and bool(badges >> HM_BADGE[req.value][1] & 1) and self._helper_ready(req.value)
+
+            # Exact routes only (coarse=False): the region-blind fallback of route_to does not see the tree and calls the shut road a way round.
+            shut, first = set(), None
+            for _ in range(6):
+                route = route_to(here, tuple(target), avoid_maps=self._avoid_maps, avoid_edges=shut, coarse=False)
+                if not route:
+                    break
+                lacks = unmet_gates(route, self._gate_ok)
+                if not lacks:
+                    return "", None                                                      # a way without the HM: no helper
+                if first is None and all(fetchable(req) for _i, req in lacks):
+                    i, req = lacks[0]
+                    first = (req.value, here if i == 0 else route[i - 1][2])
+                i = lacks[0][0]
+                shut.add((here if i == 0 else route[i - 1][2], route[i][0], route[i][1]))
+            if first:
+                near = nearest_of_kind(first[1], ("pokecenter",))
+                return (first[0], tuple(near[0][:2])) if near else ("", None)
+            return "", None
+        except Exception:
+            log_once("hm_helper.trip", "hm_helper: could not tell whether the trip needs an HM (walking as before)")
+            return "", None
+
+    def _fetch_for_trip(self, destination: str, mode: str, auto_trainers: bool, resume_call) -> str:
+        """Before a trip that needs a helper: fetch it, from the PC nearest to the place where it is needed, so that the six stay together until there.
+        '' = go on; else why the trip stops here (a battle on the way to the PC, or the PC did not do it)."""
+        move, center = self._hm_for_trip(destination)
+        if not move:
+            return ""
+        if tuple(self.reader.read_current_map()) != center:
+            out = self._go_to(f"map:{center[0]},{center[1]}", mode=mode, auto_trainers=auto_trainers, resume_call=resume_call)
+            if tuple(self.reader.read_current_map()) != center:
+                return out
+        out = self._hm_helper(move)
+        if self.reader.detect_context() != GameContext.IN_BATTLE and any(move in (p.move_names or []) for p in self.reader.read_party()):
+            return ""
+        return f"The way needs {move}, and the HM helper has to come from the PC first: {out} Then call {resume_call or 'the same tool'} again."
+
+    def _hm_used(self, label: str) -> None:
+        """The field move `label` worked: the helper has done what it was fetched for."""
+        if (self.ltm.data.get("helper_for") or {}).get("move") == label:
+            self.ltm.data["helper_for"] = {}
+
+    def _hm_needed(self) -> set:
+        """The HM moves a helper in the team is still needed for, seen from a Pokémon Center."""
+        need = {(self.ltm.data.get("helper_for") or {}).get("move")} - {None, ""}
+        if self._boss_place()[1] in hm_policy.CUT_GYMS and self._in_boss_town():
+            party = self.reader.read_party()
+            if not house_rules.train_first(self.ltm, party) and not house_rules.road_wait(self.ltm, party):          # the tree before his gym grows again whenever we come back
+                need.add("Cut")
+        return need - {m for p in self.reader.read_party() if not house_rules.is_helper(p) for m in (p.move_names or [])}
+
+    def _count_visit(self) -> None:
+        """A new visit to a Pokémon Center: a helper that never got to work does not stay for ever."""
+        job = self.ltm.data.get("helper_for") or {}
+        if job.get("move"):
+            job = {**job, "visits": job.get("visits", 0) + 1}
+            self.ltm.data["helper_for"] = job if job["visits"] <= WAITS_VISITS else {}
 
     def _hm_rule(self, move: str, slot: int | None, party) -> tuple[list | None, str]:
         """(party slots that may be taught the HM `move`, note). None = nobody here may: the note says what happens instead."""
@@ -38,6 +137,7 @@ class HMHelperMixin:
             return f"{move!r} is not an HM move. hm_helper(move='Cut') brings a helper, hm_helper() sends it home."
         if any(name in (p.move_names or []) for p in party):
             return f"The party can already use {name}: go on."
+        self.ltm.data["helper_for"] = {"move": name, "visits": 0}
         if iid not in dict(self.reader.read_tmhm_pocket()):
             return f"You do not have the HM for {name} yet."
         if not any(hm_policy.learns(p.species_id, name) for p in mine):
@@ -50,7 +150,8 @@ class HMHelperMixin:
                 res = self._pc_withdraw(boxed)
             else:
                 rooted = {p.personality for p, xp in zip(party, self.reader.read_party_exp()) if xp == 0}
-                out = mine[0] if mine else hm_policy.leaver(party, house_rules.training(self.ltm, party), rooted)
+                under = [p for p in party if p.level < house_rules.cap(self.ltm)[0]] if house_rules.level_rule() else party          # who is at the cap is here for the boss
+                out = mine[0] if mine else hm_policy.leaver(under or party, house_rules.training(self.ltm, under or party), rooted)
                 if out is None:
                     return "Nobody can make room yet: a Pokémon with 0 EXP becomes level 0 in the PC. Let one of the lower-priority members share in a wild battle first (switch training), then call again."
                 slot = next(i for i, p in enumerate(party) if p.personality == out.personality) + 1
@@ -63,9 +164,10 @@ class HMHelperMixin:
         if slot is None:
             return "The helper did not arrive in the party: call hm_helper again."
         taught = self._teach_move(name, str(slot + 1))
-        return f"{party[slot].species_name} is the HM helper in the last slot. {taught} It never fights. When the way is clear, hm_helper() sends it home and brings the main Pokémon back."
+        return f"{party[slot].species_name} is the HM helper in the last slot. {taught} It never fights. When the way is clear, the next Pokémon Center takes it back and the main Pokémon returns."
 
     def _helper_home(self, party, mine) -> str:
+        self.ltm.data["helper_for"] = {}
         main = set(self.ltm.data.get("main_team") or [])
         away = [m for m in self.reader.read_boxes() if m["personality"] in main]
         if house_rules.level_rule():                             # who is at the cap stays there until the boss (cap_bench)

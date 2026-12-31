@@ -47,9 +47,9 @@ def coverage(species: int) -> list:
 
 
 def best_helper(boxed, move: str):
-    """The boxed Pokémon (dicts of read_boxes) to use as the helper for `move`: the one that covers the most HM moves the main team must not learn."""
+    """The boxed Pokémon (dicts of read_boxes) to use as the helper for `move`: the one that knows it already, else the one that covers the most HM moves the main team must not learn."""
     able = [m for m in boxed if learns(m["species_id"], move)]
-    return max(able, key=lambda m: (sum(h in HELPER_ONLY + LAST_RESORT for h in coverage(m["species_id"])), -m.get("level", 0)), default=None)
+    return max(able, key=lambda m: (move in (m.get("move_names") or []), sum(h in HELPER_ONLY + LAST_RESORT for h in coverage(m["species_id"])), -m.get("level", 0)), default=None)
 
 
 def where_to_catch(move: str, limit: int = 3) -> str:

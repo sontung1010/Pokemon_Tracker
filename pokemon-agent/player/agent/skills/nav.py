@@ -1486,9 +1486,12 @@ class NavMixin:
             return self._stop("gated", wait)
         self._go_depth = depth + 1
         self._stop_reason = None
-        if depth == 0:
-            self._road_lead()
         try:
+            if depth == 0:
+                self._road_lead()
+                if stop := self._fetch_for_trip(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})"):
+                    return stop
+                self._stop_reason = None                          # the trip to the PC left its own
             flew = repelled = ""
             out = self._cross_water(destination, mode, auto_trainers, resume_call)
             if out is None:

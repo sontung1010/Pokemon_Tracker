@@ -548,6 +548,26 @@ class LeafGreenReader:
         cls = text(c.read_range(Addr.TRAINER_CLASS_NAMES + 13 * raw[1], 13))
         return tid, cls, text(raw[4:16])
 
+    def read_trainer_team(self, tid: int) -> tuple:
+        """((species, level, moves), …) of trainer `tid`, from the ROM's trainer table; () when it can not be read. Without moves of their own they know the last four they learn by their level."""
+        from knowledge.data.levelup_learnsets import LEVEL_UP
+        if not 0 < tid < Addr.TRAINER_COUNT:
+            return ()
+        raw = self.client.read_range(Addr.TRAINERS_TABLE + 40 * tid, 40)
+        flags, size, at = raw[0], raw[32], int.from_bytes(raw[36:40], "little")
+        if not 0 < size <= 6 or not 0x08000000 <= at < 0x0A000000:
+            return ()
+        team, step = [], 16 if flags & 1 else 8
+        for k in range(size):
+            o = self.client.read_range(at + k * step, step)
+            level, species = o[2] | o[3] << 8, o[4] | o[5] << 8
+            first = 8 if flags & 2 else 6
+            moves = [o[first + 2 * j] | o[first + 2 * j + 1] << 8 for j in range(4)] if flags & 1 else list(dict.fromkeys(m for lv, m in LEVEL_UP.get(species, ()) if lv <= level))[-4:]
+            if species not in SPECIES_NAMES or not 0 < level <= 100:
+                return ()
+            team.append((species, level, tuple(MOVE_NAMES[m] for m in moves if m in MOVE_NAMES and m)))
+        return tuple(team)
+
     def read_traits(self, mon: PokemonStatus) -> tuple[str, str]:
         """(ability, '♂' / '♀' / '') of a Pokémon, from the ROM's own species table: a randomized ROM may give a species other abilities than the original game."""
         info = self.client.read_range(Addr.SPECIES_INFO + 28 * mon.species_id, 28)

@@ -67,8 +67,8 @@ class CapBenchMixin:
         return self._pc_bench_on() and not self._gym_pupils() and self._party_needs_heal()
 
     def _way_open(self, gym) -> bool:
-        """Vermilion's and Celadon's gyms stand behind a Cut tree: without Cut in the party the boss is not next yet."""
-        return gym not in hm_policy.CUT_GYMS or self._knows_cut()
+        """Vermilion's and Celadon's gyms stand behind a Cut tree: without Cut in the party or in the PC the boss is not next yet."""
+        return gym not in hm_policy.CUT_GYMS or self._cut_at_hand()
 
     def _to_park(self) -> list:
         """Who should go into the PC now: at the cap, not needed for the boss yet, and somebody else has room to grow."""
@@ -103,10 +103,11 @@ class CapBenchMixin:
         return full if any(house_rules.is_helper(p) for p in party) else []
 
     def _strays(self, party, gym=None) -> list:
-        """Who is not of the six and has no work here: caught while there was room in the party, or an HM helper before a boss whose gym needs no Cut."""
+        """Who is not of the six and has no work here: caught while there was room in the party, or an HM helper whose work is done (before a boss: whose gym needs no Cut)."""
         others = [p for p in party if house_rules.is_helper(p)]
         if gym is None:
-            return [p for p in others if not HM_MOVE_NAMES & set(p.move_names or [])]
+            need = self._hm_needed() if others else set()
+            return [p for p in others if not need & set(p.move_names or [])]
         return [p for p in others if gym not in hm_policy.CUT_GYMS or "Cut" not in (p.move_names or [])]
 
     def _slot_of(self, mon) -> str:
@@ -120,8 +121,12 @@ class CapBenchMixin:
         """In a Pokémon Center: put the team right. A note for the model ('' = nothing to do)."""
         from knowledge.map_graph import MAP_KIND
         if not self._pc_bench_on() or self.reader.detect_context() != GameContext.OVERWORLD or MAP_KIND.get(self.reader.read_current_map()) != "pokecenter":
-            self._pc_bench_failed = self._pc_bench_failed and MAP_KIND.get(self.reader.read_current_map()) == "pokecenter"
+            inside = MAP_KIND.get(self.reader.read_current_map()) == "pokecenter"
+            self._pc_bench_failed, self._visit_counted = self._pc_bench_failed and inside, self._visit_counted and inside
             return ""
+        if not self._visit_counted:
+            self._visit_counted = True
+            self._count_visit()
         if self._pc_bench_failed:
             return ""
         if self._at_boss():
@@ -133,7 +138,8 @@ class CapBenchMixin:
             party = self.reader.read_party()
             if stray := next(iter(self._strays(party)), None):
                 out = self._pc_deposit(self._slot_of(stray), force=True)
-                note = f"{stray.species_name} is not one of the six: it went to the PC."
+                note = (f"The HM helper {stray.species_name} has done its work and went to the PC." if HM_MOVE_NAMES & set(stray.move_names or [])
+                        else f"{stray.species_name} is not one of the six: it went to the PC.")
             elif park := next(iter(self._to_park()), None):
                 out = self._pc_deposit(self._slot_of(park))
                 note = f"LEVEL CAP: {park.species_name} L{park.level} waits in the PC, where it gets no experience. It comes back by itself before {who}."

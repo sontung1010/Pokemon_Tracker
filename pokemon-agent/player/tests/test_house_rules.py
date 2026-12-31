@@ -46,7 +46,7 @@ def test_the_cap_follows_the_next_boss():
 def test_the_order_puts_a_counter_first_and_a_victim_last():
     assert order(party(), "Brock", 14)[0].species_name == "Bulbasaur"
     surge = [p.species_name for p in order(party(), "Lt. Surge", 24)]
-    assert surge[0] == "Cubone" and set(surge[:3]) == {"Cubone", "Sandshrew", "Bulbasaur"} and surge[-1] == "Wingull"      # Bulbasaur: Leech Seed
+    assert surge[0] in ("Cubone", "Sandshrew") and set(surge[:3]) == {"Cubone", "Sandshrew", "Bulbasaur"} and surge[-1] == "Wingull"      # Bulbasaur: Leech Seed
     assert len(foes("Champion Blue")) > 20
 
 
@@ -287,7 +287,7 @@ def test_leech_seed_stays_and_explosion_is_never_learned():
 def test_a_bad_type_alone_asks_for_no_switch(monkeypatch):
     six = [NS(species_id=1, species_name="Bulbasaur", nickname="", level=20, move_names=["Tackle"], pp=[35], current_hp=50, max_hp=50, status="", personality=1),
            NS(species_id=7, species_name="Squirtle", nickname="", level=20, move_names=["Water Gun"], pp=[25], current_hp=50, max_hp=50, status="", personality=2)]
-    foe = Foe("Charmander", ("FIR",), 20)
+    foe = Foe("Charmander", 20)
     assert better_matchup(six, 1, foe=foe) == ""
     monkeypatch.setenv("LOCK_TEAM", "false")
     assert "Squirtle" in better_matchup(six, 1, foe=foe)

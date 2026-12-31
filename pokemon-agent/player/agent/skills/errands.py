@@ -164,7 +164,7 @@ class ErrandsMixin:
         if caught < AIDE_SEEN_NEEDED:
             return (f"Prof. Oak's Aide wants {AIDE_SEEN_NEEDED} Pokémon species CAUGHT (complete Pokédex data) and you have caught {caught}. Catch more, "
                     f"then call {call} again.")
-        if not self._can_use_cut():                       # the east building is behind a Cut tree: a watched run called quest('flash') eight times and re-learned the chain each time
+        if not (self._can_use_cut() or self._helper_ready("Cut")):                       # the east building is behind a Cut tree: a watched run called quest('flash') eight times and re-learned the chain each time
             from knowledge import story_beats as sb
             first = sb.first_open("flash", self._story())
             hop = f" Do {first.title} first: quest('{first.driver or first.key}')." if first and first.key != "flash" else " teach_move('Cut') to a Pokémon (needs the Cascade Badge), then call quest('flash') again."
@@ -180,7 +180,7 @@ class ErrandsMixin:
             return "You already have HM02 Fly — teach_move('Fly') to a Pokémon, then fly_to(<town>) (needs the Thunder Badge) goes to any town you have visited."
         if self.reader.detect_context() == GameContext.IN_BATTLE:
             return "You're in a battle — finish it first."
-        if not self._can_use_cut():
+        if not (self._can_use_cut() or self._helper_ready("Cut")):
             return ("The Fly house is on Route 16's west end: from Celadon's exit you cut the tree at (41,11), take the upper gatehouse and walk west. That needs a "
                     "Pokémon that knows Cut (and the Cascade Badge): quest('cut').")
         if (msg := self._gift_errand(call, "Route 16 House", ROUTE16_HOUSE, FLY_WOMAN_SPOTS, FLAG_GOT_HM02, "the woman at (4,2)", auto_trainers)):
@@ -276,6 +276,8 @@ class ErrandsMixin:
         if tuple(self.reader.read_current_map()) != PEWTER_MUSEUM_1F:
             if (msg := self._go_to_map_tuple((3, 2), "map:3,2", call)):
                 return msg
+            if not self._party_knows(15) and self._helper_ready("Cut"):
+                return f"The Pewter Museum's second door is behind a Cut tree. {self._hm_helper('Cut')} Then call {call} again."
             if not self._party_knows(15):                           # HM01 Cut: a tree stands in front of that door
                 return "The Pewter Museum's second door (the one that leads to the Old Amber scientist) is behind a Cut tree: quest('cut') first, then call quest('old_amber')."
             self._walk_to(25, 4)                                   # the second museum door (walk_to cuts the tree on the way)

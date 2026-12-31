@@ -137,3 +137,81 @@ def test_low_hp_advice_while_trapped_offers_no_switch_and_no_flee():
     tip = low_hp_advice([weak, ok], 14, foe, heals=[("Super Potion", 50)], wild=True, trapped=True)
     assert "switch_pokemon" not in tip and "flee_battle" not in tip and "use_item('Super Potion')" in tip
     assert "switch_pokemon('Sky High')" in low_hp_advice([weak, ok], 14, foe, heals=[("Super Potion", 50)], wild=True)
+
+
+# ── a locked team: hold on or switch, by the damage both ways and not by the types alone (the player, 2026-12-31) ─────────────────────────────────────────────
+
+def _fighter(name, sid, level, *moves, hp=1.0):
+    from types import SimpleNamespace as NS
+    from knowledge.training_order import _stats
+    full = _stats(sid, level)[0]
+    return NS(species_name=name, species_id=sid, nickname="", level=level, current_hp=int(full * hp), max_hp=full, move_names=list(moves), pp=[10] * len(moves), status="", stats=(), personality=sid,
+              is_egg=False)
+
+
+def _grass_foe(level=22):
+    from knowledge.matchup import Foe
+    return Foe(name="Ivysaur", level=level, hp=60, max_hp=60, moves=("Razor Leaf", "Tackle"))
+
+
+def test_who_takes_double_but_wins_first_stays():
+    from knowledge.matchup import hold_or_switch
+    party = [_fighter("Goldeen", 118, 60, "Peck"), _fighter("Wingull", 309, 40, "Wing Attack")]
+    said = hold_or_switch(party, 0, _grass_foe())
+    assert said.startswith("STAY IN (computed): Goldeen takes ×2, but Peck ×2")
+
+
+def test_who_would_lose_makes_way_for_the_one_that_wins():
+    from knowledge.matchup import hold_or_switch
+    party = [_fighter("Cubone", 104, 20, "Bone Club"), _fighter("Sandshrew", 27, 7, "Scratch"), _fighter("Wingull", 309, 40, "Wing Attack")]
+    said = hold_or_switch(party, 0, _grass_foe())
+    assert "switch_pokemon('3') = Wingull L40: Wing Attack ×2" in said and "Cubone L20 would lose" in said
+    party[2].current_hp = 5                                          # it would not even survive the free hit
+    assert hold_or_switch(party, 0, _grass_foe()) == ""
+
+
+def test_a_neutral_fight_that_is_won_needs_no_word():
+    from knowledge.matchup import hold_or_switch
+    assert hold_or_switch([_fighter("Sableye", 322, 45, "Night Shade"), _fighter("Wingull", 309, 40, "Wing Attack")], 0, _grass_foe(12)) == ""
+
+
+def test_the_helper_is_never_named_while_one_of_the_six_can_fight(monkeypatch):
+    from types import SimpleNamespace as NS
+    from game.menu import _healthy_roster
+    from knowledge import house_rules as hr
+    from knowledge.matchup import hold_or_switch, switch_options
+    party = [_fighter("Cubone", 104, 20, "Bone Club", hp=0), _fighter("Goldeen", 118, 30, "Peck"), _fighter("Sandshrew", 27, 7, "Scratch"), _fighter("Bulbasaur", 1, 50, "Cut")]
+    monkeypatch.setattr(hr, "_main", {104, 118, 27})
+    reader = NS(read_party=lambda: party, read_enemy_lead=lambda: NS(species_name="Ivysaur", species_id=2, level=22, current_hp=36, max_hp=61),
+                read_foe_battler=lambda: {"moves": ("Razor Leaf", "Tackle"), "speed": 0, "attack": 0, "sp_attack": 0, "ability": 0})
+    text = _healthy_roster(reader)
+    assert "Bulbasaur" not in text and "Goldeen" in text and "BEST AGAINST" in text
+    assert "Bulbasaur" not in switch_options(party, 104, 0) and "Bulbasaur" not in hold_or_switch(party, 2, _grass_foe())
+    for p in party[:3]:
+        p.current_hp = 0
+    assert "4:Bulbasaur" in _healthy_roster(reader) and "4:Bulbasaur" in switch_options(party, 104, 0)          # nobody else is left
+
+
+# ── who starts against a trainer of a gym ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_the_best_against_the_trainers_own_team_starts():
+    from knowledge.training_order import lead_against
+    team = ((43, 22, ("Absorb", "Acid")), (2, 22, ("Razor Leaf", "Tackle")))
+    party = [_fighter("Cubone", 104, 24, "Bone Club"), _fighter("Sandshrew", 27, 7, "Scratch"), _fighter("Wingull", 309, 26, "Wing Attack")]
+    assert lead_against(party, team).species_name == "Wingull"
+    party[2].current_hp = 1
+    assert lead_against(party, team).species_name == "Cubone"
+    assert lead_against([], team) is None and lead_against(party, ()) is None
+
+
+def test_of_two_about_as_good_the_one_to_be_trained_starts():
+    from knowledge.training_order import lead_against
+    a, b = _fighter("Wingull", 309, 40, "Wing Attack"), _fighter("Sableye", 322, 45, "Night Shade")
+    team = ((43, 12, ("Absorb",)),)
+    assert lead_against([b, a], team, ranked=[a, b]) is a and lead_against([b, a], team, ranked=[b, a]) is b
+
+
+def test_a_fixed_damage_is_its_own_number():
+    from knowledge.training_order import _stats, hits
+    assert hits(322, {"Night Shade"}, 28, 44, 22, ("Acid",))[0] == 28 / _stats(44, 22)[0]
+    assert hits(322, {"Night Shade"}, 28, 19, 22, ("Tackle",))[0] == 0                # Rattata, a Normal type

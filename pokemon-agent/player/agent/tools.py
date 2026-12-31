@@ -243,7 +243,7 @@ TOOLS = [
     }},
     {"type": "function", "function": {
         "name": "hm_helper",
-        "description": "move='Cut' fetches a boxed Pokémon that can learn an HM the main team must not, and teaches it. No move: it goes home and the main Pokémon returns (do that before every boss).",
+        "description": "move='Cut' fetches a boxed Pokémon that can learn an HM the main team must not, and teaches it. No move: it goes home and the main Pokémon returns. go_to does both by itself when a way needs it.",
         "parameters": {"type": "object", "properties": {
             "move": {"type": "string"}}},
     }},

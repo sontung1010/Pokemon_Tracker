@@ -252,7 +252,7 @@ def _training_line(ltm, party) -> str:
     if not now:
         return line + " All are at the cap: go and fight."
     if no_pacing():
-        return line + (f" To train: reorder_party(first='{now.species_name}'), then travel on and fight what you meet. Too weak to win: switch on turn 1, both gain.")
+        return line + (f" {now.species_name} is put in the lead by itself: travel on and fight what you meet. Too weak to win: switch on turn 1, both gain.")
     return line + f" To train: grind(pokemon='{now.species_name}', level={min(top - 1, now.level + 4)})."
 
 
@@ -295,7 +295,7 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
     if boost:
         now.append(boost)
     if swaps_locked() and (mates := [p.species_name for p in party if is_helper(p)]):
-        now.append(f"- HM HELPER in the team: {', '.join(mates)}. It never fights. One of the main six waits in the PC: hm_helper() swaps them back as soon as the HM is not needed, and before every boss.")
+        now.append(f"- HM HELPER in the team: {', '.join(mates)}. It never fights. The code sends it home at the next Pokémon Center after its work, and fetches it when the way needs an HM. You need not call hm_helper().")
     if _wanted:
         now.append(f"- HM HELPER WANTED for {_wanted}: when you meet a wild Pokémon that the game says is worth a ball for it, catch it.")
     if no_battle_items():

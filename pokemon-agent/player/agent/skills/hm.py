@@ -115,7 +115,10 @@ class HMMixin:
                 return self._surf()
             finally:
                 self._surf_active = False
-        return self._use_on_object(label)
+        out = self._use_on_object(label)
+        if out.startswith("Used"):
+            self._hm_used(label)
+        return out
 
     def _waterfall(self) -> str:
         """Climb the waterfall straight ahead of a surfing player (the game only offers it facing north): face it, press A, answer YES."""

@@ -64,7 +64,7 @@ class QuestMixin:
         """{beat key: bool} for the beats whose script has a stricter notion of done than the game's flag (Cut TAUGHT, Surf TAUGHT, out of
         the hideout) — they override the flag in the story chain."""
         from agent.skills.hideout import HIDEOUT_MAPS
-        out = {"ss_ticket": self._has_ss_ticket(), "cut": self._knows_cut(), "coin_case": bool(self.reader.read_flag(FLAG_GOT_COIN_CASE)),
+        out = {"ss_ticket": self._has_ss_ticket(), "cut": self._cut_at_hand(), "coin_case": bool(self.reader.read_flag(FLAG_GOT_COIN_CASE)),
                "surf": self._knows_move(SURF_MOVE_ID) or bool(self.reader.read_flag(FLAG_GOT_HM03)),
                "strength": self._knows_move(STRENGTH_MOVE_ID) or bool(self.reader.read_flag(FLAG_GOT_HM04)),
                "tea": self._has_tea()}

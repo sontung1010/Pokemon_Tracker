@@ -93,6 +93,8 @@ class SkillState:
     _training_swapped = False    # the ace is benched behind a lagging lead until the session ends (see _grind_finish)
     _cap_safe = lazy(dict)       # {state file: the journal at that moment} for the level cap (agent/skills/cap_watch.py)
     _leader_ready = False        # the gym quest has just put the team right (whole and healed) for the Leader
+    _visit_counted = False       # this visit to a Pokémon Center was counted for the HM helper (agent/skills/hm_helper.py)
+    _lead_choice = 0             # who the model put in front by itself (personality): it leads until the next heal (agent/skills/cap_watch.py)
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
     _cap_searched = False        # earlier runs were looked through for a moment with nobody over the cap
     _cap_reloads = 0             # battles taken back because somebody went over the cap

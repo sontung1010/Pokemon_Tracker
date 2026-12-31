@@ -41,7 +41,7 @@
 >
 > Gen 3 decides physical or special by **type**, so Surf, Waterfall and Dive are all special: the main team only needs Surf, the strongest of the three.
 
-- HM MOVES: a main Pokémon may learn only Surf or Fly, and only if it fits its stats. All other HM moves go to one HM helper from the PC: teach_move('Cut') or hm_helper(move='Cut') brings it. The helper never fights. Call hm_helper() to send it home as soon as the way is clear, always before a gym leader, the Elite Four or the Champion.
+- HM MOVES: a main Pokémon may learn only Surf or Fly, and only if it fits its stats. All other HM moves go to one HM helper from the PC: teach_move('Cut') or hm_helper(move='Cut') brings it. The helper never fights. It is in the team only while it is needed: go_to fetches it by itself at the Pokémon Center nearest to the obstacle, and the next Pokémon Center sends it home, so the main six stay together as long as possible. Always send it home before the Elite Four or the Champion.
 
 ## In battle `CODE`
 
@@ -69,7 +69,7 @@
 
 - TRAINING is your choice: levels need not be even. Default plan: before each gym take the TRAINING ORDER below (best against that gym first). Train number 1; when it is near the cap, go on with the next.
 
-> The code works out the order: who can beat the boss's whole team alone at the lowest level trains first. Before the first battle it is a suggestion; after a loss the code puts that Pokémon in the lead by itself.
+> The code works out the order: who can beat the boss's whole team alone at the lowest level trains first. The code puts the first in the order in the lead by itself, before every trip and not only after a loss. Before each trainer in a gym it leads with the one that fits that trainer's team best. Another lead you choose with reorder_party stays until the next heal.
 > `grind()` is shut for good, also after a loss.
 
 - TRAIN ON THE WAY: go where the story leads and fight every wild Pokémon that turns up. Never walk up and down in the grass to look for one.

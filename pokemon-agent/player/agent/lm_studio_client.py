@@ -761,7 +761,12 @@ class AgentClient(SkillBase, SkillState, SweepMixin, HMHelperMixin, CapWatchMixi
                 return self._hm_helper(str(args.get("move", "") or ""))
             case "reorder_party":
                 second = str(args.get("second", "") or "")
-                return (self._reorder_party(str(args["first"]), second) if second else self._set_lead(str(args["first"])))
+                before = [p.personality for p in self.reader.read_party()]
+                out = self._reorder_party(str(args["first"]), second) if second else self._set_lead(str(args["first"]))
+                now = [p.personality for p in self.reader.read_party()]
+                if now and (now[:1] != before[:1] or "already your lead" in out):          # the model's own choice: the training order does not undo it
+                    self._lead_choice = now[0]
+                return out
             case "teach_move":
                 return self._teach_move(str(args["tm"]), str(args.get("pokemon", "") or ""),
                                         str(args.get("forget", "") or ""), bool(args.get("confirm", False)))
