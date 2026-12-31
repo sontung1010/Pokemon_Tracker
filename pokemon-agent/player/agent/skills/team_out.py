@@ -1,10 +1,11 @@
 """Only the player's six ever fight, and when all of them in the party are down the battle is over (the player, 2026-12-31), also while an HM helper or a fresh catch still stands: the game goes
 back to the last kept moment. What the loss taught stays in the journal (CARRIED), so the team trains, heals or leads differently instead of walking into the same fight again.
 
-The kept moments, in the order they are used when the same foe beats the team again and again:
+The kept moments, in the order they are used:
+  team_center.ss1  the last one inside a Pokémon Center with a healthy team, as after a whiteout (the player, 2027-01-01; agent/skills/center_stop.py stops at every Center on the way)
+Without one since the last badge, and one step further each time the same foe beats the team again:
   cap_safe.ss1     the last one on the field (agent/skills/cap_watch.py), if the team was fit there
-  team_ready.ss1   the last one with the whole main team healthy
-  team_center.ss1  the last one like that inside a Pokémon Center: from there every way is open"""
+  team_ready.ss1   the last one with the whole main team healthy"""
 import copy
 import shutil
 from pathlib import Path
@@ -70,9 +71,12 @@ class TeamOutMixin:
         return f"wild:{tuple(s.get('map') or here)}", 0, f"a wild {name}"
 
     def _moments(self, safe: Path, times: int) -> list:
-        """The kept moments to try, the nearest first; after `times` losses in a row to the same foe the first ones are left out. Never one from before the last badge."""
+        """The kept moments to try: the last Pokémon Center first. Without one the nearest first, and after `times` losses in a row to the same foe the first ones are left out. Never one from
+        before the last badge."""
         badges = self.ltm.data.get("gyms_beaten")
         kept = [p for p in (safe, safe.with_name(READY), safe.with_name(CENTER)) if p in self._cap_safe and (p == safe or self._cap_safe[p].get("gyms_beaten") == badges)]
+        if kept and kept[-1].name == CENTER:
+            return kept[::-1]
         first = min(times - 1, len(kept) - 1)
         return kept[max(first, 0):] + [p for p in kept[:max(first, 0)][::-1]]
 

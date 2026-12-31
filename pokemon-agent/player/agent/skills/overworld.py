@@ -368,22 +368,6 @@ class OverworldMixin:
         return (f"The Elite Four's rooms are sealed — there is no Pokémon Center to leave for, and nothing more in the Bag is worth using now ({left}). "
                 "Press on with quest('elite_four'): win outright, or if the whole team faints the whiteout returns you to the Plateau's Center fully healed (the League resets).")
 
-    def _heal_while_here(self) -> None:
-        """Nobody leaves a Pokémon Center hurt, not even by 1 HP (the player, 2027-01-01): the nurse is free and a few steps away. The trips to the PC (an HM helper, a catch, who was at the
-        level cap) walked out again with a fainted lead. Called before every decision and before every way out; does nothing outside a Center, and asks the nurse once per visit when she fails."""
-        from game.state import GameContext
-        from knowledge.map_graph import MAP_KIND
-        try:
-            if MAP_KIND.get(tuple(self.reader.read_current_map())) != "pokecenter":
-                self._nurse_failed = False
-                return
-            if self._nurse_failed or self.reader.detect_context() != GameContext.OVERWORLD or not self._party_needs_heal():
-                return
-        except Exception:
-            log_once("overworld.heal_while_here", "overworld: could not tell whether somebody is hurt in the Pokémon Center (walking on)")
-            return
-        self._nurse_failed = not self._heal(tidy=False).startswith("Healed")
-
     def _heal(self, force: bool = False, tidy: bool = True) -> str:
         """Heal the whole party at a Pokémon Center. Travels to the nearest one if
         not already inside, walks to Nurse Joy, and advances the heal dialogue

@@ -50,6 +50,7 @@
 
 - BATTLE: never use an item in battle (only exception: a Poké Ball at a new, shiny or legendary wild Pokémon). Win with moves, type match-ups and switches. Heal BEFORE the fight.
 - HEAL: nobody leaves a Pokémon Center hurt. Once inside, for whatever reason, heal first, even if only 1 HP is missing.
+- CHECKPOINTS: every trip stops at each Pokémon Center on its way, also with a healthy team: it heals and leaves a checkpoint there. After a lost battle the game goes back to it.
 - MOVES: prefer the strongest super effective move, but read the fight first. Status and draining moves may win it. Never use Self-Destruct or Explosion.
 - SET MODE: after a foe faints you get no free switch. Choose the lead for the foe's whole team, and switch only when it is worth a free hit.
 
@@ -72,8 +73,8 @@
 
 > `CODE` After a loss to a gym leader, a rival or Giovanni the team trains until any one of the six has gained a level. Then it tries again, and so on until it wins. The number of losses does not matter; the only limit is the level cap.
 
-> `CODE` When all of the six in the party have fainted, the battle is lost, also while an HM helper or a catch still stands: the game goes back to the last checkpoint. The same foe again:
-> one checkpoint further back each time, at last to the last Pokémon Center.
+> `CODE` When all of the six in the party have fainted, the battle is lost, also while an HM helper or a catch still stands: the game goes back to the last checkpoint, the one from the last
+> Pokémon Center.
 
 - AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train in the TRAINING ORDER until anybody has gained one level, then try the boss again. Lost again: train again, one more level, and so on until you win. Change the plan each time too (lead, moves, TMs, held items).
 

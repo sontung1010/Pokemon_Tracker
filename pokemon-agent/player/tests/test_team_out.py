@@ -114,10 +114,26 @@ def test_what_the_loss_taught_survives_the_way_back(tmp_path):
     assert d["boss_losses"] == {"Lt. Surge": 1} and d["battles_lost"] == 3 and d["stage"] == "" and d["stage_need"] == {"tower": levels + 1}
 
 
-def test_the_same_foe_again_goes_back_further(tmp_path):
+def test_a_lost_battle_goes_back_to_the_last_pokemon_center(tmp_path):
     g = Game(tmp_path)
     g.where = FAR_CENTER
     g._cap_watch()                                                   # healthy in a Center
+    g.where = ROAD
+    g._cap_watch()                                                   # healthy on the road, later
+    for _ in range(2):
+        g.fight(400)
+        g.down()
+        assert "in a Pokémon Center" in g._cap_watch() and g.where == FAR_CENTER
+    g.where = ROAD
+    g.ltm.data["gyms_beaten"] = [*g.ltm.data["gyms_beaten"], "Lt. Surge"]
+    g._cap_watch()
+    g.fight(400)
+    g.down()
+    assert g._cap_watch() and g.where == ROAD                         # a badge is never taken back
+
+
+def test_the_same_foe_again_goes_back_further_without_a_center(tmp_path):
+    g = Game(tmp_path)
     g.where = (3, 24)
     g._cap_watch()                                                   # healthy on the road
     for p in g.party:
@@ -130,7 +146,7 @@ def test_the_same_foe_again_goes_back_further(tmp_path):
         g.down()
         assert g._cap_watch().startswith("TEAM OUT")
         seen.append(g.where)
-    assert seen == [ROAD, (3, 24), FAR_CENTER, FAR_CENTER] and "4 times in a row" in g.ltm.data["out_note"]
+    assert seen == [ROAD, (3, 24), (3, 24), (3, 24)] and "4 times in a row" in g.ltm.data["out_note"]
 
 
 def test_a_worn_out_team_is_not_put_back_in_front_of_the_foe(tmp_path):

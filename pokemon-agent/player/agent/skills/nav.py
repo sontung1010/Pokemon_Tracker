@@ -1701,6 +1701,7 @@ class NavMixin:
             if not out.startswith("Arrived"):
                 return out                       # the nested trip already recorded its reason
 
+        self._stop_by_center(target_map, stop_at_maps)
         cleared = False
         missed: set = set()                     # (from, to) crossings of this trip that landed in the wrong part of a split map
         for _hop in range(self._HOP_BUDGET):   # higher budget: auto-fled battles each cost a hop
@@ -1811,6 +1812,7 @@ class NavMixin:
             after = self.reader.read_current_map()
             if after != before:
                 fails.pop((cur_node, kind_step, arg), None)   # this edge works (again)
+                self._stop_by_center(target_map, stop_at_maps)
                 self._maybe_visit_new_town(after, destination)
             if after == before:
                 # Map didn't change — but in a big maze/dungeon one walk_to hop only

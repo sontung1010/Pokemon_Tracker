@@ -1,4 +1,4 @@
-"""Nobody leaves a Pokémon Center hurt, not even by 1 HP (the player's rule, 2027-01-01)."""
+"""Nobody leaves a Pokémon Center hurt, not even by 1 HP (the player's rule, 2027-01-01), and every trip stops at the Centers on its way."""
 from types import SimpleNamespace as NS
 
 import pytest
@@ -86,6 +86,76 @@ def test_the_stop_at_the_pc_for_an_hm_helper_heals_too():
     c._fetch_for_trip = fetch
     c._go_to("Celadon City")
     assert c.log == ["strays", "lead", "heal", "walk"]
+
+
+# ── a stop at every Center on the way ──────────────────────────────────────────
+LAVENDER, LAVENDER_CENTER, ROUTE_8, CELADON = (3, 4), (8, 0), (3, 26), (3, 6)
+
+
+def walker(monkeypatch, *party, where=LAVENDER, reach=True):
+    for k in ("LOCK_TEAM", "LEVEL_CAP"):
+        monkeypatch.setenv(k, "true")
+    c = client(*party, where=where)
+    c.exp, c.kept, c.went = [100], [], []
+    vars(c.reader).update(read_player_pos=lambda: (6, 7), read_party_exp=lambda: c.exp, read_badges=lambda: (3, 7), read_key_items=lambda: [1, 2])
+    c.ltm = NS(data={}, save=lambda: None)
+    c._undo = lambda: False
+    c._cap_watch = lambda: c.kept.append(c.where) or ""
+
+    def go(dest, mode="yield", **_kw):
+        c.went.append(dest)
+        c._trip = None
+        if reach:
+            c.where = LAVENDER_CENTER
+        return "Arrived"
+    c._go_to = go
+    return c
+
+
+def test_a_healthy_team_stops_too_and_leaves_a_checkpoint(monkeypatch):
+    c = walker(monkeypatch, mon())
+    c._trip = {"dest": "Celadon City"}
+    c._stop_by_center(CELADON)
+    assert c.went == ["map:8,0"] and c.kept == [LAVENDER_CENTER] and c.asked == [] and c._trip == {"dest": "Celadon City"} and c.ltm.data["pc_visited"] == ["3,4"]
+    c.where = LAVENDER
+    c._stop_by_center(CELADON)
+    assert len(c.went) == 1                   # nothing gained since: walk on
+    c.exp = [130]
+    c._stop_by_center(CELADON)
+    assert len(c.went) == 2 and len(c.kept) == 2
+
+
+def test_a_hurt_team_stops_again(monkeypatch):
+    c = walker(monkeypatch, mon())
+    c._stop_by_center(CELADON)
+    c.where, c.party = LAVENDER, [mon(19)]
+    c._stop_by_center(CELADON)
+    assert len(c.went) == 2 and c.asked == [False]
+
+
+def test_no_stop_where_there_is_no_center_or_the_trip_goes_to_one(monkeypatch):
+    c = walker(monkeypatch, mon(1), where=ROUTE_8)
+    c._stop_by_center(CELADON)
+    c.where = LAVENDER
+    c._stop_by_center((10, 12))               # Celadon's Center
+    c._stop_by_center(CELADON, stop_at_maps=((1, 1),))
+    c._in_town_visit = True
+    c._stop_by_center(CELADON)
+    assert c.went == []
+
+
+def test_a_center_out_of_reach_is_tried_once(monkeypatch):
+    c = walker(monkeypatch, mon(5), reach=False)
+    c._stop_by_center(CELADON)
+    c._stop_by_center(CELADON)
+    assert len(c.went) == 1 and c.kept == []
+
+
+def test_no_checkpoint_of_a_game_that_is_about_to_be_taken_back(monkeypatch):
+    c = walker(monkeypatch, mon())
+    c._undo = lambda: True
+    c._stop_by_center(CELADON)
+    assert c.kept == [] and "center_stop" not in c.ltm.data
 
 
 def test_heal_takes_a_status_at_full_hp():
