@@ -336,7 +336,7 @@ function hpText(p) {
   return `<span>HP <b>${p.hp}/${p.max}</b>${status}</span>`;
 }
 
-/** HP, ability, nature, item and types; a value the game does not report (yet) is left out. */
+/** HP, ability, nature and item; a value the game does not report (yet) is left out. */
 function traits(p) {
   const trait = ([label, value]) => (value ? `<span>${label} <b>${esc(value)}</b></span>` : '');
   const about = [
@@ -345,7 +345,7 @@ function traits(p) {
     ['IVs', p.ivs?.reduce((sum, iv) => sum + iv, 0)],
     ['Item', p.item || 'none'],
   ];
-  return `<div class="about">${hpText(p)}${about.map(trait).join('')}<span class="types">${typeTags(p)}</span></div>`;
+  return `<div class="about">${hpText(p)}${about.map(trait).join('')}</div>`;
 }
 
 const STATS = [
@@ -380,7 +380,7 @@ function memberCard(p) {
   const order = place ? `<span class="pr" title="Training priority for the next boss">#${place}</span>` : '';
   const level = `<em class="${full ? 'full' : ''}">Lv ${p.level}${full ? ' cap' : ''}</em>`;
   return `<div class="mon box ${state.active === p.id ? 'act' : ''} ${p.hp ? '' : 'out'}" style="--type:${color(p.types?.[0])}">
-    <div class="top"><img src="${sprite(p)}" alt=""><b>${esc(p.name)}</b>${genderSign(p)}${order}${level}</div>${hpBar(p)}<div class="xp" title="Experience to the next level"><i style="width:${100 * p.exp}%"></i></div>
+    <div class="top"><img src="${sprite(p)}" alt=""><b>${esc(p.name)}</b>${genderSign(p)}${order}<span class="types">${typeTags(p)}</span>${level}</div>${hpBar(p)}<div class="xp" title="Experience to the next level"><i style="width:${100 * p.exp}%"></i></div>
     ${traits(p)}${statRow(p)}<div class="mv">${p.moves.map(moveRow).join('')}</div></div>`;
 }
 
