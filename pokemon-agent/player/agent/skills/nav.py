@@ -337,6 +337,7 @@ class NavMixin:
         from game.state import GameContext
         if self.reader.detect_context() == GameContext.IN_BATTLE:
             return "You're in a battle, so you can't walk: use_move / switch_pokemon / catch / flee_battle first, then walk_to again."
+        self._heal_while_here()
         self.tilemap.refresh()              # the cache only follows map changes between agent steps; a tool called right after another that left a building has the old size
         w, h = getattr(self.tilemap, "_width", None), getattr(self.tilemap, "_height", None)
         if w and h and not (0 <= tx < w and 0 <= ty < h):
@@ -1415,6 +1416,7 @@ class NavMixin:
                 city = next((g["city"] for g in GYMS if g["leader"] not in beaten), "Pokemon Center")
                 return f"No trip in progress, and the `destination` argument was empty. Call the go_to tool again with `destination` set to a place: {city} is next."
             destination = trip["dest"]
+        self._heal_while_here()
         dest = str(destination).lower()
         exempt = any(k in dest for k in ("pokemon center", "poke center", "pokecenter", "mart"))
         needs = self._readiness()
@@ -1497,11 +1499,13 @@ class NavMixin:
                     return self._stop("gated", stop)
                 if stop := self._drop_strays(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})"):
                     return stop
+                self._heal_while_here()                           # before the lead is chosen: a fainted one can not lead
                 if not chosen:
                     self._road_lead()
                 if stop := self._fetch_for_trip(destination, mode, auto_trainers, resume_call or f"go_to({shown!r})"):
                     return stop
                 self._stop_reason = None                          # the trip to the PC left its own
+            self._heal_while_here()
             flew = repelled = ""
             out = self._cross_water(destination, mode, auto_trainers, resume_call)
             if out is None:

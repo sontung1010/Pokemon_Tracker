@@ -95,6 +95,7 @@ class SkillState:
     _leader_ready = False        # the gym quest has just put the team right (whole and healed) for the Leader
     _visit_counted = False       # this visit to a Pokémon Center was counted for the HM helper (agent/skills/hm_helper.py)
     _lead_choice = 0             # who the model put in front by itself (personality): it leads until the next heal (agent/skills/cap_watch.py)
+    _nurse_failed = False       # the nurse did not heal the party on this visit to the Center: do not ask again before the next one (overworld._heal_while_here)
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
     _hunt_shut = lazy(set)       # maps where quest('hunt new') found no way to look
     _strays_kept = lazy(set)     # who could not be taken to the PC (personality): not tried again on every trip

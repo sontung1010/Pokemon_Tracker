@@ -898,6 +898,13 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
                 except Exception:
                     log_once("main.exp_share", "main: the Exp. Share upkeep failed (continuing without it)")
 
+            if state.context == GameContext.OVERWORLD and not in_battle:
+                try:
+                    client._heal_while_here()                # in a Pokémon Center with somebody hurt: the nurse first
+                    state.party = reader.read_party()
+                except Exception:
+                    log_once("main.heal_while_here", "main: could not heal in the Pokémon Center (continuing without it)")
+
             if house_rules.level_rule():                     # the level cap (agent/skills/cap_watch.py)
                 if undone := client._cap_watch():
                     events.emit("note", undone)
