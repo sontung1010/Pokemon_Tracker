@@ -136,13 +136,10 @@ def _lead_line(t: Tick) -> list[str]:
 
 
 def _story_status_for(t: Tick) -> dict:
-    """The story chain's state from the live game (flags / key items / badges / milestones). Cut / Surf count as done only once TAUGHT."""
+    """The story chain's state from the live game (flags / key items / badges / milestones)."""
+    from agent.next_step import hm_done
     from agent.story import story_status
-    r, party = t.reader, t.state.party
-    moves = {m for p in party for m in (p.move_ids or [])}
-    flag = r.read_flag
-    overrides = {"cut": 15 in moves, "surf": 57 in moves or bool(flag(0x239)), "strength": 70 in moves or bool(flag(0x23A))}
-    return story_status(r, t.ltm, overrides)
+    return story_status(t.reader, t.ltm, hm_done(t.reader, t.ltm, t.state.party))
 
 
 def _sweep_line(t: Tick) -> list[str]:

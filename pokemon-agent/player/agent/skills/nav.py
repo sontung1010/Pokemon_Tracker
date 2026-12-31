@@ -1428,6 +1428,8 @@ class NavMixin:
                 and blocking(needs)):
             return ("Not travelling yet — sort this out first:\n" + "\n".join("⛔ " + n.text for n in blocking(needs))
                     + "\nThen go_to again (or pass force=true to go anyway).")
+        if not force and not exempt and (why := self._off_the_way(destination)):
+            return why
         self._repel_trip = True                 # only the model's own trips: hunts, grinds and quests travel through _go_to and want their encounters
         try:
             out = self._go_to(destination, mode="yield", auto_trainers=auto_trainers)

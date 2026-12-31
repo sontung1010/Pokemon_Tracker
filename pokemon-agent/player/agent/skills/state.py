@@ -96,6 +96,7 @@ class SkillState:
     _visit_counted = False       # this visit to a Pokémon Center was counted for the HM helper (agent/skills/hm_helper.py)
     _lead_choice = 0             # who the model put in front by itself (personality): it leads until the next heal (agent/skills/cap_watch.py)
     _nurse_failed = False       # the nurse did not heal the party on this visit to the Center: do not ask again before the next one (agent/skills/center_stop.py)
+    _way_told = lazy(set)       # (next story step, destination) the model was told once leads the wrong way (agent/skills/story_team.py)
     _center_shut = None         # what the team was when a stop at a Pokémon Center did not work: no second try before that changes
     _pc_bench_failed = False     # the PC did not do it on this visit to the Center: do not try again before the next one (agent/skills/cap_bench.py)
     _hunt_shut = lazy(set)       # maps where quest('hunt new') found no way to look

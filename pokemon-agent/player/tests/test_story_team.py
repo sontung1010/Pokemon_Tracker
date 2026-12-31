@@ -166,3 +166,47 @@ def test_a_cut_helper_in_the_pc_leaves_the_story_where_it_was(monkeypatch):
     reader = NS(read_party=lambda: [NS(move_ids=[10])], read_flag=lambda _f: False, read_boxes=lambda: [boxed], read_tmhm_pocket=lambda: [(resolve_tmhm("Cut"), 1)])
     next_step(reader, NS(data={"main_team": [1]}))
     assert seen and seen[0]["cut"] is True
+
+
+# ── a trip that leads away from the next boss ────────────────────────────────
+CERULEAN, VIRIDIAN, CELADON, ROUTE_7 = (3, 3), (3, 1), (3, 6), (3, 25)
+
+
+def walker(monkeypatch, where=CERULEAN, step="erika"):
+    p = Story()
+    p.where, p._way_told, p._avoid_maps = where, set(), ()
+    p.reader.read_player_pos = lambda: (24, 20)
+    p._resolve_destination = lambda d: ({"Viridian City": VIRIDIAN, "Celadon City": CELADON, "Route 7": ROUTE_7, "Viridian Center": (5, 4)}[d], d)
+    p._dest_name = lambda d: d
+    monkeypatch.setattr("agent.next_step.next_step", lambda *_a: step)
+    return p
+
+
+def test_a_trip_away_from_the_boss_is_asked_about_once(monkeypatch):
+    p = walker(monkeypatch)
+    out = p._off_the_way("Viridian City")
+    assert "NOT THE WAY" in out and "quest('erika')" in out
+    assert p._off_the_way("Viridian City") == ""                     # asked again: the model's choice
+    assert walker(monkeypatch)._off_the_way("Celadon City") == "" and walker(monkeypatch)._off_the_way("Route 7") == ""          # there, or nearer
+    assert walker(monkeypatch)._off_the_way("Viridian Center") == ""
+
+
+def test_no_word_about_the_way_while_the_team_trains_or_something_else_comes_first(monkeypatch):
+    p = walker(monkeypatch)
+    p.ltm.data.update(boss_losses={"Erika": 1}, gym_losses={"10/16": sum(q.level for q in p.six)})
+    assert "TRAIN FIRST" in hr.train_first(p.ltm, p.party) and p._off_the_way("Viridian City") == ""
+    p.six[5].level += 1                                              # one more level: he can be tried again
+    assert "NOT THE WAY" in p._off_the_way("Viridian City")
+    assert walker(monkeypatch, step="cut")._off_the_way("Viridian City") == ""
+
+
+def test_the_story_line_and_the_next_step_agree_about_cut(monkeypatch):
+    """With the Cut helper in the PC the observation said STORY NEXT: Cut from the S.S. Anne (gone), and the rules quest('erika')."""
+    from agent.observation import _story_status_for
+    seen = []
+    monkeypatch.setattr("agent.story.story_status", lambda _r, _l, have: seen.append(have) or {})
+    monkeypatch.setattr("agent.skills.hm_helper.helper_ready", lambda _r, _l, move: move == "Cut")
+    reader = NS(read_party=lambda: [NS(move_ids=[10])], read_flag=lambda _f: False)
+    _story_status_for(NS(reader=reader, ltm=NS(data={}), state=NS(party=reader.read_party())))
+    next_step(reader, NS(data={}))
+    assert seen[0] == seen[1] and seen[0]["cut"] is True

@@ -124,6 +124,33 @@ class StoryTeamMixin:
             log_once("story_team.step", "story_team: could not tell where this step leads (it is taken)")
             return ""
 
+    def _off_the_way(self, destination: str) -> str:
+        """The team is ready for the next gym leader, and this trip leads away from him: say so once per destination ('' = go). Asked again, the trip is made: it is the model's choice.
+        (2027-01-01: ready for Erika in Celadon, the model wandered from Cerulean to Viridian Forest on an old plan.)"""
+        from agent.next_step import next_step
+        from agent.skills.gymquest import GYMS
+        from knowledge.map_graph import MAP_KIND, node_for, route_to
+        if not self._pc_bench_on() or self.reader.detect_context() != GameContext.OVERWORLD:
+            return ""
+        try:
+            step, party = next_step(self.reader, self.ltm), self.reader.read_party()
+            town, gym, leader, _badge = GYMS.get(step, (None, None, "", ""))
+            if leader != house_rules.cap(self.ltm)[1] or house_rules.train_first(self.ltm, party) or house_rules.road_wait(self.ltm, party):
+                return ""
+            target = self._resolve_destination(destination)[0]
+            if target is None or (step, tuple(target)) in self._way_told or MAP_KIND.get(tuple(target)[:2]) in ("pokecenter", "mart") or tuple(target)[:2] in (town, gym):
+                return ""
+            now = route_to(node_for(*self.reader.read_current_map(), *self.reader.read_player_pos()), town, avoid_maps=self._avoid_maps)
+            then = route_to(tuple(target), town, avoid_maps=self._avoid_maps)
+            if now is None or then is None or len(then) < len(now):
+                return ""
+        except Exception:
+            log_once("story_team.way", "story_team: could not tell whether this trip leads away from the next boss (the trip is made)")
+            return ""
+        self._way_told.add((step, tuple(target)))
+        return (f"NOT THE WAY: the team is ready for {leader} now, and {self._dest_name(destination)} leads away from there. The next step is quest('{step}'): it walks there by itself, and fetches and "
+                f"heals the team on the way. (Not travelling yet. Only with a good reason: ask for the same trip again.)")
+
     # ── training ─────────────────────────────────────────────────────────────────
     def _exp_of(self):
         exps = {p.personality: e for p, e in zip(self.reader.read_party(), self.reader.read_party_exp())}

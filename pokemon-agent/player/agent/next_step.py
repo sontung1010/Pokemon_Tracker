@@ -2,14 +2,20 @@
 FLAG_SNORLAX_12 = 0x253                 # the Snorlax on Route 12 is out of the way: the road to Route 15, where the aide with the Exp. Share stands
 
 
+def hm_done(reader, ltm, party) -> dict:
+    """Which HM beats of the story are done. Cut / Surf count only once TAUGHT, and Cut also when the helper that has it waits in the PC: every trip that needs it fetches it (with only the party
+    looked at, STORY NEXT sent the player back to the S.S. Anne, which had sailed)."""
+    from agent.skills.hm_helper import helper_ready
+    moves = {m for p in party for m in (p.move_ids or [])}
+    return {"cut": 15 in moves or helper_ready(reader, ltm, "Cut"), "surf": 57 in moves or bool(reader.read_flag(0x239)), "strength": 70 in moves or bool(reader.read_flag(0x23A))}
+
+
 def next_step(reader, ltm) -> str:
     """The quest() call that moves the story on ('' when unknown). A small model wanders without it."""
     try:
         from agent.story import story_status
         from knowledge.story_beats import next_beats
-        from agent.skills.hm_helper import helper_ready
-        moves = {m for p in reader.read_party() for m in (p.move_ids or [])}
-        status = story_status(reader, ltm, {"cut": 15 in moves or helper_ready(reader, ltm, "Cut"), "surf": 57 in moves or bool(reader.read_flag(0x239)), "strength": 70 in moves or bool(reader.read_flag(0x23A))})
+        status = story_status(reader, ltm, hm_done(reader, ltm, reader.read_party()))
         return next((b.key for b in next_beats(status) if b.driver), "")
     except Exception:
         return ""
