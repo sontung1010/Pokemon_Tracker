@@ -256,17 +256,18 @@ def test_who_can_beat_the_boss_alone_at_the_lowest_level_is_trained_first():
     assert best_now(six, "Brock")[0].species_name == "Sableye"                                         # today the L1 Wingull must not lead
 
 
-def test_after_a_loss_the_gym_waits_until_the_team_can_win():
+def test_after_a_loss_one_more_level_opens_the_gym_again():
     six, book = six_of_the_first_loss(), journal()
     assert hr.train_first(book, six) == "" and "quest('brock')" in hr.block(book, six, "brock")          # no loss yet: try it
     book.data.update(boss_losses={"Brock": 1}, gym_losses={"6/2": 24})
     text = hr.block(book, six, "brock")
     assert "TRAIN FIRST" in text and "Bulbasaur L2 leads and trains to L10" in text and "Viridian City" in text and "call quest('brock')" not in text
-    six[4].level, six[4].move_names = 10, ["Tackle", "Leech Seed", "Vine Whip"]
-    assert can_win(six, "Brock") and hr.train_first(book, six) == ""
-    six[4].level, six[4].move_names = 2, ["Tackle"]
-    six[2].level, six[5].level = 12, 5                                                                                    # the estimate still says no, but a lot was trained
-    assert not can_win(six, "Brock") and hr.train_first(book, six) == "" and hr.train_first(journal("Brock"), six) == ""
+    six[5].level += 1                                                                                                     # anybody, and the estimate has no say
+    assert not can_win(six, "Brock") and hr.train_first(book, six) == "" and "quest('brock')" in hr.block(book, six, "brock")
+    book.data.update(boss_losses={"Brock": 5}, gym_losses={"6/2": 25})                                                    # lost again: one more, however often
+    assert "TRAIN FIRST" in hr.train_first(book, six)
+    six[2].level += 1
+    assert hr.train_first(book, six) == "" and hr.train_first(journal("Brock"), six) == ""
 
 
 def test_skipped_trainers_are_fought_after_the_badge():

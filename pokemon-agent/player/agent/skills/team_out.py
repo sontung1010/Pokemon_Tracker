@@ -21,7 +21,7 @@ HEALTHY = 0.9              # share of the main team's HP together, nobody fainte
 FIT = 0.5                  # under this the last moment on the field is no place to go back to
 LAB_RIVAL = (326, 327, 328)                # the first battle, in Oak's lab: losing it is part of the story
 NEAR_CENTER = 2            # maps to the Pokémon Center (its door counts as one): so near, a catch is taken there at once
-STAGE_RETRY = 6            # levels the team gains together before a rival or Giovanni is tried again
+NOTE_LEVELS = 6            # levels the team gains together until the line about a lost battle has done its work
 CARRIED = ("gym_losses", "boss_losses", "beat_losses", "league_losses", "road_need", "road_from", "total_battles", "battles_lost", "outs")
 
 
@@ -105,7 +105,7 @@ class TeamOutMixin:
         for at, total in (self.ltm.data.get("gym_losses") or {}).items():
             self.ltm.data["gym_losses"][at] = min(total, levels)                       # the levels of the lost battle are gone with it
         if stage:
-            need[stage.key] = levels + STAGE_RETRY
+            need[stage.key] = levels + house_rules.RETRY_LEVELS
             self.ltm.data["stage"] = ""
         self.ltm.data["stage_need"] = need
         where = "before that battle" if back == safe else "the last time the team was healthy" if back.name == READY else "the last time in a Pokémon Center"
@@ -119,7 +119,7 @@ class TeamOutMixin:
         """The note about a lost battle has done its work once that trainer is beaten, or the team has grown."""
         outs = self.ltm.data.get("outs") or {}
         if outs and (outs.get("trainer") and self.reader.read_flag(cap_plan.TRAINER_FLAG_START + outs["trainer"])
-                     or sum(p.level for p in house_rules.whole(self._main_party())) >= outs.get("levels", 0) + STAGE_RETRY):
+                     or sum(p.level for p in house_rules.whole(self._main_party())) >= outs.get("levels", 0) + NOTE_LEVELS):
             self.ltm.data.update(outs={}, out_note="")
 
     # ── the others never fight ───────────────────────────────────────────────────

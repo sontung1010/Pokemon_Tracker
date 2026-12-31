@@ -111,7 +111,7 @@ def test_what_the_loss_taught_survives_the_way_back(tmp_path):
     g.down()
     g._cap_watch()
     d = g.ltm.data
-    assert d["boss_losses"] == {"Lt. Surge": 1} and d["battles_lost"] == 3 and d["stage"] == "" and d["stage_need"] == {"tower": levels + 6}
+    assert d["boss_losses"] == {"Lt. Surge": 1} and d["battles_lost"] == 3 and d["stage"] == "" and d["stage_need"] == {"tower": levels + 1}
 
 
 def test_the_same_foe_again_goes_back_further(tmp_path):

@@ -382,3 +382,13 @@ def test_the_trip_sees_the_tree_before_the_gym_and_no_helper_without_one():
     assert p._hm_for_trip("gym") == ("Cut", (10, 12)) and p._hm_for_trip("center") == ("", None)
     p._gate_ok = lambda req: True                                          # somebody in the party cuts already
     assert p._hm_for_trip("gym") == ("", None)
+
+
+def test_the_note_about_an_undone_battle_goes_once_who_it_names_is_in_the_pc():
+    p = Player(FAR_CENTER)
+    p.ltm.data["cap_note"] = [24, "- UNDONE: the last battle took Ivysaur L25 over the cap of L24, so the game went back to before it."]
+    assert "UNDONE" in hr.block(p.ltm, p.party)                      # it is still in the team: the advice counts
+    p._team_at_pc()
+    assert "Ivysaur" not in p.names() and "UNDONE" not in hr.block(p.ltm, p.party)
+    p.party.append(p.box.pop())                                      # fetched for the boss: the old advice does not come back
+    assert "UNDONE" not in hr.block(p.ltm, p.party) and p.ltm.data["cap_note"] is None

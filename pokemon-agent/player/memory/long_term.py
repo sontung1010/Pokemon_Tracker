@@ -31,7 +31,7 @@ DEFAULTS = {
     "stage": "", "stage_need": {},    # the story boss the whole team is together for now, and after a loss there the team's levels it takes to go again (agent/skills/story_team.py)
     "escort": 0,                # who is at the cap but goes along to finish the weak ones' fights
     "outs": {}, "out_note": "",    # what beat the main team last, how often in a row, and the line about it (agent/skills/team_out.py)
-    "cap_note": None,           # [cap, text]: the last battle taken back for the level cap
+    "cap_note": None,           # [cap, text]: the last battle taken back for the level cap; forgotten once nobody it names is in the party (house_rules.block)
     "boss_levels": [],          # the team's levels when each boss was beaten (shown in the dashboard)
     "hof_before_rematch": None,   # Hall of Fame count when the League's stronger teams opened (house_rules)
     "league_losses": 0,   # whiteouts in the Elite Four's rooms (the optional LEAGUE_LOSS_RULE raises the recommended levels per loss)

@@ -5,7 +5,7 @@ DEX_CATCH=true      with a locked team, new species may still be caught until 50
 BATTLE_ITEMS=false  no Bag item during a battle.
 LEVEL_CAP=true      nobody trains past the next boss's ace, and no advice to train before a boss has been lost to.
 NO_PACING=true      no walking up and down in grass for experience: grind() stays shut.
-After a loss to a gym leader the team trains first, in the training order, on a walk past wild Pokémon (train_first): the gym is shut until it can win.
+After a loss to a gym leader the team trains first, in the training order, on a walk past wild Pokémon (train_first): one more level for anybody, then it tries again.
 POST_GAME=true      the run goes on after the first Hall of Fame until the Elite Four and Blue are beaten again with their stronger teams."""
 import os
 from pathlib import Path
@@ -26,7 +26,7 @@ _pupils = 0                                         # trainers to beat in the bo
 NO_ITEMS = "The player's rule: no items in battle. Use use_move, switch_pokemon or (wild only) flee_battle. Items are fine outside battle."
 ROAD_LEVELS = 30                                    # levels the team gains together before the rival on the way to the next gym is fought in any case: the estimate may be wrong
 ROAD_RETRY = 6                                      # and after a battle with him that came to nothing
-RETRY_LEVELS = 12                                   # levels the team gains together after a loss before the gym opens again in any case
+RETRY_LEVELS = 1                                    # levels the team gains together after a loss before the boss is tried again, however often he won (the player, 2027-01-01: try, train, repeat)
 WALKS = {"Brock": "Call go_to('Viridian City'), then go_to('Pewter City'): the way there and back leads through Viridian Forest."}
 WALK = "Walk with go_to through a route or cave with wild Pokémon to the place behind it, and back."
 CHAMPION_ACE, REMATCH_ACE = 63, 75                  # Blue's best Pokémon, first time and rematch (read from the ROM)
@@ -252,10 +252,10 @@ def how_to_train(ltm, party) -> str:
 
 
 def train_first(ltm, party) -> str:
-    """Why the gym has to wait after a loss to its leader, and how to train ('' = go and fight): until the team can win by the estimate, or has gained
-    RETRY_LEVELS levels per loss (an estimate may be wrong), or stands at the cap."""
+    """Why the gym has to wait after a loss to its leader, and how to train ('' = go and fight): until anybody of the team is
+    RETRY_LEVELS higher than at the last loss, or nobody has room under the cap. No estimate and no count of the losses: bosses are to be beaten at the lowest level that works."""
     from knowledge.leafgreen_data import GYM_MAP_LEADER
-    from knowledge.training_order import can_win, trainee
+    from knowledge.training_order import trainee
     data = getattr(ltm, "data", None) or {}
     top, who = cap(ltm) if level_rule() and party else (0, "")
     lost = (data.get("boss_losses") or {}).get(who, 0)
@@ -265,9 +265,9 @@ def train_first(ltm, party) -> str:
     now = trainee(ranked, top)
     at = next((v for k, v in (data.get("gym_losses") or {}).items() if GYM_MAP_LEADER.get(tuple(map(int, k.split("/")))) == who), 0)
     gained = sum(p.level for p in whole(party) if not is_helper(p)) - at
-    if now is None or gained >= RETRY_LEVELS * lost or (gained > 0 and can_win([*ranked, *(p for p in whole(party) if p not in party)], who)):
+    if now is None or gained >= RETRY_LEVELS:
         return ""
-    return f"TRAIN FIRST: you lost to {who} and the team is still too weak. {how_to_train(ltm, party)}"
+    return f"TRAIN FIRST: you lost to {who}. One more level for anybody in the team, then try {who} again. {how_to_train(ltm, party)}"
 
 
 def _training_line(ltm, party) -> str:
@@ -329,7 +329,9 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
                        "The gym's quest does all of it in this order: call it again after each battle.")
         if gym_run(ltm, party):
             now.append(f"- NEAR THE CAP: go straight to {who} now. Travel walks round trainers by itself; flee wild battles. The trainers are fought after the badge.")
-        if (note := ltm.data.get("cap_note")) and note[0] == top:
+        if (note := ltm.data.get("cap_note")) and party and (note[0] != top or not any(p.species_name and p.species_name in note[1] for p in party)):
+            ltm.data["cap_note"] = note = None                   # whoever it names waits in the PC, or the cap has moved: it only confuses (2027-01-01: half of a 2,500-token thought)
+        if note:
             now.append(note[1])
         if ltm.data.get("out_note"):
             now.append(ltm.data["out_note"])

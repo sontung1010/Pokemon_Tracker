@@ -319,13 +319,14 @@ class QuestMixin:
                     return advice
             if not rematch and beat.key != "elite_four":
                 from knowledge.beat_readiness import loss_wall
+                from knowledge.house_rules import level_rule           # its own rule after a loss: one more level, then again (house_rules.train_first, _story_gate)
                 from knowledge.trainer_xp import hint
                 party = self.reader.read_party()
                 data = getattr(getattr(self, "ltm", None), "data", None) or {}
                 losses = int((data.get("beat_losses") or {}).get(beat.key, 0))
                 if beat.key == "silph_co" and (train := self._silph_train_reason(party, losses, LEAGUE_LOSS_RULE)):
                     return self._get_silph_co(auto_trainers, train=train)        # short of the bosses' bar: the floors' Rocket trainers first (the rival and Giovanni wait)
-                if (wall := loss_wall(beat.key, party, losses, LEAGUE_LOSS_RULE,
+                if not level_rule() and (wall := loss_wall(beat.key, party, losses, LEAGUE_LOSS_RULE,
                                       hint(max((p.level for p in party), default=0), int(data.get("badges_earned", 0)), self.reader.read_flag, self._has_bicycle()) if losses and party else "")):
                     return wall                                  # a whiteout inside this beat raised its bar: no "go anyway"
             rkey = "elite_four_rematch" if rematch else beat.key

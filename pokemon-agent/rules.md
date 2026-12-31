@@ -69,12 +69,12 @@
 
 - IN A GYM: beat its trainers first, while who is at the level cap waits in the PC. Then fetch it, heal, and fight the leader.
 
-> `CODE` After a loss to a gym leader the team must train first. The gym stays shut until the team can win (worked out from damage, Leech Seed and poison), or until the team has gained 12 levels in total for each loss.
+> `CODE` After a loss to a gym leader, a rival or Giovanni the team trains until any one of the six has gained a level. Then it tries again, and so on until it wins. The number of losses does not matter; the only limit is the level cap.
 
 > `CODE` When all of the six in the party have fainted, the battle is lost, also while an HM helper or a catch still stands: the game goes back to the last checkpoint. The same foe again:
 > one checkpoint further back each time, at last to the last Pokémon Center.
 
-- AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train first, in the TRAINING ORDER, until the team can win. Then change the plan too (lead, moves, TMs, held items) and retry.
+- AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train in the TRAINING ORDER until anybody has gained one level, then try the boss again. Lost again: train again, one more level, and so on until you win. Change the plan each time too (lead, moves, TMs, held items).
 
 ## How to train
 
