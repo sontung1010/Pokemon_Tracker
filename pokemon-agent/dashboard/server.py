@@ -52,9 +52,9 @@ class Desk:
     def control(self) -> dict:
         try:
             c = json.loads((FEED / "control.json").read_text())
-            return {"paused": bool(c.get("paused", True)), "fps": int(c.get("fps", 180)), "stop": bool(c.get("stop"))}
+            return {"paused": bool(c.get("paused", True)), "fps": int(c.get("fps", 360)), "stop": bool(c.get("stop"))}
         except (OSError, ValueError, TypeError, AttributeError):
-            return {"paused": True, "fps": 180, "stop": False}
+            return {"paused": True, "fps": 360, "stop": False}
 
     def write(self, **change) -> None:
         with self.lock:

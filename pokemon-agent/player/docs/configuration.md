@@ -89,7 +89,7 @@ See [models](models.md) for how to choose and size a model.
 |---|---|---|
 | `SHOW_WINDOW` | `false` | Open a pygame window that renders the game (needs `pygame`). Close it or press `Esc` to stop cleanly. |
 | `VIEWER_SCALE` | `3` | Window scale (240×160 × scale). |
-| `VIEWER_FPS` | `120` | Playback pace cap (≈2× GBA speed); `0` = full emulator speed. |
+| `VIEWER_FPS` | `120` | Playback pace cap (≈2× GBA speed); `0` = full emulator speed. `.env.example` sets `360` (6×). In the dashboard the speed buttons change it while the game runs. |
 | `LOG_LEVEL` | `events` | Terminal verbosity: `quiet` (milestones), `events` (+ every tool call), `debug` (+ observations and reasoning). |
 | `STATUS_EVERY` | `25` | A one-line status (party, money, balls, tokens) every N ticks; `0` = off. |
 | `SCREENSHOT_PATH` | per-process temp dir | Where the frame PNG is written each tick. The default is a private directory removed at exit (a predictable `/tmp` path would be a symlink hazard and clash between concurrent runs). |

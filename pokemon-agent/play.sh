@@ -45,7 +45,7 @@ if command -v nvidia-smi >/dev/null && ! python3 -c 'import ctypes, sys; sys.exi
   echo "The graphics card cannot be used right now (usually after the computer slept): the agent will be very slow. Fix: sudo rmmod nvidia_uvm && sudo modprobe nvidia_uvm, then restart the model (or restart the computer)."
 fi
 mkdir -p "$agent/logs"; mkdir -p -m 700 "$feed"
-[ -n "${PLAY_NOW:-}" ] || echo '{"paused": true, "fps": 180}' > "$feed/control.json"          # it loads, then waits for "Continue" in the window
+[ -n "${PLAY_NOW:-}" ] || echo '{"paused": true, "fps": 360}' > "$feed/control.json"          # it loads, then waits for "Continue" in the window
 cd "$agent"; nohup setsid .venv/bin/python main.py > logs/console.log 2>&1 < /dev/null &
 window
 [ -n "${NO_WINDOW:-}" ] || echo "Press \"Continue\" in the window to play."
