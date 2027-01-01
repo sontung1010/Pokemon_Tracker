@@ -1,15 +1,36 @@
 // The page asks the server for three things: the picture, the state (party, story, play or pause) and new log entries.
-const BOSSES = [
-  ['Brock', 14, 'brock'],
-  ['Misty', 21, 'misty'],
-  ['Lt. Surge', 24, 'ltsurge'],
-  ['Erika', 29, 'erika'],
-  ['Koga', 43, 'koga'],
-  ['Sabrina', 43, 'sabrina'],
-  ['Blaine', 47, 'blaine'],
-  ['Giovanni', 50, 'giovanni'],
-  ['Champion Blue', 63, 'blue'],
-  ['Champion Blue (rematch)', 75, 'blue'],
+// the battles that matter, in the order of the story: name in the journal (knowledge/key_fights.py), short name, place, level of the strongest Pokémon, picture
+const FIGHTS = [
+  ["Rival, Oak's Lab", 'Rival', "Oak's Lab", 5, 'blue'],
+  ['Rival, Route 22', 'Rival', 'Route 22', 9, 'blue'],
+  ['Brock', 'Brock', 'Pewter', 14, 'brock'],
+  ['Rival, Route 24', 'Rival', 'Route 24', 18, 'blue'],
+  ['Misty', 'Misty', 'Cerulean', 21, 'misty'],
+  ['Rival, S.S. Anne', 'Rival', 'S.S. Anne', 20, 'blue'],
+  ['Lt. Surge', 'Lt. Surge', 'Vermilion', 24, 'ltsurge'],
+  ['Giovanni, Rocket Hideout', 'Giovanni', 'Hideout', 29, 'giovanni'],
+  ['Erika', 'Erika', 'Celadon', 29, 'erika'],
+  ['Rival, Pokémon Tower', 'Rival', 'Pokémon Tower', 25, 'blue'],
+  ['Koichi', 'Koichi', 'Dojo', 37, 'blackbelt'],
+  ['Rival, Silph Co.', 'Rival', 'Silph Co.', 40, 'blue'],
+  ['Giovanni, Silph Co.', 'Giovanni', 'Silph Co.', 41, 'giovanni'],
+  ['Koga', 'Koga', 'Fuchsia', 43, 'koga'],
+  ['Sabrina', 'Sabrina', 'Saffron', 43, 'sabrina'],
+  ['Blaine', 'Blaine', 'Cinnabar', 47, 'blaine'],
+  ['Giovanni', 'Giovanni', 'Viridian', 50, 'giovanni'],
+  ['Rival, before the League', 'Rival', 'Route 22 again', 53, 'blue'],
+  ['Lorelei', 'Lorelei', 'Elite Four', 54, 'lorelei'],
+  ['Bruno', 'Bruno', 'Elite Four', 56, 'bruno'],
+  ['Agatha', 'Agatha', 'Elite Four', 58, 'agatha'],
+  ['Lance', 'Lance', 'Elite Four', 60, 'lance'],
+  ['Champion Blue', 'Blue', 'Champion', 63, 'blue'],
+  ['Rocket Admin, Warehouse', 'Rocket Admin', 'Five Island', 54, ''],
+  ['Rocket Admin II, Warehouse', 'Rocket Admin', 'Five Island', 55, ''],
+  ['Lorelei (rematch)', 'Lorelei II', 'Elite Four', 66, 'lorelei'],
+  ['Bruno (rematch)', 'Bruno II', 'Elite Four', 68, 'bruno'],
+  ['Agatha (rematch)', 'Agatha II', 'Elite Four', 70, 'agatha'],
+  ['Lance (rematch)', 'Lance II', 'Elite Four', 72, 'lance'],
+  ['Champion Blue (rematch)', 'Blue II', 'Champion', 75, 'blue'],
 ];
 // type code of the game data -> [name, colour]
 const TYPES = {
@@ -278,11 +299,12 @@ function drawControls(s) {
 
 /** The team that is carried on its way, or both teams of the battle. */
 function drawScene(s) {
-  const next = BOSSES.find(([name]) => name === s.cap_who);
+  const next = FIGHTS.find(([name]) => name === s.cap_who);
   setHtml('place', `<b>${esc(s.place)}</b>${s.next && `<span>Next: ${esc(s.next)}</span>`}`);
-  setHtml('cap', `${next ? portrait(next) : ''}<span>Level cap <b>${s.cap}</b><br>${esc(s.cap_who)}’s ace${next && next[1] > s.cap ? ` is ${next[1]}` : ''}</span>`);
+  setHtml('cap', `${next ? portrait(next) : ''}<span>Level cap <b>${s.cap}</b><br>${esc(s.cap_who)}’s ace${next && next[3] > s.cap ? ` is ${next[3]}` : ''}</span>`);
   const walker = (p, i) => `<img class="${p.hp ? '' : 'out'}" style="--i:${i}" src="${sprite(p)}" alt="">`;
-  setHtml('walk', s.battle ? fight(s, s.battle) : s.party.map(walker).join(''));
+  const trainer = `<img class="me" style="--i:6" src="/trainer/${s.girl ? 'leaf' : 'red'}-gen3.png" alt="">`; // the team looks to the left: the trainer leads
+  setHtml('walk', s.battle ? fight(s, s.battle) : trainer + s.party.map(walker).join(''));
   $('place').hidden = $('cap').hidden = !!s.battle; // both teams need the room
   $('walk').className = `${s.battle ? 'fight' : ''} ${s.alive && !s.paused ? 'go' : ''}`;
 }
@@ -294,7 +316,7 @@ function fight(s, b) {
   const teams = [s.party, b.foes];
   const out = [s.party[b.us_at], b.foes[b.foe_at]];
   const side = (i) => `<div class="side ${i ? 'theirs' : 'ours'}">${crew(s, i, teams[i], out[i])}${out[i] ? plate(out[i], b.sides[i], b.effect?.[i]) : ''}</div>`;
-  const boss = BOSSES.find(([name]) => name.toLowerCase() === b.who?.name.toLowerCase());
+  const boss = FIGHTS.find(([, name]) => name.toLowerCase() === (/rival|champion/i.test(b.who?.class) ? 'rival' : b.who?.name.toLowerCase()));
   const spot = [s.place, `turn ${b.turn}`, b.weather].filter(Boolean).map(esc).join(', ');
   return `${side(0)}<div class="middle"><span>${spot}</span><strong>VS</strong>${boss ? portrait(boss) : ''}</div>${side(1)}`;
 }
@@ -377,7 +399,7 @@ const slug = (name) =>
     .replace(/^-|-$/g, '');
 
 const sprite = (p) => `/sprite/${slug(p.name)}.png`;
-const portrait = ([, , file]) => `<img class="face" src="/trainer/${file}-gen3.png" alt="">`;
+const portrait = ([, , , , file]) => (file ? `<img class="face" src="/trainer/${file}-gen3.png" alt="">` : '<i class="face">R</i>');
 const color = (type) => TYPES[type]?.[1] || 'var(--dim)';
 
 function typeTags(p) {
@@ -446,22 +468,40 @@ function memberCard(p) {
 // ── the bosses ──
 let bossPicked = '';
 
+let bossNext = '';
+
+/** A strip of every battle that matters. Won ones show our highest level in them; those won before the journal kept it only say so. */
 function drawBosses(s) {
-  const beaten = Object.fromEntries((s.bosses || []).map((b) => [b.boss, b]));
-  const next = BOSSES.find(([name]) => name === s.cap_who && !beaten[name])?.[0];
-  const shown = beaten[bossPicked] || s.bosses?.at(-1);
-  const tile = (boss) => {
-    const [name, ace] = boss;
-    const won = beaten[name];
-    const result = won ? `won <b>${won.best}</b>` : name === next ? 'next' : '';
-    return `<button data-boss="${esc(name)}" class="${won ? 'won' : name === next ? 'next' : ''}" ${won ? '' : 'disabled'} aria-pressed="${won === shown && !!won}">
-      ${portrait(boss)}<strong>${name.replace('Champion ', '').replace('(rematch)', 'II')}</strong><p><span title="Level of its strongest Pokémon">Ace <b>${ace}</b></span>${result && `<span title="Our highest level in that fight">${result}</span>`}</p></button>`;
+  const kept = Object.fromEntries((s.bosses || []).map((b) => [b.boss, b]));
+  const won = (name) => !!kept[name] || !!s.beaten?.includes(name);
+  const next = FIGHTS.find(([name]) => name === s.cap_who && !won(name))?.[0];
+  const shown = kept[bossPicked] || s.bosses?.at(-1);
+  const tile = (fight) => {
+    const [name, short, place, ace] = fight;
+    const gone = name === 'Rival, Route 22' && !won(name) && won('Brock'); // he waits there only until the first badge
+    const result = kept[name] ? `won <b>${kept[name].best}</b>` : won(name) ? 'won' : name === next ? 'next' : gone ? 'missed' : '';
+    return `<button data-boss="${esc(name)}" class="${won(name) ? 'won' : name === next ? 'next' : ''}" ${kept[name] ? '' : 'disabled'} aria-pressed="${!!kept[name] && kept[name] === shown}">
+      ${portrait(fight)}<strong>${esc(short)}</strong><small>${esc(place)}</small><p><span title="Level of its strongest Pokémon">Ace <b>${ace}</b></span>${result && `<span title="Our highest level in that fight">${result}</span>`}</p></button>`;
   };
-  setHtml('bosses', BOSSES.map(tile).join(''));
+  setHtml('bosses', FIGHTS.map(tile).join(''));
   const team = shown ? shown.team.map(([member, level]) => `${esc(member)} <b>${level}</b>`).join(', ') : '';
-  setHtml('bossTeam', shown ? `Team before ${esc(shown.boss)}: ${team}` : 'Our level and team are kept here after each win');
+  setHtml('bossTeam', `<b>${FIGHTS.filter(([name]) => won(name)).length}</b> of ${FIGHTS.length} won. ${shown ? `Team before ${esc(shown.boss)}: ${team}` : 'Our level and team are kept here after each win'}`);
+  if (next && next !== bossNext) {
+    bossNext = next;
+    const [strip, here] = [$('bosses'), $('bosses').querySelector('.next')];
+    strip.scrollLeft = here.offsetLeft - strip.offsetLeft - 0.6 * strip.clientWidth; // what is behind us and what comes
+  }
 }
 
+$('bosses').addEventListener(
+  'wheel',
+  (event) => {
+    if (!event.deltaY || event.shiftKey) return;
+    event.preventDefault();
+    $('bosses').scrollLeft += event.deltaY;
+  },
+  { passive: false },
+);
 $('bosses').onclick = (event) => {
   bossPicked = event.target.closest('button')?.dataset.boss || bossPicked;
   drawBosses(state);

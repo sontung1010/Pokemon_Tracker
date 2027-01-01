@@ -115,7 +115,8 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     from game.constants import Addr
     from game.memory_reader import LeafGreenReader, active_slot
     from game.state import GameContext
-    from knowledge import house_rules
+    from knowledge import house_rules, key_fights
+    from knowledge.cap_plan import TRAINER_FLAG_START
     from knowledge.growth import exp_for_level
     from knowledge.data.growth_data import GROWTH_RATE
     from knowledge.boss_plan import place_of
@@ -124,8 +125,7 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     from knowledge.places import place_name
     from knowledge.shopping import ITEM_NAMES
     r = LeafGreenReader(mgba, decrypt=True)
-    bosses = ltm.data.setdefault("boss_levels", [])       # in the journal, so a resumed run keeps it
-    seen = {"gyms": set(ltm.data.get("gyms_beaten", [])), "hof": None, "before": [], "fighting": False}
+    seen = {"gyms": set(ltm.data.get("gyms_beaten", [])), "hof": None, "before": [], "fighting": False, "against": ""}
     feed.state.update(run=str(run_dir), model=model, journal=str(Path(ltm.path).parent.name))
 
     def mon(p, exp):
@@ -164,6 +164,8 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
         elif team:                                         # the intro: the battle data are still those of the last battle
             at, us = 0, next((i for i, p in enumerate(party) if p.current_hp), None)
         who = r.read_trainer_opponent()
+        if who and who[1] in ("RIVAL", "CHAMPION"):
+            who = (*who[:2], r.read_rival_name() or who[2])
         state = []
         for side in (0, 1):
             extra = [label for key, label in (("confused", "Confused"), ("infatuated", "Infatuated"), ("wrapped", "Trapped"), ("escape_prevention", "Can't escape"), ("nightmare", "Nightmare"),
@@ -177,7 +179,8 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
 
     def record(name, now):
         levels = seen["before"] or [[p["name"], p["level"]] for p in now]
-        bosses.append({"boss": name, "team": levels, "best": max((lv for _, lv in levels), default=0), "at": time.time(), "lost": ltm.data.get("battles_lost", 0)})
+        kept = ltm.data["boss_levels"] = [b for b in ltm.data.get("boss_levels", []) if b["boss"] != name]       # in the journal, so a resumed run keeps it
+        kept.append({"boss": name, "team": levels, "best": max((lv for _, lv in levels), default=0), "at": time.time(), "lost": ltm.data.get("battles_lost", 0)})
         ltm.save()
 
     def snapshot() -> dict:
@@ -190,6 +193,7 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
         out["battle"] = battle(party) if fight else None
         if fight and not seen["fighting"]:
             seen["before"] = [[p["name"], p["level"]] for p in out["party"]]
+            seen["against"] = key_fights.BY_TRAINER.get(mgba.read16(Addr.TRAINER_OPPONENT), "") if out["battle"]["trainer"] else ""
         seen["fighting"] = fight
         n, bits = r.read_badges()
         order = [p.personality for p in house_rules.training(ltm, house_rules.whole(party))]
@@ -200,13 +204,19 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
             if g not in seen["gyms"]:
                 seen["gyms"].add(g)
                 record(g, out["party"])
+        beaten = key_fights.beaten(lambda trainer: r.read_flag(TRAINER_FLAG_START + trainer))
+        if not fight and seen["against"]:                  # a gym leader and the champion are recorded above and below
+            if seen["against"] in beaten and seen["against"] not in d.get("gyms_beaten", []) and not seen["against"].startswith("Champion"):
+                record(seen["against"], out["party"])
+            seen["against"] = ""
         hof = r.read_game_stat(Addr.GAME_STAT_ENTERED_HOF)
         if hof is not None and hof < 1000:
             if seen["hof"] is not None and hof == seen["hof"] + 1:
                 record("Champion Blue" if hof == 1 else "Champion Blue (rematch)", out["party"])
             seen["hof"] = hof
-        out.update(order=order, place=place_name(tuple(r.read_current_map())), money=r.read_money(), badges=n, badge_bits=bits, cap=top, cap_who=who, bosses=bosses,
+        out.update(order=order, place=place_name(tuple(r.read_current_map())), money=r.read_money(), badges=n, badge_bits=bits, cap=top, cap_who=who, bosses=d.get("boss_levels", []), beaten=beaten,
                    dex=len(r.read_dex_national_ids()), won=d.get("battles_won", 0), lost=d.get("battles_lost", 0), fled=d.get("battles_fled", 0), hof=seen["hof"] or 0,
+                   girl=bool(sb2 and mgba.read8(sb2 + 0x08)),           # which of the two characters the player is
                    time=[mgba.read16(sb2 + 0x0E), mgba.read8(sb2 + 0x10), mgba.read8(sb2 + 0x11)] if sb2 else None,
                    calls=getattr(client, "llm_calls", 0), tokens=getattr(client, "total_tokens", 0), next=next_step(r, ltm) if next_step else "")
         return out

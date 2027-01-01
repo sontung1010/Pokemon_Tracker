@@ -66,6 +66,7 @@ class Addr:
     BATTLE_MAIN_ACTION_SELECT = 0x08014055   # HandleTurnActionSelectionState
     # Who we are battling: gTrainerBattleOpponent_A (u16 trainer id) indexes the ROM's gTrainers (40-byte structs: class at +1, name at +4);
     # the class indexes gTrainerClassNames (13 bytes each). ROM addresses are LeafGreen US v1.1; checked against battles from real runs.
+    RIVAL_NAME_OFFSET       = 0x3A4C          # in SaveBlock1: what the player called the rival (the trainer table says TERRY)
     TRAINER_OPPONENT        = 0x020386AE
     TRAINERS_TABLE          = 0x0823EB14
     TRAINER_CLASS_NAMES     = 0x0823E5A4

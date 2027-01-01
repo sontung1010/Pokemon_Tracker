@@ -581,6 +581,10 @@ class LeafGreenReader:
         cls = text(c.read_range(Addr.TRAINER_CLASS_NAMES + 13 * raw[1], 13))
         return tid, cls, text(raw[4:16])
 
+    def read_rival_name(self) -> str:
+        raw = self.client.read_range(self.client.read32(Addr.PLAYER_PTR) + Addr.RIVAL_NAME_OFFSET, 8)
+        return "".join((GEN3_CHARSET.get(x) or "") for x in bytes(raw).split(b"\xff")[0]).strip()
+
     def read_trainer_team(self, tid: int) -> tuple:
         """((species, level, moves), …) of trainer `tid`, from the ROM's trainer table; () when it can not be read. Without moves of their own they know the last four they learn by their level."""
         from knowledge.data.levelup_learnsets import LEVEL_UP

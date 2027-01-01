@@ -334,23 +334,30 @@ button[aria-pressed='true'] {
 #cap:empty {
   display: none;
 }
+/* an 80x80 picture at its own size, cut to head and chest */
 .face {
   width: 40px;
   height: 40px;
-  image-rendering: pixelated;
+  object-fit: none;
+  object-position: 50% -9px;
 }
 #walk {
   position: absolute;
   inset: auto 10px 2px;
   display: grid;
   grid: auto / auto-flow minmax(0, 1fr);
-  justify-items: center;
+  place-items: end center;
 }
 #walk > img {
   height: 112px; /* twice its own size: only whole steps keep the pixels even */
   aspect-ratio: 68/56;
   /* a white edge, so nobody gets lost in a busy town */
   filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff) drop-shadow(0 2px #fff) drop-shadow(0 3px 1px #0006);
+}
+#walk > .me {
+  height: 160px;
+  aspect-ratio: 1;
+  margin-bottom: -16px; /* the empty rows under the feet */
 }
 #walk > .out {
   filter: grayscale(1) drop-shadow(0 3px 1px #0006);
@@ -395,8 +402,8 @@ button[aria-pressed='true'] {
 }
 .middle .face {
   width: 80px;
-  height: 80px;
-  margin: -12px 0 -6px;
+  height: 72px;
+  margin-bottom: -2px;
 }
 /* one side of the battle: its team, then whoever is out */
 .side {
@@ -838,11 +845,14 @@ button[aria-pressed='true'] {
   padding: 6px 12px 9px;
 }
 #bosses {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  display: flex;
   gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) #0000;
 }
 #bosses button {
+  flex: 0 0 108px;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -851,17 +861,26 @@ button[aria-pressed='true'] {
   line-height: 1.2;
   opacity: 1;
 }
-#bosses button:disabled:not(.next) {
+#bosses button:not(.won, .next) {
   background: var(--soft);
   border-color: var(--line);
 }
-#bosses button:disabled:not(.next) .face {
+#bosses button:not(.won, .next) .face {
   filter: grayscale(1);
   opacity: 0.6;
 }
 #bosses .next {
   background: var(--trim);
   color: var(--ton);
+}
+#bosses .face {
+  width: 72px;
+  height: 42px;
+}
+#bosses i.face {
+  font: 40px/42px var(--px);
+  text-align: center;
+  color: #b3261c;
 }
 #bosses strong {
   font: 17px/1 var(--px);
@@ -959,9 +978,6 @@ dialog::backdrop {
     flex: 1 1 100%;
     flex-wrap: wrap;
     justify-content: start;
-  }
-  #bosses {
-    grid-template-columns: repeat(5, 1fr);
   }
   #screen {
     position: sticky;
