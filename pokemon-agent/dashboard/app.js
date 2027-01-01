@@ -245,7 +245,7 @@ function standstill(s) {
 
 function activity(s) {
   if (s.thinking) return `Thinking, ${Math.max(0, Math.round(Date.now() / 1000 - s.thinking))} s`;
-  if (s.context === 'IN_BATTLE') return s.trainer ? 'Battling a trainer' : 'Battling a wild Pokémon';
+  if (s.battle) return `Battling ${rival(s.battle)}`;
   return `Exploring ${s.place || ''}`;
 }
 
@@ -255,7 +255,8 @@ function draw() {
   if (!state.party) return;
   drawScene(state);
   drawProgress(state);
-  setHtml('party', state.party.map(memberCard).join(''));
+  setHtml('party', (state.six || state.party).map(memberCard).join(''));
+  drawTip();
   drawBosses(state);
 }
 
@@ -275,20 +276,83 @@ function drawControls(s) {
   );
 }
 
-/** The team on its way, or our fighter face to face with the opponent. */
+/** The team that is carried on its way, or both teams of the battle. */
 function drawScene(s) {
   const next = BOSSES.find(([name]) => name === s.cap_who);
   setHtml('place', `<b>${esc(s.place)}</b>${s.next && `<span>Next: ${esc(s.next)}</span>`}`);
-  setHtml('cap', `${next ? portrait(next) : ''}<span>Level cap <b>${s.cap}</b><br>${esc(s.cap_who)}’s ace</span>`);
-  const fighter = s.foe && s.party.find((p) => p.id === s.active);
+  setHtml('cap', `${next ? portrait(next) : ''}<span>Level cap <b>${s.cap}</b><br>${esc(s.cap_who)}’s ace${next && next[1] > s.cap ? ` is ${next[1]}` : ''}</span>`);
   const walker = (p, i) => `<img class="${p.hp ? '' : 'out'}" style="--i:${i}" src="${sprite(p)}" alt="">`;
-  const plate = (p, whose) => `<div class="plate"><small>${whose}</small><div class="top"><b>${esc(p.name)}</b>${genderSign(p)}<em>Lv ${p.level}</em></div>${hpBar(p)}
-    <div class="about">${hpText(p)}${p.ability ? `<span class="extra">${esc(p.ability)}</span>` : ''}<span class="types">${typeTags(p)}</span></div></div>`;
-  const fight = () => `${plate(fighter, 'Ours')}<img class="us" src="${sprite(fighter)}" alt=""><strong>VS</strong>
-    <img src="${sprite(s.foe)}" alt="">${plate(s.foe, s.trainer ? 'Trainer’s' : 'Wild')}`;
-  setHtml('walk', fighter ? fight() : s.party.map(walker).join(''));
-  $('walk').className = `${fighter ? 'fight' : ''} ${s.alive && !s.paused ? 'go' : ''}`;
+  setHtml('walk', s.battle ? fight(s, s.battle) : s.party.map(walker).join(''));
+  $('place').hidden = $('cap').hidden = !!s.battle; // both teams need the room
+  $('walk').className = `${s.battle ? 'fight' : ''} ${s.alive && !s.paused ? 'go' : ''}`;
 }
+
+// ── the battle ── (laid out as on Pokémon Showdown: both teams, what is out, and everything that acts on it)
+const rival = (b) => (b.who ? `${b.who.class} ${b.who.name}` : b.trainer ? 'a trainer' : 'a wild Pokémon');
+
+function fight(s, b) {
+  const teams = [s.party, b.foes];
+  const out = [s.party[b.us_at], b.foes[b.foe_at]];
+  const side = (i) => `<div class="side ${i ? 'theirs' : 'ours'}">${crew(s, i, teams[i], out[i])}${out[i] ? plate(out[i], b.sides[i], b.effect?.[i]) : ''}</div>`;
+  const fighter = (i) => (out[i] ? `<img class="${i ? '' : 'us'} ${out[i].hp ? '' : 'out'}" src="${sprite(out[i])}" alt="">` : '<i></i>');
+  const spot = [s.place, `turn ${b.turn}`, b.weather].filter(Boolean).map(esc).join(', ');
+  return `<div class="spot">${spot}</div>${side(0)}${fighter(0)}<strong>VS</strong>${fighter(1)}${side(1)}`;
+}
+
+/** Who leads this side, and its whole team as small pictures; the details of each are in the tip. */
+function crew(s, i, team, out) {
+  const boss = i && BOSSES.find(([name]) => name.toLowerCase() === s.battle.who?.name.toLowerCase());
+  const name = i ? rival(s.battle).replace(/^a (.)/, (_, c) => c.toUpperCase()) : 'Our team';
+  const mate = (p, n) => {
+    const share = p.max ? (100 * p.hp) / p.max : 0;
+    const label = `${p.name}, level ${p.level}, ${p.hp ? `${p.hp} of ${p.max} HP` : 'fainted'}`;
+    return `<button class="mate ${p === out ? 'on' : ''} ${p.hp ? '' : 'out'}" data-side="${i}" data-at="${n}" aria-label="${esc(label)}">
+      <img src="${sprite(p)}" alt="">${bar(share)}</button>`;
+  };
+  return `<div class="crew">${boss ? portrait(boss) : ''}<span class="lead"><b>${esc(name)}</b>${i && !s.battle.trainer ? '' : `<small>${team.filter((p) => p.hp).length} of ${team.length} can fight</small>`}</span>
+    <span class="mates">${team.map(mate).join('')}</span></div>`;
+}
+
+const SHORT = { Attack: 'Atk', Defense: 'Def', 'Sp. Atk': 'SpA', 'Sp. Def': 'SpD', accuracy: 'Accuracy', evasion: 'Evasion' };
+
+/** What acts on a side: raised and lowered stats as the factor the game uses, conditions, screens. */
+function effects(side) {
+  const stage = ([stat, n]) => {
+    const base = /^(acc|eva)/.test(stat) ? 3 : 2;
+    const factor = n > 0 ? (base + n) / base : base / (base - n);
+    return `<span class="${n > 0 ? 'up' : 'down'}">${SHORT[stat] || stat} ×${+factor.toFixed(2)}</span>`;
+  };
+  const screen = ([name, n]) => `<span class="up">${name}${name === 'Spikes' ? ` ×${n}` : n ? ` ${n} turn${n > 1 ? 's' : ''}` : ''}</span>`;
+  const all = [...Object.entries(side.stages).map(stage), ...side.extra.map((name) => `<span class="down">${name}</span>`), ...side.field.map(screen)];
+  return all.length ? `<div class="effects">${all.join('')}</div>` : '';
+}
+
+function plate(p, side, effect) {
+  const attack = ([name, pp, , type, full], i) => {
+    const x = effect?.[i] ?? 1;
+    const factor = x === 1 ? '' : `<em class="${x > 1 ? 'strong' : 'weak'}" title="Effect on the Pokémon it faces">×${x}</em>`;
+    return `<span class="${pp ? '' : 'no'}"><s style="background:${color(type)}" title="${TYPES[type]?.[0] || ''}"></s><u title="${esc(name)}">${esc(name)}</u>${factor}<i>${pp}/${Math.max(pp, full)}</i></span>`;
+  };
+  const share = p.max ? Math.ceil((100 * p.hp) / p.max) : 0;
+  return `<div class="plate"><div class="top"><b>${esc(p.name)}</b>${genderSign(p)}<span class="types">${typeTags(p)}</span><em>Lv ${p.level}</em></div>${hpBar(p)}
+    <div class="about">${hpText(p)}<span>${share}%</span>${p.ability ? `<span class="extra">${esc(p.ability)}</span>` : ''}${p.item ? `<span class="extra">${esc(p.item)}</span>` : ''}</div>
+    ${effects(side)}<div class="mv">${p.moves.map(attack).join('')}</div></div>`;
+}
+
+/** Everything about the team member under the pointer. Asked again with every refresh, because the pictures may be new ones. */
+function drawTip() {
+  const el = document.querySelector('.mate:hover') || document.querySelector('.mate:focus-visible');
+  const team = el && state.battle && (+el.dataset.side ? state.battle.foes : state.party);
+  const p = team?.[el.dataset.at];
+  $('tip').hidden = !p;
+  if (!p) return;
+  setHtml('tip', `<div class="top"><b>${esc(p.name)}</b>${genderSign(p)}<span class="types">${typeTags(p)}</span><em>Lv ${p.level}</em></div>${hpBar(p)}${traits(p)}${statRow(p)}<div class="mv">${p.moves.map(moveRow).join('')}</div>`);
+  const at = el.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = $('tip');
+  $('tip').style.left = `${Math.max(8, Math.min(at.left + at.width / 2 - width / 2, innerWidth - width - 8))}px`;
+  $('tip').style.top = `${at.bottom + 8 + height < innerHeight ? at.bottom + 8 : Math.max(8, at.top - height - 8)}px`;
+}
+for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) $('scene').addEventListener(event, () => requestAnimationFrame(drawTip));
 
 function drawProgress(s) {
   const badge = (i) => `<i class="${(s.badge_bits >> i) & 1 ? 'on' : ''}" style="background-position:-${i * 34}px 0"></i>`;
@@ -326,10 +390,8 @@ function typeTags(p) {
 
 const genderSign = (p) => (p.gender ? `<span class="${p.gender === '♀' ? 'she' : 'he'}">${p.gender}</span>` : '');
 
-function hpBar(p) {
-  const share = p.max ? Math.max(0, Math.min(100, (100 * p.hp) / p.max)) : 0;
-  return `<div class="hp ${share <= 20 ? 'low' : share <= 50 ? 'mid' : ''}"><i style="width:${share}%"></i></div>`;
-}
+const bar = (share) => `<div class="hp ${share <= 20 ? 'low' : share <= 50 ? 'mid' : ''}"><i style="width:${share}%"></i></div>`;
+const hpBar = (p) => bar(p.max ? Math.max(0, Math.min(100, (100 * p.hp) / p.max)) : 0);
 
 function hpText(p) {
   const status = p.status && p.status !== 'healthy' ? ` <span class="st">${esc(p.status.replace(/ \(.*/, '').replace(/_/g, ' '))}</span>` : '';
@@ -376,11 +438,11 @@ function moveRow([name, pp, power, type, full]) {
 
 function memberCard(p) {
   const full = state.cap && p.level >= state.cap;
-  const place = (state.order || []).indexOf(p.id) + 1;
+  const place = (state.order || []).indexOf(p.pid) + 1;
   const order = place ? `<span class="pr" title="Training priority for the next boss">#${place}</span>` : '';
   const level = `<em class="${full ? 'full' : ''}">Lv ${p.level}${full ? ' cap' : ''}</em>`;
-  return `<div class="mon box ${state.active === p.id ? 'act' : ''} ${p.hp ? '' : 'out'}" style="--type:${color(p.types?.[0])}">
-    <div class="top"><img src="${sprite(p)}" alt=""><b>${esc(p.name)}</b>${genderSign(p)}${order}<span class="types">${typeTags(p)}</span>${level}</div>${hpBar(p)}<div class="xp" title="Experience to the next level"><i style="width:${100 * p.exp}%"></i></div>
+  return `<div class="mon box ${state.battle && state.party[state.battle.us_at]?.pid === p.pid ? 'act' : ''} ${p.hp ? '' : 'out'}" style="--type:${color(p.types?.[0])}">
+    <div class="top"><img src="${sprite(p)}" alt=""><b>${esc(p.name)}</b>${genderSign(p)}${order}${p.pc ? '<span class="pc">In the PC</span>' : ''}<span class="types">${typeTags(p)}</span>${level}</div>${hpBar(p)}<div class="xp" title="Experience to the next level"><i style="width:${100 * p.exp}%"></i></div>
     ${traits(p)}${statRow(p)}<div class="mv">${p.moves.map(moveRow).join('')}</div></div>`;
 }
 

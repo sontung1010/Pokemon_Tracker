@@ -282,7 +282,7 @@ button[aria-pressed='true'] {
 }
 /* the scene: where the team is now, and whom it faces. It takes the height the other panels leave. */
 #scene {
-  flex: 1 0 158px;
+  flex: 1 0 192px;
   max-height: 330px;
   position: relative;
   overflow: hidden;
@@ -291,8 +291,7 @@ button[aria-pressed='true'] {
   image-rendering: pixelated;
 }
 #place,
-#cap,
-.plate {
+#cap {
   background: var(--pan);
   border: 2px solid var(--frame);
   border-radius: 8px;
@@ -347,17 +346,17 @@ button[aria-pressed='true'] {
   grid: auto / auto-flow minmax(0, 1fr);
   justify-items: center;
 }
-#walk img {
+#walk > img {
   height: clamp(112px, 62cqh, 196px);
   aspect-ratio: 68/56;
   /* a white edge, so nobody gets lost in a busy town */
   filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff) drop-shadow(0 2px #fff) drop-shadow(0 3px 1px #0006);
 }
-#walk .out {
+#walk > .out {
   filter: grayscale(1) drop-shadow(0 3px 1px #0006);
   opacity: 0.6;
 }
-#walk.go img:not(.out) {
+#walk.go > img:not(.out) {
   animation: hop 0.7s calc(var(--i, 0) * -0.23s) steps(2) infinite alternate;
 }
 @keyframes hop {
@@ -366,43 +365,205 @@ button[aria-pressed='true'] {
   }
 }
 #walk.fight {
+  inset: 7px 8px;
   grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
   align-items: end;
 }
-#walk.fight img {
+#walk.fight > img {
   margin: 0 -14px;
 }
-#walk.fight .us {
+#walk.fight > .us {
   scale: -1 1;
 }
-#walk strong {
+#walk > strong {
   align-self: center;
   font: 34px/1 var(--px);
   color: #fff;
   -webkit-text-stroke: 6px var(--hd2);
   paint-order: stroke fill;
 }
-.plate {
-  width: 100%;
-  max-width: 350px;
-  justify-self: start;
-  margin-bottom: 8px;
-  padding: 4px 9px 5px;
-  z-index: 1;
+.spot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  background: var(--pan);
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.plate small {
+/* one side of the battle: its team, then whoever is out */
+.side {
+  width: 100%;
+  max-width: 400px;
+  justify-self: start;
+  z-index: 1;
+  background: var(--pan);
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.theirs {
+  justify-self: end;
+  border-color: #b3261c;
+}
+.crew {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 2px 9px;
+  background: var(--soft);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.crew .face {
+  width: 34px;
+  height: 34px;
+  margin: -1px -2px -2px -6px;
+}
+.lead {
+  flex: 1;
+  min-width: 0;
+}
+.lead b {
+  display: block;
+}
+.lead small {
   display: block;
   font-size: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-@container (max-width: 800px) {
-  .plate small,
-  .plate .extra {
+.mates {
+  display: flex;
+  gap: 2px;
+}
+.mate {
+  width: 38px;
+  padding: 0 2px 2px;
+  border: 2px solid #0000;
+  border-radius: 7px;
+  background: none;
+  cursor: help;
+}
+.mate.on {
+  border-color: var(--frame);
+  background: var(--pan);
+}
+.mate .hp {
+  height: 6px;
+  border-width: 1px;
+  margin: 0;
+}
+.mate img {
+  display: block;
+  width: 41px;
+  height: 34px;
+  margin: -5px -5px 0;
+  image-rendering: pixelated;
+}
+.mate.out img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.plate {
+  padding: 3px 9px 5px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+.effects span,
+.pc {
+  border-radius: 5px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #fff;
+  background: #2b6f2f;
+}
+.effects .down {
+  background: #b3261c;
+}
+.pc {
+  background: #1f62d0;
+  white-space: nowrap;
+}
+.plate .mv {
+  grid-template-rows: none;
+}
+.mv .strong,
+.mv .weak {
+  margin-left: 0;
+  font-weight: 700;
+  color: light-dark(#21731d, #8be07c);
+}
+.mv .weak {
+  color: light-dark(#b3261c, #ff9d8f);
+}
+.plate .mv i {
+  margin-left: auto;
+}
+#tip {
+  position: fixed;
+  z-index: 5;
+  width: min(470px, 96vw);
+  padding: 8px 12px 9px;
+  background: var(--pan);
+  border: 3px solid var(--frame);
+  border-radius: 11px;
+  box-shadow: 0 6px 20px #0006;
+  pointer-events: none;
+}
+/* a low scene: the moves are in the tip, and ours in the card below */
+@container (max-height: 185px) {
+  .plate .mv {
     display: none;
   }
 }
-.plate:last-child {
-  justify-self: end;
-  border-color: #b3261c;
+/* a narrow one: both teams side by side; who is out stands in the game's own picture too */
+@container (max-width: 860px) {
+  #walk.fight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #walk.fight > img,
+  #walk.fight > i,
+  #walk.fight > strong,
+  .spot,
+  .crew .face,
+  .lead small,
+  .plate .mv,
+  .plate .extra {
+    display: none;
+  }
+  .mate {
+    width: 31px;
+  }
+}
+@container (max-width: 560px) {
+  .crew {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .lead {
+    flex-basis: 100%;
+  }
+  .plate .types {
+    display: none;
+  }
+  .plate .top em {
+    margin-left: auto;
+  }
 }
 #badges {
   display: flex;
@@ -830,7 +991,7 @@ dialog::backdrop {
   #scene {
     order: 2;
     flex: none;
-    height: 190px;
+    height: 212px;
   }
   #party {
     order: 4;

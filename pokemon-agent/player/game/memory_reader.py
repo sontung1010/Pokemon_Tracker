@@ -427,6 +427,18 @@ class LeafGreenReader:
         labels = ("Attack", "Defense", "Speed", "Sp. Atk", "Sp. Def", "accuracy", "evasion")
         return {label: b - 6 for label, b in zip(labels, raw) if b != 6}
 
+    WEATHER = ((0x07, "Rain"), (0x18, "Sandstorm"), (0x60, "Sunny"), (0x80, "Hail"))
+    SIDE = ((1, 0, "Reflect"), (2, 2, "Light Screen"), (1 << 8, 4, "Mist"), (1 << 5, 6, "Safeguard"), (1 << 4, 10, "Spikes"))        # bit, offset of its number in SIDE_TIMERS, name
+
+    def read_battle_field(self) -> dict:
+        """{"turn": the one that is being played, "weather": name or "", "sides": [ours, theirs], each [(name, turns left; for Spikes its layers), …]}."""
+        sky = self.client.read16(Addr.BATTLE_WEATHER)
+        sides = []
+        for side in (0, 1):
+            bits = self.client.read16(Addr.SIDE_STATUSES + 2 * side)
+            sides.append([(name, self.client.read8(Addr.SIDE_TIMERS + 12 * side + at)) for bit, at, name in self.SIDE if bits & bit])
+        return {"turn": self.client.read8(Addr.BATTLE_TURN) + 1, "weather": next((name for bits, name in self.WEATHER if sky & bits), ""), "sides": sides}
+
     def read_exp_getter(self) -> int | None:
         """The party index (0-5) of the Pokémon the battle is giving Exp to right now: the one a level-up's move is offered to. None outside a battle and once
         everybody has had their share. (0 before the first KO of a battle, when nobody is being given any.)"""

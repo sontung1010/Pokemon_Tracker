@@ -37,6 +37,10 @@ class Addr:
     BATTLE_MON_STATUS2 = 0x50          # u32 within a BattlePokemon (gBattleMons[n] at BATTLE_MON0_SPECIES + 0x58*n)
     STATUSES3 = 0x02023DFC             # gStatuses3[4] (u32 each), right before gDisableStructs; checked live 2026-12-29 with Leech Seed on Brock's Geodude
     STATUS3_LEECHSEED = 1 << 2
+    SIDE_STATUSES = 0x02023DDE         # gSideStatuses[2] (u16 each, ours first): bits in LeafGreenReader.SIDE
+    SIDE_TIMERS = 0x02023DE4           # gSideTimers[2], 12 bytes each: turns left of Reflect +0, Light Screen +2, Mist +4, Safeguard +6, layers of Spikes +10
+    BATTLE_WEATHER = 0x02023F1C        # gBattleWeather (u16); these three and the turn checked live 2027-01-01 (rain went on falling, Reflect wore off)
+    BATTLE_TURN = 0x03004FA3           # gBattleResults.battleTurnCounter (u8): turns that are over, stops at 255
     DISABLE_STRUCTS = 0x02023E0C
     DISABLE_STRUCT_SIZE = 0x1C
     # Live cursor (slotId) in the in-battle party menu, 0-based over party slots.

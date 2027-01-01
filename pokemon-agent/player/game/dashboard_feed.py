@@ -6,6 +6,7 @@ import os
 import signal
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 from config import VIEWER_FPS
 
@@ -112,12 +113,14 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     if not isinstance(feed, DashboardFeed):
         return
     from game.constants import Addr
-    from game.memory_reader import LeafGreenReader
+    from game.memory_reader import LeafGreenReader, active_slot
     from game.state import GameContext
     from knowledge import house_rules
     from knowledge.growth import exp_for_level
     from knowledge.data.growth_data import GROWTH_RATE
-    from knowledge.mon_quality import nature_effect, nature_name
+    from knowledge.boss_plan import place_of
+    from knowledge.data.move_data import MOVE_DATA
+    from knowledge.mon_quality import nature_effect, nature_name, projected_stats
     from knowledge.places import place_name
     from knowledge.shopping import ITEM_NAMES
     r = LeafGreenReader(mgba, decrypt=True)
@@ -126,13 +129,51 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
     feed.state.update(run=str(run_dir), model=model, journal=str(Path(ltm.path).parent.name))
 
     def mon(p, exp):
+        """Everything the window shows of one Pokémon. One from the PC (a SimpleNamespace of read_boxes) has no HP and stats of its own: it comes out healed, with those of its level."""
         rate = GROWTH_RATE.get(p.species_id, 0)
         lo, hi = (exp_for_level(rate, p.level) if p.level > 1 else 0), exp_for_level(rate, min(100, p.level + 1))
         ability, gender = r.read_traits(p)
-        return {"id": p.species_id, "ability": ability, "gender": gender, "nature": nature_name(p.personality), "nature_effect": nature_effect(p.personality),
+        return {"id": p.species_id, "pid": p.personality, "ability": ability, "gender": gender, "nature": nature_name(p.personality), "nature_effect": nature_effect(p.personality),
                 "ivs": list(p.ivs), "evs": list(p.evs), "name": p.species_name, "nick": p.nickname, "level": p.level, "hp": p.current_hp, "max": p.max_hp, "status": p.status,
                 "exp": max(0, min(1, (exp - lo) / (hi - lo))) if exp is not None and hi > lo else 0,
                 "moves": [[n, q] for n, q in zip(p.move_names, p.pp) if n], "item": ITEM_NAMES.get(p.held_item, "") if p.held_item else "", "stats": list(p.stats)}
+
+    def stored(p):
+        stats = projected_stats(p.species_id, p.ivs, p.evs, p.personality, p.level) or (1,) * 6
+        full = [MOVE_DATA.get(m, (0, "", 0))[2] for m in p.move_names]
+        return {**mon(SimpleNamespace(**{**vars(p), "stats": stats, "current_hp": stats[0], "max_hp": stats[0], "status": "healthy", "pp": full}), p.exp), "pc": True}
+
+    def chosen(carried) -> list:
+        """The six the player chose at the start, always in the same order, also while some of them wait in the PC; whoever is carried for the moment only (an HM helper, a catch) is not one of them."""
+        main = ltm.data.get("main_team") or []
+        here = {p["pid"]: p for p in carried}
+        if not main:
+            return carried
+        boxes = {m["personality"]: m for m in r.read_boxes()} if set(main) - set(here) else {}
+        return [here.get(pid) or stored(SimpleNamespace(**boxes[pid])) for pid in main if pid in here or pid in boxes]
+
+    def battle(party) -> dict:
+        """Both sides as they stand. The opponent's team is what it really has in this game's memory."""
+        lead, team = r.read_enemy_lead(), r.read_enemy_party()
+        trainer = bool(mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER)
+        if not trainer:
+            team = team[:1]
+        at, us = place_of(lead, team), active_slot(r, party)
+        if at is not None:
+            team[at] = lead                                # the party block of the one that is out is stale
+        elif team:                                         # the intro: the battle data are still those of the last battle
+            at, us = 0, next((i for i, p in enumerate(party) if p.current_hp), None)
+        who = r.read_trainer_opponent()
+        state = []
+        for side in (0, 1):
+            extra = [label for key, label in (("confused", "Confused"), ("infatuated", "Infatuated"), ("wrapped", "Trapped"), ("escape_prevention", "Can't escape"), ("nightmare", "Nightmare"),
+                                              ("cursed", "Cursed"), ("tormented", "Tormented")) if r.read_battle_volatiles(side).get(key)]
+            state.append({"stages": r.read_stat_stages(side), "extra": extra + (["Leech Seed"] if r.is_seeded(side) else [])})
+        field = r.read_battle_field()
+        for side, there in zip(state, field.pop("sides")):
+            side["field"] = there
+        return {"trainer": trainer, "foes": [mon(f, None) for f in team], "foe_at": at, "us_at": us, "sides": state, **field,
+                "who": {"class": who[1].title(), "name": who[2].title()} if who else None}
 
     def record(name, now):
         levels = seen["before"] or [[p["name"], p["level"]] for p in now]
@@ -144,19 +185,14 @@ def attach(mgba, ltm, client, run_dir="", model="", next_step=None) -> None:
         exp = r.read_party_exp()
         ctx = r.detect_context()
         out = {"context": ctx.name, "party": [mon(p, exp[i] if i < len(exp) else None) for i, p in enumerate(party)]}
-        fight = ctx == GameContext.IN_BATTLE
-        if fight:
-            foe = r.read_enemy_lead()
-            out["foe"] = mon(foe, None) if foe else None
-            out["active"] = r.read_active_battle_species()
-            out["trainer"] = bool(mgba.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER)
-        else:
-            out["foe"], out["active"], out["trainer"] = None, 0, False
+        out["six"] = chosen(out["party"])
+        fight = ctx == GameContext.IN_BATTLE or (seen["fighting"] and mgba.read32(Addr.GMAIN_CALLBACK2) == Addr.CB2_PARTY_MENU and mgba.read8(Addr.BATTLE_OUTCOME) == 0)      # choosing the next one
+        out["battle"] = battle(party) if fight else None
         if fight and not seen["fighting"]:
             seen["before"] = [[p["name"], p["level"]] for p in out["party"]]
         seen["fighting"] = fight
         n, bits = r.read_badges()
-        order = [p.species_id for p in house_rules.training(ltm, party)]
+        order = [p.personality for p in house_rules.training(ltm, house_rules.whole(party))]
         d = ltm.data
         top, who = house_rules.cap(ltm)
         sb2 = mgba.read32(Addr.SAVEBLOCK2_PTR)

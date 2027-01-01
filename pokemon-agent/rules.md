@@ -58,7 +58,7 @@
 
 > `CODE` for the level cap. Going even one level over it ruins the whole run, so the code goes back by itself to the moment before the battle that did it.
 
-- LEVEL CAP: no Pokémon may go above the ace of the next gym leader (of the Champion when all 8 gyms are beaten). One level over ruins the whole run: such a battle is undone.
+- LEVEL CAP: no Pokémon may go above the ace of the next gym leader (of the Champion when all 8 gyms are beaten). When the gym after it is no stronger, the cap is 2 levels under that one's: beating a leader lifts the team a level or two, and it must still fit (Koga 41, then Sabrina 43). One level over ruins the whole run: such a battle is undone.
 - NEAR THE CAP: plan for it. Switch the lead to the next in the order, share experience by switching, move the Exp. Share. Two of the team near the cap: go straight to the gym, round the trainers, beat the leader, then come back and fight those trainers.
 - LOWEST LEVEL WINS: beat every boss, above all the Champion, at the lowest level you can. Think the team can win? Try the boss now, without more training.
 

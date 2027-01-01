@@ -1682,12 +1682,12 @@ class OverworldMixin:
             cap = level_cap(self.reader.read_badges()[1])
             if target_level > cap:
                 return f"NUZLOCKE level cap L{cap}: nobody may go past it before the next Leader — grind({cap}) at most."
-        from knowledge.house_rules import cap as house_cap, level_rule
+        from knowledge.house_rules import cap as house_cap, cap_why, level_rule
         if level_rule():
             top, who = house_cap(self.ltm)
             target_level = min(target_level, top)
             if not balance and max((p.level for p in party if not focus or p.personality == focus), default=0) >= top:
-                return f"LEVEL CAP L{top} ({who}'s ace): already reached. Do not train further, go and fight {who}. grind() with no level still lifts teammates who trail."
+                return f"LEVEL CAP L{top} ({cap_why(self.ltm)}): already reached. Do not train further, go and fight {who}. grind() with no level still lifts teammates who trail."
         key = (balance, target_level, focus)
         run = self._grind_run if (self._grind_run and self._grind_run["key"] == key) else None
         if run is None:

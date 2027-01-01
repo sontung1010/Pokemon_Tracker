@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from math import prod
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from zlib import crc32
@@ -26,7 +27,9 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 sys.path.insert(0, str(AGENT))
 from knowledge.data.move_data import MOVE_DATA
 from knowledge.data.species_data import SPECIES_DATA
+from knowledge.move_semantics import ABILITY_IMMUNITY, kind_of
 from knowledge.story_beats import BY_KEY as STEPS
+from knowledge.type_chart import get_effectiveness
 
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 CHUNK = 400_000
@@ -167,10 +170,22 @@ def state() -> dict:
         return {"alive": False}
     s["alive"] = alive(s.get("pid"))
     s["next"] = STEPS[s["next"]].title if s.get("next") in STEPS else ""
-    for p in [*(s.get("party") or []), *filter(None, [s.get("foe")])]:
+    battle = s.get("battle") or {}
+    for p in [*(s.get("party") or []), *(s.get("six") or []), *battle.get("foes", [])]:
         p["types"] = SPECIES_DATA.get(p["id"], (0, ()))[1]
         p["moves"] = [[name, pp, *MOVE_DATA.get(name, (0, "", pp))] for name, pp in p["moves"]]        # name, PP left, power, type, full PP
+    if battle and battle["us_at"] is not None and battle["foe_at"] is not None:
+        us, foe = s["party"][battle["us_at"]], battle["foes"][battle["foe_at"]]
+        battle["effect"] = [[effect(m, other) for m in p["moves"]] for p, other in ((us, foe), (foe, us))]
     return s
+
+
+def effect(move: list, target: dict) -> float | None:
+    """How much the target's types (and an ability like Levitate) make of this attack; None for a status move, or one with fixed damage (Night Shade) that hits."""
+    name, _pp, power, kind, _full = move
+    immune = {ability.lower(): t for ability, t in ABILITY_IMMUNITY.values()}.get((target.get("ability") or "").lower())
+    factor = 0 if kind == immune else prod(get_effectiveness(kind, t) for t in target["types"])
+    return None if not power or (factor and kind_of(name) in ("fixed", "ohko", "reactive")) else factor
 
 
 def alive(pid) -> bool:

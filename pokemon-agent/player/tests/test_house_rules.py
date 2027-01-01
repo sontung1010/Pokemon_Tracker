@@ -46,6 +46,17 @@ def test_the_cap_follows_the_next_boss():
     assert hr.cap(journal(*every)) == (63, "Champion Blue") and hr.cap(journal(*every, milestones=["hall_of_fame"]))[0] == 75
 
 
+def test_the_cap_leaves_room_for_what_the_win_itself_gives(monkeypatch):
+    """Koga's and Sabrina's aces are both L43: at a cap of 43 the win over Koga would put the team over Sabrina's."""
+    from knowledge import readiness
+    won = ["Brock", "Misty", "Lt. Surge", "Erika"]
+    assert hr.cap(journal(*won)) == (41, "Koga") and hr.cap(journal(*won, "Koga")) == (43, "Sabrina") and hr.cap(journal(*won, "Koga", "Sabrina")) == (47, "Blaine")
+    assert hr.cap(journal(*won, "Sabrina")) == (43, "Koga")                               # she is beaten already: nothing to leave room for
+    assert "Koga's ace is L43" in hr.cap_why(journal(*won)) and hr.cap_why(journal(*won[:3])) == "Erika's ace"
+    monkeypatch.setitem(readiness.GYM_ACE_LEVEL, "Blaine", 40)                            # a later gym that is weaker pulls down all before it
+    assert [hr.cap(journal(*won, *more))[0] for more in ((), ("Koga",), ("Koga", "Sabrina"))] == [36, 38, 40]
+
+
 def test_the_order_puts_a_counter_first_and_a_victim_last():
     assert order(party(), "Brock", 14)[0].species_name == "Bulbasaur"
     surge = [p.species_name for p in order(party(), "Lt. Surge", 24)]

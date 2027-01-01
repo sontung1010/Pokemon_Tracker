@@ -28,7 +28,7 @@ The game only runs once you have pressed **Continue** and while the window is op
 | `player/` | The agent: decision loop, skills, game knowledge, emulator. Technical guide in [player/README.md](player/README.md) |
 | `player/.env` | The switches: model, locked team, level cap and more. The template is `player/.env.example` |
 | `player/logs/` | The data of every run (see below) |
-| `dashboard/` | The window with the game, the team and the journal. Its colors and scenery come from `../team-tracker` (`themes.js`, `bg/`) and change with the place in the game. The font is Jersey 15, under the OFL license in `jersey15-license.txt` |
+| `dashboard/` | The window with the game, the chosen six, the journal and, in a battle, both teams side by side (point at a Pokémon for its details). Its colors and scenery come from `../team-tracker` (`themes.js`, `bg/`) and change with the place in the game. The font is Jersey 15, under the OFL license in `jersey15-license.txt` |
 | `roms/`, `saves/` | Copy your ROM and your saves into these. GitHub only keeps the empty folders |
 | `agent-saves/` | The `.sav` files the agent has played, apart from your own in `saves/`. Made while playing, never put on GitHub |
 | `setup/` | Installs and starts the model. `setup.sh` makes `models/`, `ollama/` and `mgba/` in here; GitHub does not keep those three |

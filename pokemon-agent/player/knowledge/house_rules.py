@@ -3,7 +3,7 @@
 LOCK_TEAM=true      no swapping, and no catching but for DEX_CATCH. If the save has no National Pokédex, catching opens again after the first Hall of Fame (the Sevii story asks for 60 species): catches go to the PC.
 DEX_CATCH=true      with a locked team, new species may still be caught until 50 are owned: Oak's aides pay with the Amulet Coin (40) and the Exp. Share (50). They stay in the PC.
 BATTLE_ITEMS=false  no Bag item during a battle.
-LEVEL_CAP=true      nobody trains past the next boss's ace, and no advice to train before a boss has been lost to.
+LEVEL_CAP=true      nobody trains past the next boss's ace (2 levels less when the gym after it is no stronger), and no advice to train before a boss has been lost to.
 NO_PACING=true      no walking up and down in grass for experience: grind() stays shut.
 After a loss to a gym leader the team trains first, in the training order, on a walk past wild Pokémon (train_first): one more level for anybody, then it tries again.
 Everybody strong enough at the cap already (settled): no must; the model fights again with a new plan (knowledge/boss_plan.py) or gives a weak one a level first (choice).
@@ -32,6 +32,7 @@ ROAD_RETRY = 6                                      # and after a battle with hi
 RETRY_LEVELS = 1                                    # levels the team gains together after a loss before the boss is tried again, however often he won (the player, 2027-01-01: try, train, repeat)
 WALKS = {"Brock": "Call go_to('Viridian City'), then go_to('Pewter City'): the way there and back leads through Viridian Forest."}
 WALK = "Walk with go_to through a route or cave with wild Pokémon to the place behind it, and back."
+CAP_GAP = 2                                         # levels between the cap of one gym and that of the next, at least
 CHAMPION_ACE, REMATCH_ACE = 63, 75                  # Blue's best Pokémon, first time and rematch (read from the ROM)
 FLAG_NETWORK_MACHINE = 0x844                        # the last Sevii Islands step: the League's stronger teams are open
 _cleared = False                                    # set by block() from the journal, for the callers that have no journal at hand
@@ -147,15 +148,29 @@ def level_rule() -> bool:
 
 
 def cap(ltm) -> tuple[int, str]:
-    """(level cap, whose ace it is) for the journal's progress."""
+    """(level cap, for whom) for the journal's progress: the ace's level, but always CAP_GAP under the cap of the gym after it. Koga and Sabrina both have L43: the fight with Koga lifts the team a
+    level or two, and it would stand over Sabrina's cap (the player, 2027-01-02)."""
     from knowledge.leafgreen_data import GYMS
     from knowledge.readiness import GYM_ACE_LEVEL
     data = getattr(ltm, "data", None) or {}
     beaten = set(data.get("gyms_beaten", []))
     if "hall_of_fame" in data.get("milestones", []):
         return REMATCH_ACE, "Champion Blue (rematch)"
-    nxt = next((g["leader"] for g in GYMS if g["leader"] not in beaten), None)
-    return (GYM_ACE_LEVEL[nxt], nxt) if nxt else (CHAMPION_ACE, "Champion Blue")
+    ahead = [g["leader"] for g in GYMS if g["leader"] not in beaten]
+    if not ahead:
+        return CHAMPION_ACE, "Champion Blue"
+    top = CHAMPION_ACE
+    for leader in reversed(ahead):
+        top = min(GYM_ACE_LEVEL[leader], top - CAP_GAP)
+    return top, ahead[0]
+
+
+def cap_why(ltm) -> str:
+    """Where the cap comes from, for the texts that name it."""
+    from knowledge.readiness import GYM_ACE_LEVEL
+    top, who = cap(ltm)
+    ace = GYM_ACE_LEVEL.get(who, top)
+    return f"{who}'s ace" if ace <= top else f"{who}'s ace is L{ace}; lower, because beating {who} lifts the team a level or two and it must still fit the cap of the gym after that"
 
 
 def capped_wild(ltm, level: int, tried_to_flee: bool, rest: bool) -> str:
@@ -166,14 +181,14 @@ def capped_wild(ltm, level: int, tried_to_flee: bool, rest: bool) -> str:
     top, who = cap(ltm)
     if level < top:
         return ""
-    return (f"LEVEL CAP: your active Pokémon is L{level}, the cap is L{top} ({who}'s ace), and even a share of this foe's experience takes it over. "
+    return (f"LEVEL CAP: your active Pokémon is L{level}, the cap is L{top} ({cap_why(ltm)}), and even a share of this foe's experience takes it over. "
             "Call flee_battle(). (A caught Pokémon gives no experience: catch() is fine.)")
 
 
 def capped_candy(ltm, mon) -> str:
     """Why `mon` may not eat a Rare Candy ('' = it may)."""
     top, who = cap(ltm)
-    return f"LEVEL CAP: {mon.species_name} is L{mon.level}, the cap is L{top} ({who}'s ace). No Rare Candy." if level_rule() and mon.level >= top else ""
+    return f"LEVEL CAP: {mon.species_name} is L{mon.level}, the cap is L{top} ({cap_why(ltm)}). No Rare Candy." if level_rule() and mon.level >= top else ""
 
 
 def goal(rt):
@@ -348,7 +363,7 @@ def block(ltm=None, party=(), step="", caught=None, boost="") -> str:
         top, who = cap(ltm)
         full = [p.species_name for p in party if p.level >= top]
         shut, room = ([p.species_name for p in party if p.level >= top and rests(p) is r] for r in (True, False))
-        now.append(f"- LEVEL CAP NOW: L{top} ({who}'s ace)." + (f" Already there: {', '.join(full)}." if full else " Everyone is under it.")
+        now.append(f"- LEVEL CAP NOW: L{top} ({cap_why(ltm)})." + (f" Already there: {', '.join(full)}." if full else " Everyone is under it.")
                    + (f" Keep {', '.join(shut)} out of every battle but {who}'s: one more beaten foe and it is undone." if shut else "")
                    + (f" Room for a little more experience, only to finish a fight for a weaker one: {', '.join(room)}." if room else ""))
         if line := _training_line(ltm, party):
