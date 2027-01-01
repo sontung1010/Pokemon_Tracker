@@ -10,7 +10,7 @@ from agent.skills.base import log_once
 from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext
-from knowledge import cap_plan, house_rules, story_bosses, switch_training
+from knowledge import boss_plan, cap_plan, house_rules, story_bosses, switch_training
 from knowledge.training_order import NEAR
 
 VAR_STARTER = 0x4031
@@ -149,7 +149,7 @@ class StoryTeamMixin:
             return ""
         self._way_told.add((step, tuple(target)))
         return (f"NOT THE WAY: the team is ready for {leader} now, and {self._dest_name(destination)} leads away from there. The next step is quest('{step}'): it walks there by itself, and fetches and "
-                f"heals the team on the way. (Not travelling yet. Only with a good reason: ask for the same trip again.)")
+                f"heals the team on the way. (Not travelling yet. Only with a good reason{', like a level for a weak one,' if house_rules.settled(self.ltm, party) else ''} ask for the same trip again.)")
 
     # ── training ─────────────────────────────────────────────────────────────────
     def _exp_of(self):
@@ -186,7 +186,7 @@ class StoryTeamMixin:
     def _pupil_plan(self) -> tuple:
         """(what to do, the party slot to switch to, the text) while a pupil is out: knowledge.switch_training.plan. ('', None, '') = nothing."""
         none = ("", None, "")
-        if not self._pc_bench_on() or self.reader.detect_context() != GameContext.IN_BATTLE:
+        if boss_plan.live() or not self._pc_bench_on() or self.reader.detect_context() != GameContext.IN_BATTLE:
             return none
         try:
             from agent.battle_brief import wanted
@@ -236,7 +236,7 @@ class StoryTeamMixin:
             if foe is None or slot is None or not party[slot].current_hp or not foe.current_hp:
                 return ""
             at = None if forced_party_screen(self.mgba, self.reader) else active_slot(self.reader, party)
-            if at == slot:
+            if at == slot or (plan := boss_plan.pick(party, at)) and plan[0] == slot:
                 return ""
             why = switch_training.bad_entry(party, slot, at, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **self.reader.read_foe_battler()))
             return why if why and self._first_word("entry", party[slot].personality) else ""

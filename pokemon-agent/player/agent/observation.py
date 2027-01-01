@@ -40,6 +40,7 @@ from knowledge.map_graph import MAP_KIND, OUTDOOR_BANK
 from knowledge.story_beats import story_line
 from agent.battle_brief import wanted
 from knowledge.matchup import Foe, better_matchup, low_hp_advice, roster
+from knowledge import boss_plan
 from knowledge.move_semantics import net_accuracy
 from knowledge.mon_quality import assess as assess_iv, hidden_power
 from knowledge.move_semantics import catch_setup_hint
@@ -526,7 +527,10 @@ def _battle(t: Tick) -> list[str]:
     catching = _safe("catch_kind", lambda: _catch_kind(t, enemy), "")
     mine_st, foe_st = _safe("stages_mine", lambda: r.read_stat_stages(0), {}), _safe("stages_foe", lambda: r.read_stat_stages(1), {})
     acc_stage = net_accuracy(mine_st, foe_st)
-    stall = "" if catching or not enemy else _safe("stall", lambda: _stall_line(t, me, at, move_names, pp_view, d_slot, enemy, trapped), "")
+    if enemy and run.battle_is_trainer and boss_plan.live():
+        _safe("plan", lambda: boss_plan.refresh(enemy, r.read_enemy_party()), None)
+    planned = run.battle_is_trainer and boss_plan.live()             # a gym leader who won before: one plan, no second opinion beside it
+    stall = "" if catching or not enemy or planned and not trapped and _safe("plan", lambda: boss_plan.elsewhere(party, at), False) else _safe("stall", lambda: _stall_line(t, me, at, move_names, pp_view, d_slot, enemy, trapped), "")
     out.append(battle_summary(move_names, run.current_enemy, me.hp_percent, pp_view, stall=stall, attacker_types=lead_types, catching=bool(catching),
                               opponent_status=enemy.status if enemy else "", disabled_slot=d_slot, disabled_turns=d_turns,
                               backup_hint=hint, wild=not run.battle_is_trainer, user_level=me.level, user_hp_frac=me.hp_percent,
@@ -538,7 +542,7 @@ def _battle(t: Tick) -> list[str]:
         heals = _safe("heals", lambda: [HEAL_HP[i] for i, q in r.read_items_pocket() if q and i in HEAL_HP], [])
         for line in (roster(party, active, foe=foe, active_i=at), "" if trapped else better_matchup(party, active, foe=foe, active_i=at, wild=not run.battle_is_trainer, catching=bool(catching),
                                                                                                           new=not run.battle_is_trainer and wanted(r, enemy)),
-                     low_hp_advice(party, active, foe, heals, wild=not run.battle_is_trainer, trapped=trapped, active_i=at)):
+                     "" if planned else low_hp_advice(party, active, foe, heals, wild=not run.battle_is_trainer, trapped=trapped, active_i=at)):
             if line:
                 out.append(line)
     cure = _safe("status_cure", lambda: cure_hint(me.nickname or me.species_name or "Your lead", me.status, dict(r.read_items_pocket()), me.hp_percent), "")
@@ -553,7 +557,7 @@ def _battle(t: Tick) -> list[str]:
             out.append(f"Foe IVs (peek enabled): {q.summary()}")
     session = t.grind or {}
     ace_goal = int(session.get("target") or 0) if session and not session.get("balance") else 0        # grind(<level>) trains the best Pokémon: never also nudge the laggard
-    xp = _safe("xp_share", lambda: xp_share_hint(party, active, enemy.level if enemy and enemy.max_hp else 0, ace_goal, active_i=at), "")
+    xp = "" if planned else _safe("xp_share", lambda: xp_share_hint(party, active, enemy.level if enemy and enemy.max_hp else 0, ace_goal, active_i=at), "")
     if xp:
         out.append(xp)
     if held:
@@ -630,6 +634,8 @@ def _foe_down(t: Tick, enemy, active: int) -> list[str]:
         types = POKEMON_TYPES.get((nxt.species_name or "").upper().strip(), ())
         out.append(f"NEXT FOE: {nxt.species_name} L{nxt.level}" + (f" [{'/'.join(types)}]" if types else "") + ".")
         foe = Foe(nxt.species_name or "", nxt.level or 0, types)
+        if plan := _safe("plan", lambda: boss_plan.send_in(party, nxt.species_id), ""):
+            out.append(f"{plan}.")
     out.append("Call advance_dialog() to go on to the next Pokémon or the end of the battle (if the game is offering a change of Pokémon, "
                "switch_pokemon('<name>') takes it for free).")
     line = _safe("foe_down_roster", lambda: roster(party, active, foe=foe, active_i=active_slot(t.reader, party)), "") if foe else ""

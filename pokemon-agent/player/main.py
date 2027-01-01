@@ -13,7 +13,7 @@ from game.state import GameContext, GameState, StateDiff, can_battle, wiped_out
 from game.tilemap_reader import TilemapReader
 from agent.lm_studio_client import AgentClient
 from agent.llm_retry import LLMFatalError
-from agent import events
+from agent import boss_try, events
 from memory.short_term import ShortTermMemory
 from memory.long_term import LongTermMemory
 from memory.battle_journal import BattleJournal, BattleRecord
@@ -517,6 +517,7 @@ def _record_battle(s: dict, run: "_RunState", reader: LeafGreenReader,
                 ltm.data.setdefault("gym_losses", {})[f"{here[0]}/{here[1]}"] = sum(p.level for p in house_rules.whole(reader.read_party()) if not house_rules.is_helper(p))
                 boss, lost = house_rules.cap(ltm)[1], ltm.data.setdefault("boss_losses", {})
                 lost[boss] = lost.get(boss, 0) + 1
+                boss_try.keep(ltm, s.get("boss"), boss)
         except Exception:
             log_once("main.gym_loss", "main: recording the gym loss failed (challenge_leader will not hold off)")
     foe = (s.get("foe_name") or "").upper().strip()

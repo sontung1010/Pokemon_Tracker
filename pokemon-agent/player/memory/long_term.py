@@ -26,6 +26,7 @@ DEFAULTS = {
     "helper_for": {},           # the HM move the helper was fetched for and has not used yet: {"move", "visits" to a Pokémon Center since}
     "helper_wanted": "",        # the HM move a helper must still be caught for
     "boss_losses": {},          # {boss: times lost to}
+    "boss_tries": [],           # the lost battles against the next gym leader, turn by turn: {"boss", "rows"} (agent/boss_try.py); the next plan is made from them (knowledge/boss_plan.py)
     "skipped_trainers": [],     # defeat flags of trainers walked round on the run to a gym: they are fought after the badge
     "road_boss": "", "road_from": 0, "road_need": 0,    # the rival on the way to the next gym while he is not beaten, and the team's levels together when he came next / that it needs to try him again (house_rules.road_wait)
     "stage": "", "stage_need": {},    # the story boss the whole team is together for now, and after a loss there the team's levels it takes to go again (agent/skills/story_team.py)

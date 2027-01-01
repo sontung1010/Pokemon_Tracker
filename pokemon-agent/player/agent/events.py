@@ -343,6 +343,11 @@ def _observe_battle(reader) -> None:
             emit("foe_ko", f"{name} fainted", major=False)
         cur["foe"], cur["foe_hp"], cur["foe_species"] = label, foe.current_hp, species
         cur["foe_name"], cur["foe_level"] = name, foe.level or 0
+        try:
+            from agent import boss_try
+            boss_try.watch(reader, cur)
+        except Exception:
+            log_once("events.boss_try", "events: could not write down this turn of the leader's battle (the next plan knows less)")
         return
     if cur is not None and _battle_party_screen(reader):
         return                                       # a faint's replacement screen (or the trainer's "change Pokémon?") is the battle still going: closing it here split ONE battle in two
@@ -375,6 +380,11 @@ def _close_battle(reader, cur: dict, lost: bool = False) -> None:
                "active": (active.species_name if active else cur["lead"]),
                "hp_pct": (active.current_hp / active.max_hp if active and active.max_hp else 0.0),
                "wiped": wiped, "announced": cur["announced"]}
+    try:
+        from agent import boss_try
+        summary["boss"] = boss_try.close(reader, cur, wiped or outcome == "lost")
+    except Exception:
+        log_once("events.boss_try", "events: could not write down this turn of the leader's battle (the next plan knows less)")
     _S["last_battle"] = summary
     for fn in list(_S["hooks"]):
         try:

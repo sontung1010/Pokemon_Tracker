@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext, can_battle, shown_name
+from knowledge import boss_plan
 
 
 def _moves(names, pp) -> str:
@@ -54,8 +55,10 @@ def _brief(reader, told, catching) -> tuple:
     if now == told or not me.current_hp or not foe.current_hp:
         return "", told
     trainer, hunt = bool(reader.client.read32(Addr.BATTLE_TYPE_FLAGS) & Addr.BATTLE_TYPE_TRAINER), bool(catching())
+    if boss_plan.live():
+        boss_plan.refresh(foe, reader.read_enemy_party())
     stall = ""
-    if not hunt:
+    if not hunt and not (boss_plan.live() and not reader.is_trapped(0) and boss_plan.elsewhere(party, at)):
         try:
             stall = _stall_line(SimpleNamespace(reader=reader, state=SimpleNamespace(party=party)), me, at, names, pp, disabled, foe, reader.is_trapped(0))
         except Exception:

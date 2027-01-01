@@ -7,7 +7,7 @@ from agent.skills.nav import FLAG_SYS_ON_CYCLING_ROAD
 from game.constants import Addr
 from game.memory_reader import active_slot
 from game.state import GameContext
-from knowledge import sweeps
+from knowledge import boss_plan, house_rules, sweeps
 from knowledge.data.game_corner_data import COIN_CASE
 from knowledge.league_rooms import LEAGUE_ROOM_MAPS
 from knowledge.navigation import MAP_NAMES
@@ -1470,6 +1470,8 @@ class OverworldMixin:
         if trainer and level_rule() and cap(self.ltm)[1] == trainer:            # at low levels the matchup alone is not enough: a L1 Wingull led against Brock
             from knowledge.training_order import best_now
             able = best_now([p for p in self.reader.read_party() if _can_lead(p)], trainer)
+            plan = boss_plan.make(self.ltm, [p for p in house_rules.whole(self.reader.read_party()) if not house_rules.is_helper(p)], trainer)          # lost to this leader before: the new plan says who starts
+            able = [p for p in able if plan and p.personality == plan["lead"]] or able
             if able:
                 return self._set_lead_by(lambda party: next((i for i, p in enumerate(party) if p.personality == able[0].personality), None))
         self._set_lead_by((lambda party: boss_lead_vs(party, trainer)) if trainer else boss_lead_slot)

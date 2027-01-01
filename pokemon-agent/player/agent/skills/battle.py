@@ -4,6 +4,7 @@ best-move auto-fight driver. See agent.lm_studio_client.AgentClient
 from agent.skills.base import log_once
 from game.memory_reader import active_slot
 from game.state import can_battle, shown_name, true_species
+from knowledge import boss_plan
 import re
 
 
@@ -760,6 +761,8 @@ class BattleMixin:
         """Use the free switch ourselves when the ace is on the field and a lagging teammate can take the next fight (knowledge.party.pick_shift_trainee):
         a watched run left the ace 8-11 levels over a team that never got a turn because the model never took the offer. '' = nothing done."""
         from knowledge.party import pick_shift_trainee
+        if boss_plan.live():                           # a gym leader: the plan says who is next
+            return ""
         try:
             party = self.reader.read_party()
             idx = active_slot(self.reader, party)
@@ -787,6 +790,10 @@ class BattleMixin:
             idx = active_slot(self.reader, party)
             idx = -1 if idx is None else idx
             foe = self.reader.read_enemy_lead()
+            if boss_plan.live():
+                boss_plan.refresh(foe, self.reader.read_enemy_party())
+            if boss_plan.live() and (nxt := self.reader.read_next_foe()) and (plan := boss_plan.send_in(party, nxt.species_id)):
+                return f"FREE SWITCH: {nxt.species_name} L{nxt.level} comes next, and a change now costs no turn. {plan}. If that one is out already: use_move."
             left = sum(1 for m in self.reader.read_enemy_party() if m.current_hp > 0)
             return shift_switch_offer(party, idx, left, (foe.level or 0) if foe else 0, self.reader.read_next_foe())
         except Exception:

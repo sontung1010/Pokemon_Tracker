@@ -23,7 +23,7 @@ FIT = 0.5                  # under this the last moment on the field is no place
 LAB_RIVAL = (326, 327, 328)                # the first battle, in Oak's lab: losing it is part of the story
 NEAR_CENTER = 2            # maps to the Pokémon Center (its door counts as one): so near, a catch is taken there at once
 NOTE_LEVELS = 6            # levels the team gains together until the line about a lost battle has done its work
-CARRIED = ("gym_losses", "boss_losses", "beat_losses", "league_losses", "road_need", "road_from", "total_battles", "battles_lost", "outs")
+CARRIED = ("gym_losses", "boss_losses", "boss_tries", "beat_losses", "league_losses", "road_need", "road_from", "total_battles", "battles_lost", "outs")
 
 
 class TeamOutMixin:
@@ -114,7 +114,9 @@ class TeamOutMixin:
         self.ltm.data["stage_need"] = need
         where = "before that battle" if back == safe else "the last time the team was healthy" if back.name == READY else "the last time in a Pokémon Center"
         again = f" It beat the team {times} times in a row: stay away from it until the team has grown." if times > 1 else ""
-        self.ltm.data["out_note"] = (f"- UNDONE: all of the main team fainted against {name}, so the game went back to {where}. Do it differently: heal() first, start with another Pokémon, "
+        boss = house_rules.cap(self.ltm)[1]
+        self.ltm.data["out_note"] = (f"- UNDONE: the battle against {boss} was lost, so the game went back to {where}. Next time: a new plan, see PLAN." if number and number == cap_plan.LEADER_IDS.get(boss)
+                                     else f"- UNDONE: all of the main team fainted against {name}, so the game went back to {where}. Do it differently: heal() first, start with another Pokémon, "
                                      f"switch earlier, or train before it.{again}")
         self.ltm.save()
         return f"TEAM OUT: all of the main team fainted against {name}: the game is back at the moment {where}" + (f" ({times} times now)" if times > 1 else "")

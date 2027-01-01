@@ -239,7 +239,10 @@ SURE = 0.1                     # a switch is only proposed for a win with this s
 def hold_or_switch(party, me_i: int, foe: Foe, wild: bool = False, catching: bool = False, new: bool = False) -> str:
     """For a locked team: does the Pokémon that is out win this fight, and if not, who would even after the free hit? '' = nothing worth saying.
     A weakness alone decides nothing: who takes ×2 but hits ×2 first may well stay (the player, 2026-12-31). So both sides' damage is compared, not the types."""
+    from knowledge import boss_plan
     from knowledge.house_rules import is_helper, rests
+    if not wild and (text := boss_plan.advice(party, me_i)):          # a gym leader who won before: the plan for this try decides
+        return text
     if not foe.types or not foe.level or not any(foe.moves):          # without its moves it would seem harmless
         return ""
     from knowledge.house_rules import benches, cap_now

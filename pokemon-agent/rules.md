@@ -72,11 +72,13 @@
 - IN A GYM: beat its trainers first, while who is at the level cap waits in the PC. Then fetch it, heal, and fight the leader.
 
 > `CODE` After a loss to a gym leader, a rival or Giovanni the team trains until any one of the six has gained a level. Then it tries again, and so on until it wins. The number of losses does not matter; the only limit is the level cap.
+> When everybody strong enough for a gym leader (80 % of the cap) is at the cap already, training is no must: the model chooses between fighting again at once and one more level for a weak one.
+> Every battle against a gym leader is written down turn by turn. After a loss the code makes a new PLAN from it (who takes which Pokémon, with which move), never the same one twice, and puts the one that starts in the lead.
 
 > `CODE` When all of the six in the party have fainted, the battle is lost, also while an HM helper or a catch still stands: the game goes back to the last checkpoint, the one from the last
 > Pokémon Center.
 
-- AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train in the TRAINING ORDER until anybody has gained one level, then try the boss again. Lost again: train again, one more level, and so on until you win. Change the plan each time too (lead, moves, TMs, held items).
+- AFTER A LOSS: the code goes back to the last checkpoint by itself, never load. Train in the TRAINING ORDER until anybody has gained one level, then try the boss again. Lost again: train again, one more level, and so on until you win. Is everybody strong enough at the level cap already? Then you choose: fight again at once, or first one more level for a weak one (better stats, maybe a new move). Every try needs a NEW tactic that uses what the last battle taught: follow the PLAN below, or make a better one.
 
 ## How to train
 

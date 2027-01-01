@@ -72,12 +72,16 @@ def _healthy_roster(reader) -> str:
 
 def _against(reader, slots) -> tuple:
     """knowledge.matchup.replacements for the foe that is out now; ({}, '') when it cannot be read or is down too."""
+    from knowledge import boss_plan
     from knowledge.matchup import Foe, replacements
     try:
         foe = reader.read_enemy_lead()
         if foe is None or foe.current_hp <= 0 or not foe.species_name:
             return {}, ""
-        return replacements(slots, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()))
+        if boss_plan.live():
+            boss_plan.refresh(foe, reader.read_enemy_party())
+        said, best = replacements(slots, Foe(name=foe.species_name, level=foe.level or 0, hp=foe.current_hp, max_hp=foe.max_hp, **reader.read_foe_battler()))
+        return said, boss_plan.send_in(reader.read_party()) or best
     except Exception:
         return {}, ""
 
