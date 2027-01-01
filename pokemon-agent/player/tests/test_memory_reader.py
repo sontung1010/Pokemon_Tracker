@@ -145,6 +145,18 @@ def test_read_enemy_lead_follows_the_live_battler_of_this_battle():
     assert (enemy.species_id, enemy.level, enemy.current_hp) == (95, 14, 21)
 
 
+def test_read_enemy_lead_has_the_moves_of_the_one_that_is_out_though_all_share_a_personality():
+    """Fisherman Ned on Route 12: his Poliwag was shown without moves, with the nickname and stats of the fainted Goldeen before it."""
+    fc = FakeClient()
+    team = [(118, 0, 51, 39), (60, 49, 49, 55), (118, 51, 51, 64)]                                                # species, HP, max HP, first move
+    for i, (species, hp, top, move) in enumerate(team):
+        fc.set_bytes(Addr.ENEMY_PARTY + 100 * i, build_party_mon(0x3333, 0x1234, level=22, cur_hp=hp, max_hp=top, species=species, moves=(move, 0, 0, 0), pp=(9, 0, 0, 0)))
+    for i, (species, _, top, move) in enumerate(team[1:], 1):
+        _stage_battler(fc, 0x3333, species=species, level=22, hp=18 if i == 1 else top, max_hp=top)
+        enemy = make_reader(fc).read_enemy_lead()
+        assert (enemy.species_id, enemy.move_ids[0], enemy.max_hp) == (species, move, top)
+
+
 def test_detect_context_overworld():
     fc = FakeClient()
     stage_overworld(fc)

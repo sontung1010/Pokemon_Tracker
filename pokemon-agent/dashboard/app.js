@@ -294,22 +294,21 @@ function fight(s, b) {
   const teams = [s.party, b.foes];
   const out = [s.party[b.us_at], b.foes[b.foe_at]];
   const side = (i) => `<div class="side ${i ? 'theirs' : 'ours'}">${crew(s, i, teams[i], out[i])}${out[i] ? plate(out[i], b.sides[i], b.effect?.[i]) : ''}</div>`;
-  const fighter = (i) => (out[i] ? `<img class="${i ? '' : 'us'} ${out[i].hp ? '' : 'out'}" src="${sprite(out[i])}" alt="">` : '<i></i>');
+  const boss = BOSSES.find(([name]) => name.toLowerCase() === b.who?.name.toLowerCase());
   const spot = [s.place, `turn ${b.turn}`, b.weather].filter(Boolean).map(esc).join(', ');
-  return `<div class="spot">${spot}</div>${side(0)}${fighter(0)}<strong>VS</strong>${fighter(1)}${side(1)}`;
+  return `${side(0)}<div class="middle"><span>${spot}</span><strong>VS</strong>${boss ? portrait(boss) : ''}</div>${side(1)}`;
 }
 
-/** Who leads this side, and its whole team as small pictures; the details of each are in the tip. */
+/** Who leads this side, and its whole team. The pictures are shown at 1 or 2 times their own size, never in between: that is what keeps the pixels whole. The details of each are in the tip. */
 function crew(s, i, team, out) {
-  const boss = i && BOSSES.find(([name]) => name.toLowerCase() === s.battle.who?.name.toLowerCase());
   const name = i ? rival(s.battle).replace(/^a (.)/, (_, c) => c.toUpperCase()) : 'Our team';
   const mate = (p, n) => {
     const share = p.max ? (100 * p.hp) / p.max : 0;
     const label = `${p.name}, level ${p.level}, ${p.hp ? `${p.hp} of ${p.max} HP` : 'fainted'}`;
     return `<button class="mate ${p === out ? 'on' : ''} ${p.hp ? '' : 'out'}" data-side="${i}" data-at="${n}" aria-label="${esc(label)}">
-      <img src="${sprite(p)}" alt="">${bar(share)}</button>`;
+      <span><img src="${sprite(p)}" alt=""></span>${bar(share)}</button>`;
   };
-  return `<div class="crew">${boss ? portrait(boss) : ''}<span class="lead"><b>${esc(name)}</b>${i && !s.battle.trainer ? '' : `<small>${team.filter((p) => p.hp).length} of ${team.length} can fight</small>`}</span>
+  return `<div class="crew"><span class="lead"><b>${esc(name)}</b>${i && !s.battle.trainer ? '' : `<small>${team.filter((p) => p.hp).length} of ${team.length} can fight</small>`}</span>
     <span class="mates">${team.map(mate).join('')}</span></div>`;
 }
 
@@ -324,7 +323,7 @@ function effects(side) {
   };
   const screen = ([name, n]) => `<span class="up">${name}${name === 'Spikes' ? ` ×${n}` : n ? ` ${n} turn${n > 1 ? 's' : ''}` : ''}</span>`;
   const all = [...Object.entries(side.stages).map(stage), ...side.extra.map((name) => `<span class="down">${name}</span>`), ...side.field.map(screen)];
-  return all.length ? `<div class="effects">${all.join('')}</div>` : '';
+  return all.join('');
 }
 
 function plate(p, side, effect) {
@@ -333,10 +332,8 @@ function plate(p, side, effect) {
     const factor = x === 1 ? '' : `<em class="${x > 1 ? 'strong' : 'weak'}" title="Effect on the Pokémon it faces">×${x}</em>`;
     return `<span class="${pp ? '' : 'no'}"><s style="background:${color(type)}" title="${TYPES[type]?.[0] || ''}"></s><u title="${esc(name)}">${esc(name)}</u>${factor}<i>${pp}/${Math.max(pp, full)}</i></span>`;
   };
-  const share = p.max ? Math.ceil((100 * p.hp) / p.max) : 0;
   return `<div class="plate"><div class="top"><b>${esc(p.name)}</b>${genderSign(p)}<span class="types">${typeTags(p)}</span><em>Lv ${p.level}</em></div>${hpBar(p)}
-    <div class="about">${hpText(p)}<span>${share}%</span>${p.ability ? `<span class="extra">${esc(p.ability)}</span>` : ''}${p.item ? `<span class="extra">${esc(p.item)}</span>` : ''}</div>
-    ${effects(side)}<div class="mv">${p.moves.map(attack).join('')}</div></div>`;
+    <div class="about">${hpText(p)}${p.ability ? `<span class="extra">${esc(p.ability)}</span>` : ''}${p.item ? `<span class="extra">${esc(p.item)}</span>` : ''}${effects(side)}</div><div class="mv">${p.moves.map(attack).join('')}</div></div>`;
 }
 
 /** Everything about the team member under the pointer. Asked again with every refresh, because the pictures may be new ones. */

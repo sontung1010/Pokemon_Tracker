@@ -473,17 +473,16 @@ class LeafGreenReader:
                 "ability": c.read8(bm + 0x20)}
 
     def read_enemy_lead(self) -> PokemonStatus | None:
-        """Decode the opponent's active Pokémon (gEnemyParty[0]) — the wild mon or
-        the trainer's current lead. gEnemyParty is a fixed global (not DMA-relocated),
+        """Decode the opponent's active Pokémon — the wild mon or whoever the trainer
+        has out (its own block of gEnemyParty, `_foe_block`). gEnemyParty is a fixed global (not DMA-relocated),
         600 bytes before gPlayerParty. Returns None if the slot is empty (no battle).
         Reads truth from memory so we never depend on the model to identify the foe."""
-        raw = self.client.read_range(Addr.ENEMY_PARTY, 100)
-        if len(raw) < 100 or raw[0x54] == 0:
+        raw = self._foe_block()
+        if raw is None:
             return None
         mon = self._sound_foe(self._decode_mon(raw, 0))
-        # gEnemyParty[0] is only the trainer's FIRST mon: when a later one is out (Brock's Onix
-        # after Geodude) it still showed the fainted Geodude — "Opponent: GEODUDE ... HP 0" for the
-        # whole second fight, and 'foe fainted' while a healthy foe was swinging. The live battler
+        # The party block lags behind (Brock's Onix once read "GEODUDE ... HP 0" for its whole fight,
+        # and 'foe fainted' while a healthy foe was swinging). The live battler
         # (gBattleMons[1]) is the truth for who is out and how much HP it has — but only once this battle
         # has filled it: while a battle is starting it still holds the LAST battle's foe (a hand-off then
         # read "a wild Wartortle L33 (HP 0/81)" for a Tentacool), so its personality must be in gEnemyParty.
@@ -500,10 +499,32 @@ class LeafGreenReader:
                         mon = replace(mon, true_id=mon.species_id, true_name=mon.species_name)      # a Ditto that transformed: still this Pokémon, in another form
                     mon = replace(mon, species_id=sp, species_name=SPECIES_NAMES.get(sp, f"#{sp}"),
                                   move_ids=[0] * 4, move_names=[""] * 4, pp=[0] * 4)
-                mon = replace(mon, current_hp=hp, max_hp=mx, level=lvl, status=decode_status(self.client.read32(bm + Addr.BATTLE_MON_STATUS1)))      # gEnemyParty[0] has the FIRST Pokémon's status
+                mon = replace(mon, current_hp=hp, max_hp=mx, level=lvl, status=decode_status(self.client.read32(bm + Addr.BATTLE_MON_STATUS1)))
         except Exception:
             pass
         return mon
+
+    def _foe_block(self) -> bytes | None:
+        """The 100 bytes of gEnemyParty that belong to the opponent's Pokémon that is out; None when there is no opponent. The first block until the live battler says otherwise:
+        it is found by personality, and by species, level and HP among several with the same personality (a trainer's Pokémon may share one)."""
+        raw = self.client.read_range(Addr.ENEMY_PARTY, 600)
+        if len(raw) < 100 or raw[0x54] == 0:
+            return None
+        blocks = [bytes(raw[i:i + 100]) for i in range(0, len(raw) - 99, 100)]
+        try:
+            bm = Addr.BATTLE_MON0_SPECIES + 0x58
+            species, hp, level = self.client.read16(bm), self.client.read16(bm + 0x28), self.client.read8(bm + 0x2A)
+            personality = self.client.read32(bm + 0x48).to_bytes(4, "little")
+            same = [b for b in blocks if b[0x54] and b[:4] == personality]
+            if len(same) < 2:
+                return same[0] if same else blocks[0]
+
+            def fits(b):
+                left = int.from_bytes(b[0x56:0x58], "little")
+                return self._decode_mon(b, 0).species_id == species, b[0x54] == level, left == hp, left > 0
+            return max(same, key=fits)                       # of equals the first
+        except Exception:
+            return blocks[0]
 
     def _sound_foe(self, mon: PokemonStatus) -> PokemonStatus:
         """`mon`, or — when its data block could not be read whole this frame — what the last good read of the SAME Pokémon said, with the HP and level of now (they are not encrypted).

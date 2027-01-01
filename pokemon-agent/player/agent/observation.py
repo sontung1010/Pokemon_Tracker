@@ -608,7 +608,7 @@ def _stall_line(t: Tick, me, at, move_names, pp, disabled, enemy, trapped: bool)
     from knowledge.training_order import hits
     usable = [n for i, n in enumerate(move_names) if n and i < len(pp) and pp[i] and i != disabled]
     foe = stall.FoeState(enemy.current_hp / enemy.max_hp, t.reader.is_seeded(1), stall.status_of(enemy.status))
-    foe_moves = t.reader.read_foe_battler().get("moves")            # the Pokémon that is out; enemy.move_names is empty from a trainer's second one on
+    foe_moves = t.reader.read_foe_battler().get("moves")            # the Pokémon that is out, with what Mimic or Transform gave it
     if not foe_moves:
         return ""                                                   # unknown moves would read as harmless
 
