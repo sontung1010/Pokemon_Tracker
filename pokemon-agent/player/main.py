@@ -902,6 +902,8 @@ def run_episode(rt: AgentRuntime, *, goal: Optional[Goal] = None, goal_desc: str
             if state.context == GameContext.OVERWORLD and not in_battle:
                 try:
                     client._heal_while_here()                # in a Pokémon Center with somebody hurt: the nurse first
+                    if used := client._patch_up():           # on the road, far from one: the Bag
+                        events.emit("note", f"healed from the Bag on the road: {', '.join(used)}")
                     state.party = reader.read_party()
                 except Exception:
                     log_once("main.heal_while_here", "main: could not heal in the Pokémon Center (continuing without it)")

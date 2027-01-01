@@ -5,6 +5,7 @@ PC when somebody still waits there (_complete_team). Where the PC can not take i
 from agent.skills.base import log_once
 from game.state import GameContext
 from knowledge import cap_plan, hm_policy, house_rules
+from knowledge.party import sick
 from knowledge.story_bosses import Stage
 from knowledge.tmhm import HM_MOVE_NAMES
 
@@ -65,7 +66,8 @@ class CapBenchMixin:
             house_rules.set_pupils(0)
 
     def _hurt_before_leader(self) -> bool:
-        return self._pc_bench_on() and not self._gym_pupils() and self._party_needs_heal()
+        """Back to the nurse before the next fight in the gym? For anything before the leader, for a status condition also between his trainers."""
+        return self._pc_bench_on() and (bool(sick(self.reader.read_party())) or not self._gym_pupils() and self._party_needs_heal())
 
     def _way_open(self, gym) -> bool:
         """Vermilion's and Celadon's gyms stand behind a Cut tree: without Cut in the party or in the PC the boss is not next yet."""

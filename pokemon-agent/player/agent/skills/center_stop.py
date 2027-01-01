@@ -15,6 +15,12 @@ class CenterStopMixin:
         here = tuple(self.reader.read_current_map())
         return here if MAP_KIND.get(here) == "pokecenter" else None
 
+    def _center_near(self) -> bool:
+        """Is there a Pokémon Center in this town, or outside the building or cave we are in: a few doors away and no road to walk?"""
+        from knowledge.map_graph import nearest_of_kind, node_for
+        near = nearest_of_kind(node_for(*self.reader.read_current_map(), *self.reader.read_player_pos()), ("pokecenter",))
+        return bool(near) and len(near[1]) <= 3 and all(step[0] == "warp" for step in near[1])
+
     def _heal_while_here(self) -> None:
         """Nobody leaves a Pokémon Center hurt, not even by 1 HP: the nurse is free and a few steps away. The trips to the PC (an HM helper, a catch, who was at the level cap) walked out again
         with a fainted lead. Called before every decision and before every way out; does nothing outside a Center, and asks the nurse once per visit when she fails."""

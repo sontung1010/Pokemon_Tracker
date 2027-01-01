@@ -5,6 +5,7 @@ A driver, never an automatic one: the model asks for it. Travel, walking up to a
 from agent.skills.sweep_routes import SweepRoutesMixin
 from knowledge import sweeps
 from knowledge.ferry import side_of
+from knowledge.party import sick
 from game.state import GameContext
 
 SWEEP_STEPS = 14               # targets handled per call: bounded, resumable
@@ -77,6 +78,7 @@ class SweepMixin(SweepRoutesMixin):
         for _ in range(SWEEP_STEPS):
             if self.reader.detect_context() == GameContext.IN_BATTLE:
                 return self._sweep_handoff(area, done, notes, call)
+            self._patch_up()
             lead = next((p for p in self.reader.read_party() if p.max_hp), None)
             targets = self._sweep_targets(area, skipped)
             if not targets:
@@ -92,6 +94,9 @@ class SweepMixin(SweepRoutesMixin):
             self._sweep_goal = f
             if kind == "trainer" and lead and lead.hp_percent < LOW_HP:
                 notes.append(f"{lead.nickname or lead.species_name} is at {lead.hp_percent:.0%} — heal() before the next trainer")
+                break
+            if kind == "trainer" and (ill := sick(self.reader.read_party())):
+                notes.append(f"{ill} — heal() before the next trainer")
                 break
             there = side_of(mp)
             if there != side:                            # no road runs between the islands: the Seagallop is the way

@@ -393,7 +393,7 @@ class OverworldMixin:
             # Grinding in the cave (its wild L32-48 are the closest fit for a team past the gyms), a heal is a walk OUT to Viridian's Center — the reverse puzzle — not an item-by-item drain of the Bag,
             # which a long session cannot afford; and 1F is just the entrance hall (an empty Bag there means walk out, not "push on" through the boulders at 19 pushes to the first switch).
             grinding = bool(self._grind_run)
-            used = [] if grinding else self._field_heal()
+            used = [] if grinding else self._field_heal() + self._field_cure()
             if used:
                 return f"Victory Road has no Pokémon Center — healed from the Bag instead: {', '.join(used)}."
             nearer = (cave != (1, 39) or self._vr_forward) and self._plateau_center_nearer(cave)
@@ -426,7 +426,7 @@ class OverworldMixin:
                     res = first           # what keeps the player HERE, not why a Center further off is shut (from the Rocket Hideout it said "Saffron City's guards want Tea")
             if MAP_KIND.get(self.reader.read_current_map()) not in self._healer_kinds():
                 if "blocked" in res or "stuck at" in res or "Can't reach" in res:
-                    used = self._field_heal()          # no Center reachable from here (a cave, a Surf gap): the Bag has to do
+                    used = self._field_heal() + self._field_cure()          # no Center reachable from here (a cave, a Surf gap): the Bag has to do
                     if used:
                         return f"No Pokémon Center is reachable from here ({res}) — healed from the Bag instead: {', '.join(used)}."
                 return f"On the way to a Pokémon Center to heal: {res}"
@@ -1657,7 +1657,7 @@ class OverworldMixin:
         from game.constants import Addr
         from game.state import GameContext
         from knowledge.grind_routes import is_misfit
-        from knowledge.party import ace_runaway, healthy_enough, lagging_mons, party_needs_restock
+        from knowledge.party import ace_runaway, healthy_enough, lagging_mons, party_needs_restock, sick
         party = self.reader.read_party()
         if not party:
             return "No Pokémon to grind with."
@@ -1785,7 +1785,9 @@ class OverworldMixin:
                         self._grind_run = None
                         return out
                 # Between fights: top up HP/PP before the next one rather than into a stalemate.
-                why = party_needs_restock(party, self._GRIND_HP_FLOOR)
+                if self._patch_up():
+                    party = self.reader.read_party()
+                why = party_needs_restock(party, self._GRIND_HP_FLOOR) or sick(party)
                 if not why and lag and not any(healthy_enough(p, self._GRIND_HP_FLOOR) for _, p in lag):
                     why = "the lagging Pokémon are hurt"
                 if why:

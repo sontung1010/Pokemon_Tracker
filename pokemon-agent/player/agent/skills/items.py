@@ -8,12 +8,14 @@ target, and CONFIRM THE OUTCOME (item count dropped / HP rose / status cleared),
   -> move gBagList cursor (0x0203AD04) to the item -> A (context menu, USE is row 0) -> A
   -> [party screen: move gPartyMenu.slotId (0x0203B0A9) to the target -> A] -> text -> close.
 """
+from agent.skills.base import log_once
 from game.constants import Addr, MOVE_NAMES  # noqa: F401  (MOVE_NAMES reserved for TM/HM use)
 from game.state import GameContext
 from knowledge.bag import CANDY_VITAMINS, STONES, VITAMINS, vitamin_block
 from knowledge.escape import ROPE_ID, why_not
 from knowledge.pp_items import ONE_MOVE, PP_ITEMS, pick_move, pick_pp_target
 from knowledge.data.evolutions import EVO_BY_ITEM
+from knowledge.readiness import LEAD_FRACTION
 from knowledge.shopping import ITEM_NAMES, item_label
 
 # Which party condition each item addresses (target auto-pick when none is named).
@@ -77,6 +79,14 @@ class FieldItemMixin:
             return pick_pp_target(party, iid)           # whoever is shortest of PP (None = nobody)
         return 0
 
+    @staticmethod
+    def _potion_for(mon, bag: dict) -> int | None:
+        """The smallest Potion that fills the gap, else the biggest there is."""
+        heal = {13: 20, 22: 50, 21: 200, 20: 999, 19: 999}
+        have = [i for i in heal if bag.get(i)]
+        fits = [i for i in have if heal[i] >= mon.max_hp - mon.current_hp]
+        return min(fits, key=heal.get) if fits else max(have, key=heal.get, default=None)
+
     def _field_heal(self, max_uses: int = 10, below: float = 0.5) -> list[str]:
         """Heal from the Bag when no Pokémon Center can be reached (deep in Victory Road, the Surf gap on Route 23): Revives for the
         fainted, then the smallest Potion that fills the gap for whoever is hurt worst. Returns the item names used (empty = nothing
@@ -92,12 +102,7 @@ class FieldItemMixin:
             if dead and bag.get(24) and not self.nuzlocke:
                 item = 24
             elif hurt:
-                worst = min(hurt, key=lambda p: p.current_hp / max(p.max_hp, 1))
-                gap = worst.max_hp - worst.current_hp
-                have = [i for i in (13, 22, 21, 20, 19) if bag.get(i)]
-                heal = {13: 20, 22: 50, 21: 200, 20: 999, 19: 999}
-                fits = [i for i in have if heal[i] >= gap]
-                item = min(fits, key=lambda i: heal[i]) if fits else (max(have, key=lambda i: heal[i]) if have else None)
+                item = self._potion_for(min(hurt, key=lambda p: p.current_hp / max(p.max_hp, 1)), bag)
             else:
                 break
             if item is None:
@@ -126,6 +131,32 @@ class FieldItemMixin:
                 break
             used.append(f"{NAMES[ids[0]]} on {p.species_name}")
         return used
+
+    def _patch_up(self) -> list[str]:
+        """On the road with no Pokémon Center near (the player, 2027-01-01): a status condition is cured from the Bag at once, and who is in the red gets Potions until it is out of danger.
+        Near a Center the nurse does it for nothing (agent.skills.center_stop). Only on the field, never in a battle. Returns what was used."""
+        from knowledge.league_rooms import LEAGUE_ROOM_MAPS
+        from knowledge.party import in_the_red, sick
+        try:
+            party = self.reader.read_party()
+            if not (sick(party) or any(in_the_red(p) for p in party)) or self.reader.detect_context() != GameContext.OVERWORLD:
+                return []
+            state = [[(p.personality, p.current_hp, p.status) for p in party], sorted(self.reader.read_items_pocket())]
+            if state == self._patch_stuck or tuple(self.reader.read_current_map()) in LEAGUE_ROOM_MAPS or self._center_near():      # the League has its own rule
+                return []
+            used, red = self._field_cure(), [p.personality for p in party if in_the_red(p)]
+            for _ in range(8):
+                weak = next(((i, p) for i, p in enumerate(self.reader.read_party()) if p.personality in red and 0 < p.current_hp < LEAD_FRACTION * p.max_hp), None)
+                item = self._potion_for(weak[1], dict(self.reader.read_items_pocket())) if weak else None
+                if item is None or not self._field_use_item(ITEM_NAMES[item], target=str(weak[0] + 1)).startswith("Used"):
+                    break
+                used.append(f"{ITEM_NAMES[item]} on {weak[1].species_name}")
+            if not used:
+                self._patch_stuck = state                    # nothing in the Bag for it: not again before something has changed
+            return used
+        except Exception:
+            log_once("items.patch_up", "items: could not heal from the Bag on the road (walking on)")
+            return []
 
     def _field_pp(self, max_uses: int = 4) -> list[str]:
         """Spend the Bag's PP items where PP has run out: an Elixir / Max Elixir on whoever is short of 15+ PP in total, an Ether / Max Ether on a Pokémon with a DAMAGING move at 0 PP. Neither is sold

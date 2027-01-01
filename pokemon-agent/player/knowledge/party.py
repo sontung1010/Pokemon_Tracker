@@ -117,6 +117,17 @@ def healthy_enough(mon, floor: float = 0.35) -> bool:
     return bool(mon.max_hp) and can_battle(mon) and mon.current_hp / mon.max_hp >= floor
 
 
+def in_the_red(mon) -> bool:
+    """Is its HP bar red? (The game's own limit: a fifth.)"""
+    return 0 < mon.current_hp <= 0.2 * mon.max_hp
+
+
+def sick(party) -> str:
+    """Who has a status condition, and which: "Sableye is poisoned, Pelipper is paralyzed"; '' for nobody. It outlasts the battle and only a Pokémon Center or an item ends it, so the player wants it
+    healed at a Center also at full HP (2027-01-01)."""
+    return ", ".join(f"{p.nickname or p.species_name} is {p.status.split(' (')[0].replace('_', ' ')}" for p in party if (getattr(p, "status", "") or "healthy") not in ("healthy", "unknown") and p.current_hp > 0)
+
+
 def party_needs_restock(party, hp_floor: float = 0.35, pp_floor: int = 2) -> str:
     """'' if the team can keep fighting, else why not. The CLOSER is the strongest healthy mon that
     can still attack; it must have more than `pp_floor` attack PP, or the next wild fight can end

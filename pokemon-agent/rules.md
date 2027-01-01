@@ -50,6 +50,8 @@
 
 - BATTLE: never use an item in battle (only exception: a Poké Ball at a new, shiny or legendary wild Pokémon). Win with moves, type match-ups and switches. Heal BEFORE the fight.
 - HEAL: nobody leaves a Pokémon Center hurt. Once inside, for whatever reason, heal first, even if only 1 HP is missing.
+- STATUS: a Pokémon that is poisoned, burned, paralyzed, asleep or frozen after a battle goes to a Pokémon Center, also at full HP: heal() before the next trip, trainer or training.
+- ON THE ROAD, with no Pokémon Center near: cure a status at once with an item (Antidote, Awakening, Paralyze Heal, Burn Heal, Ice Heal, Full Heal), and give Potions to a Pokémon whose HP is in the red. The code does it between two battles, never in one.
 - CHECKPOINTS: every trip stops at each Pokémon Center on its way, also with a healthy team: it heals and leaves a checkpoint there. After a lost battle the game goes back to it.
 - MOVES: prefer the strongest super effective move, but read the fight first. Status and draining moves may win it. Never use Self-Destruct or Explosion.
 - SET MODE: after a foe faints you get no free switch. Choose the lead for the foe's whole team, and switch only when it is worth a free hit.

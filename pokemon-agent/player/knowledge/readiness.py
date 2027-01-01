@@ -8,7 +8,7 @@ pre-flight check for the things that must not be skipped (hurt party, out of att
 from dataclasses import dataclass
 
 from knowledge.leafgreen_data import GYMS, GYM_ACE_LEVEL
-from knowledge.party import attack_pp, can_attack, lagging_mons
+from knowledge.party import attack_pp, can_attack, lagging_mons, sick
 from game.state import can_battle
 
 HURT_FRACTION = 0.5        # any member below this → heal
@@ -91,6 +91,8 @@ def assess(party, balls: int = 0, potions: int = 0, money: int = 0, gyms_beaten=
         why.append(f"{len(hurt)} Pokémon below half HP")
     if any(p.current_hp == 0 for p in party):
         why.append("a Pokémon has fainted")
+    if ill := sick(party):
+        why.append(ill)
     strikers = [p for p in alive if can_attack(p)]
     best = max(strikers, key=lambda p: (p.level, attack_pp(p)), default=None)
     if alive and best is None:
@@ -98,7 +100,7 @@ def assess(party, balls: int = 0, potions: int = 0, money: int = 0, gyms_beaten=
     elif best is not None and attack_pp(best) <= 2:
         why.append(f"{best.nickname or best.species_name} is almost out of attack PP")
     if why:
-        needs.append(Need("must", "heal", "heal() at a Pokémon Center (HP and PP): " + "; ".join(why)))
+        needs.append(Need("must", "heal", "heal() at a Pokémon Center (HP, PP and status): " + "; ".join(why)))
 
     if not pokedex:
         return needs

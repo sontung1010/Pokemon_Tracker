@@ -1508,6 +1508,8 @@ class NavMixin:
                     return stop
                 self._stop_reason = None                          # the trip to the PC left its own
             self._heal_while_here()
+            if "center" not in shown.lower():                     # on the way to the nurse the Bag stays shut
+                self._patch_up()
             flew = repelled = ""
             out = self._cross_water(destination, mode, auto_trainers, resume_call)
             if out is None:

@@ -129,6 +129,8 @@ class SkillState:
     _learn_in_battle = False     # this battle's lingering-offer baseline has been taken
     _field_offers = lazy(list)   # [(party slot, move id, its moves then)]: offers met outside a battle (Rare Candy, evolution), told by _offer_notes
 
+    _patch_stuck = None          # party and Bag when nothing in it helped on the road (items._patch_up)
+
     # ── quests / menus ──────────────────────────────────────────────────────────────────────────
     _vermilion_cans = None       # (can1, can2) read once: a gym trainer's battle can interrupt the switch puzzle mid-way
     _menu_driver = None          # lazily built MenuDriver (MenuMixin._menus)
